@@ -1291,7 +1291,6 @@ main:focus {
     }
 
     .names-grid {
-        grid-template-columns: 1fr;
         gap: var(--space-4);
     }
 
