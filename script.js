@@ -106,7 +106,7 @@ const translations = {
         accuracy: 'Quiz accuracy',
         quizzesTaken: 'Quizzes completed',
         allNames: 'All 99 names',
-        listSeparator: ' · ',
+        listSeparator: '\u00a0· ',
         starLabel: '{number}, {name}, {state}',
         starLearned: 'learned',
         starNotLearned: 'not learned yet',
@@ -210,7 +210,7 @@ const translations = {
         accuracy: 'Précision du quiz',
         quizzesTaken: 'Quiz terminés',
         allNames: 'Les 99 noms',
-        listSeparator: ' · ',
+        listSeparator: '\u00a0· ',
         starLabel: '{number}, {name}, {state}',
         starLearned: 'appris',
         starNotLearned: 'pas encore appris',
@@ -1037,12 +1037,14 @@ function renderProgress() {
         ? Math.round((progress.totalCorrect / progress.totalQuestions) * 100)
         : 0;
 
+    /* no-break spaces keep each figure on the line with its label when the
+       summary wraps on a phone */
     document.getElementById('progressSummary').textContent = [
         `${t.learned}: ${progress.learned.length}/${namesData.length}`,
         `${t.streak}: ${progress.dailyStreak}`,
         `${t.accuracy}: ${accuracy}%`,
         `${t.quizzesTaken}: ${progress.quizzesTaken}`
-    ].join(t.listSeparator);
+    ].map(item => item.replaceAll(' ', '\u00a0')).join(t.listSeparator);
 
     renderStarGrid();
 
