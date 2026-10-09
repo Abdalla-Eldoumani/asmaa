@@ -1,6 +1,6 @@
 # Asmaa
 
-A web app for learning the 99 Beautiful Names of Allah (Asma ul-Husna). It provides a browseable grid of every name in Arabic with transliteration and meaning, a focused study mode with a short reflection on each name, an interactive ten-question quiz, and a progress view that tracks favorites, learned names, daily streak, and quiz accuracy.
+A web app for learning the 99 Beautiful Names of Allah (Asma ul-Husna). It provides a browseable grid of every name in Arabic with transliteration and meaning, a focused study mode with a short reflection on each name, a ten-question quiz, and a progress view that tracks the names you have learned, your favorites, a daily streak, and quiz accuracy.
 
 The interface supports English, Arabic (with full RTL layout), and French. It works in light and dark themes.
 
@@ -14,12 +14,12 @@ Screenshots live in [`docs/screenshots/`](docs/screenshots/) and are captured at
 
 ## Features
 
-- All 99 names in authenticated Arabic with diacritics, transliteration, English / Arabic / French meanings, and a short reflection per language
-- Browse view with debounced search across name, transliteration, meaning, and number
-- Study view with reflections, prev / next navigation, keyboard shortcuts, and audio pronunciation via the Web Speech API
-- Quiz view with ten randomized multiple-choice questions and immediate feedback
-- Progress view with daily streak, total names learned, quiz accuracy, and favorites
-- A daily-name modal that surfaces one name per calendar day
+- All 99 names in Arabic with diacritics, a transliteration, meanings in English, Arabic and French, and a short reflection in each language
+- Browse view with search across name, transliteration, meaning and number that ignores harakat, accents and case
+- A name of the day at the top of Browse, which you can hide until the next day
+- Study view with the reflection, previous and next navigation, arrow keys, audio through the Web Speech API, and a checkbox to mark a name as learned
+- Quiz view with ten multiple-choice questions and immediate feedback; it keeps your place when you switch views or languages
+- Progress view with a one-line summary, a grid of 99 eight-point stars that fill as you mark names learned, and your favorites
 - Light and dark themes anchored on a manuscript-illumination palette
 - Full RTL layout for Arabic
 - Zero runtime dependencies, no build step
@@ -28,7 +28,7 @@ Screenshots live in [`docs/screenshots/`](docs/screenshots/) and are captured at
 
 The app is plain HTML, CSS, and modern JavaScript served as a static site. There is no framework, no bundler, no transpiler, and no `package.json`.
 
-This is a deliberate choice. The data set is fixed at 99 entries, the app has four small views, and the interactive surface is small. Vanilla code is faster to load, easier to read in a single sitting, easier to fork, and easier to keep around without the maintenance overhead of a JavaScript build pipeline. New contributors can clone the repo and edit `script.js` in the browser without any tooling.
+This is a deliberate choice. The data set is fixed at 99 entries, the app has four small views, and the interactive surface is small. Vanilla code is faster to load, easier to read in a single sitting, easier to fork, and easier to keep around without the maintenance overhead of a JavaScript build pipeline. New contributors can clone the repo, serve it with any static server, and edit the files directly.
 
 ## Quick start
 
@@ -82,9 +82,19 @@ For broader context on architecture, see [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
+## Sources
+
+The names and their order follow the list in Jami' at-Tirmidhi 3507 ([sunnah.com/tirmidhi:3507](https://sunnah.com/tirmidhi:3507)), with al-Ahad added at number 67. That list begins its count with the name Allah and does not include al-Ahad. sunnah.com shows its grading as Da'if (Darussalam).
+
+The hadith that Allah has ninety-nine names, without a list, is in Sahih al-Bukhari 7392 ([sunnah.com/bukhari:7392](https://sunnah.com/bukhari:7392)) and Sahih Muslim 2677 ([sunnah.com/muslim:2677a](https://sunnah.com/muslim:2677a)).
+
+Other lists of the names exist, for example the one in Sunan Ibn Majah 3861.
+
+No single source is recorded for the meanings and reflections. Read them as explanation, not as quotation.
+
 ## Attribution
 
-The Arabic text, transliterations, meanings, and reflections were compiled and verified against established Islamic scholarship. The visual identity draws on Mamluk and Ottoman manuscript illumination traditions: deep ink-blue grounds, restrained ivory text, gold reserved for moments of weight, and the eight-point star (khatim Sulaymani) as the recurring motif.
+The visual identity draws on Mamluk and Ottoman manuscript illumination traditions: deep ink-blue grounds, restrained ivory text, gold reserved for moments of weight, and the eight-point star (khatim Sulaymani) as the recurring motif.
 
 Typography:
 
@@ -100,4 +110,4 @@ Typography:
 
 Abdalla Eldoumani.
 
-> "He is Allah, the Creator, the Inventor, the Fashioner; to Him belong the most beautiful names." (Quran 59:24)
+> "He is Allāh, the Creator, the Producer, the Fashioner; to Him belong the best names. Whatever is in the heavens and earth is exalting Him. And He is the Exalted in Might, the Wise." (Quran 59:24, Saheeh International)
