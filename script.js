@@ -268,7 +268,7 @@ function saveSettings() {
 }
 
 function applyTheme() {
-    document.body.setAttribute('data-theme', appState.currentTheme);
+    document.documentElement.dataset.theme = appState.currentTheme;
     const toggle = document.getElementById('themeToggle');
     if (toggle) {
         toggle.textContent = appState.currentTheme === 'light' ? '🌙' : '☀️';
