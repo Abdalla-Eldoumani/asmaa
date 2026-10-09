@@ -126,25 +126,15 @@
         </section>
 
         <section class="progress-view view-content" role="tabpanel" aria-label="Progress">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-value" id="totalLearned">0</div>
-                    <div class="stat-label" id="learnedLabel">Names Learned</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="currentStreak">0</div>
-                    <div class="stat-label" id="streakLabel">Day Streak</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="quizAccuracy">0%</div>
-                    <div class="stat-label" id="accuracyLabel">Quiz Accuracy</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="totalQuizzes">0</div>
-                    <div class="stat-label" id="quizzesLabel">Quizzes Completed</div>
-                </div>
-            </div>
+            <p class="progress-summary" id="progressSummary"></p>
+            <div class="star-grid" id="starGrid" role="group" aria-label="All 99 names"></div>
+            <p class="star-caption" id="starCaption" aria-hidden="true"></p>
+
+            <h2 class="progress-heading" id="favoritesHeading" tabindex="-1">Favorite names</h2>
+            <p class="progress-empty" id="favoritesEmpty">No favorite names yet</p>
             <div class="names-grid" id="progressGrid"></div>
+
+            <button class="btn-nav clear-progress-btn" id="clearProgress" type="button">Clear all progress</button>
         </section>
     </main>
 
