@@ -29,7 +29,7 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 - The theme follows the operating system before any script runs, and the 404 page shares the main stylesheet
 - Asset URLs carry `?v=3` so browsers that kept long-cached copies fetch the new files
 - The 10:25 quote on the 404 page and the 59:24 quote in the README use Saheeh International, named
-- The score message writes "ma sha' Allah" as separate words
+- The score message writes "ma sha'a Allah" as separate words
 
 ### Fixed
 
