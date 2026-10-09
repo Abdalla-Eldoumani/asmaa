@@ -51,6 +51,10 @@ function icon(name) {
     return svg;
 }
 
+function labelName(name) {
+    return appState.currentLang === 'ar' ? name.arabic : name.transliteration;
+}
+
 function visuallyHidden(text) {
     const span = document.createElement('span');
     span.className = 'visually-hidden';
@@ -82,7 +86,16 @@ const translations = {
         study: 'Study',
         quiz: 'Quiz',
         progress: 'Progress',
-        search: 'Search by name, meaning, or number...',
+        search: 'Search by name, meaning, or number',
+        skipToContent: 'Skip to content',
+        language: 'Language',
+        sections: 'Sections',
+        searchLabel: 'Search names',
+        themeToDark: 'Switch to dark mode',
+        themeToLight: 'Switch to light mode',
+        favoriteName: 'Favorite: {name}',
+        pronounceName: 'Pronounce {name}',
+        audioUnavailable: 'Audio is not available in this browser',
         previous: 'Previous',
         next: 'Next',
         play: 'Play',
@@ -125,7 +138,16 @@ const translations = {
         study: 'دراسة',
         quiz: 'اختبار',
         progress: 'التقدم',
-        search: 'ابحث بالاسم أو المعنى أو الرقم...',
+        search: 'ابحث بالاسم أو المعنى أو الرقم',
+        skipToContent: 'انتقل إلى المحتوى',
+        language: 'اللغة',
+        sections: 'الأقسام',
+        searchLabel: 'ابحث في الأسماء',
+        themeToDark: 'التبديل إلى الوضع الداكن',
+        themeToLight: 'التبديل إلى الوضع الفاتح',
+        favoriteName: 'المفضلة: {name}',
+        pronounceName: 'نطق {name}',
+        audioUnavailable: 'الصوت غير متاح في هذا المتصفح',
         previous: 'السابق',
         next: 'التالي',
         play: 'تشغيل',
@@ -168,7 +190,16 @@ const translations = {
         study: 'Étudier',
         quiz: 'Quiz',
         progress: 'Progrès',
-        search: 'Rechercher par nom, signification ou numéro...',
+        search: 'Rechercher par nom, signification ou numéro',
+        skipToContent: 'Aller au contenu',
+        language: 'Langue',
+        sections: 'Sections',
+        searchLabel: 'Rechercher un nom',
+        themeToDark: 'Passer au mode sombre',
+        themeToLight: 'Passer au mode clair',
+        favoriteName: 'Favori : {name}',
+        pronounceName: 'Écouter {name}',
+        audioUnavailable: "L'audio n'est pas disponible dans ce navigateur",
         previous: 'Précédent',
         next: 'Suivant',
         play: 'Écouter',
@@ -186,7 +217,7 @@ const translations = {
         todaysName: 'Le nom du jour',
         studyThisName: 'Étudier ce nom',
         hideUntilTomorrow: "Masquer jusqu'à demain",
-        whatIsTheMeaning: 'Quelle est la signification de ce nom?',
+        whatIsTheMeaning: 'Quelle est la signification de ce nom ?',
         nextQuestion: 'Question suivante',
         quizComplete: 'Quiz terminé',
         correctAnswer: 'Bonne réponse',
@@ -194,7 +225,7 @@ const translations = {
         quizProgress: 'Progression du quiz',
         answerOptions: 'Choix de réponse',
         clearProgress: 'Effacer tous les progrès',
-        confirmClear: 'Êtes-vous sûr de vouloir effacer tous vos progrès? Cela ne peut pas être annulé.',
+        confirmClear: 'Êtes-vous sûr de vouloir effacer tous vos progrès ? Cela ne peut pas être annulé.',
         progressCleared: 'Tous les progrès ont été effacés',
         studyButton: 'Étudier',
         favorites: 'Noms favoris',
@@ -314,13 +345,15 @@ function saveSettings() {
 
 function applyTheme() {
     document.documentElement.dataset.theme = appState.currentTheme;
+    updateThemeToggle();
+}
+
+function updateThemeToggle() {
+    const t = translations[appState.currentLang];
     const toggle = document.getElementById('themeToggle');
-    if (toggle) {
-        toggle.querySelector('use').setAttribute('href',
-            appState.currentTheme === 'light' ? '#icon-moon' : '#icon-sun');
-        toggle.setAttribute('aria-label',
-            appState.currentTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
-    }
+    const isLight = appState.currentTheme === 'light';
+    toggle.querySelector('use').setAttribute('href', isLight ? '#icon-moon' : '#icon-sun');
+    toggle.setAttribute('aria-label', isLight ? t.themeToDark : t.themeToLight);
 }
 
 function applyDirection() {
@@ -615,7 +648,7 @@ function playNameAudio(name) {
             utterance.onend = resetButtons;
             utterance.onerror = () => {
                 resetButtons();
-                playNameAudioFallback(name, resetButtons);
+                playNameAudioFallback(resetButtons);
             };
 
             const voices = speechSynthesis.getVoices();
@@ -630,11 +663,11 @@ function playNameAudio(name) {
         }
     }
 
-    playNameAudioFallback(name, resetButtons);
+    playNameAudioFallback(resetButtons);
 }
 
-function playNameAudioFallback(name, callback) {
-    showNotification(name.transliteration);
+function playNameAudioFallback(callback) {
+    showNotification(translations[appState.currentLang].audioUnavailable);
     setTimeout(callback, 3000);
 }
 
@@ -666,29 +699,31 @@ function renderView() {
 
 function updateUIText() {
     const t = translations[appState.currentLang];
+
+    document.getElementById('skipLink').textContent = t.skipToContent;
+    document.getElementById('languageLabel').textContent = t.language;
+    document.getElementById('languageSelector').value = appState.currentLang;
+    updateThemeToggle();
+
+    document.getElementById('sectionsNav').setAttribute('aria-label', t.sections);
     document.querySelectorAll('.nav-tab').forEach(tab => {
         tab.textContent = t[tab.dataset.view];
     });
+    document.querySelectorAll('.view-content').forEach(section => {
+        section.setAttribute('aria-label', t[section.dataset.view]);
+    });
 
-    const search = document.getElementById('searchBar');
-    if (search) {
-        search.placeholder = t.search;
-        search.setAttribute('aria-label', t.search);
-    }
+    document.getElementById('searchLabel').textContent = t.searchLabel;
+    document.getElementById('searchBar').placeholder = t.search;
 
-    const prev = document.getElementById('prevName');
-    const next = document.getElementById('nextName');
-    if (prev) prev.textContent = t.previous;
-    if (next) next.textContent = t.next;
+    document.getElementById('prevName').textContent = t.previous;
+    document.getElementById('nextName').textContent = t.next;
     document.getElementById('playLabel').textContent = t.play;
     document.getElementById('studyLearnedLabel').textContent = t.learnedToggle;
 
     document.getElementById('dailyNameTitle').textContent = t.todaysName;
     document.getElementById('dailyStudy').textContent = t.studyThisName;
     document.getElementById('dailyDismiss').textContent = t.hideUntilTomorrow;
-
-    const langSelector = document.getElementById('languageSelector');
-    if (langSelector) langSelector.value = appState.currentLang;
 
     document.getElementById('nextQuestion').textContent = t.nextQuestion;
     document.getElementById('restartQuiz').textContent = t.startNewQuiz;
@@ -778,7 +813,7 @@ function createNameCard(name) {
     playBtn.type = 'button';
     playBtn.className = 'btn-action btn-play';
     playBtn.dataset.number = String(name.number);
-    playBtn.setAttribute('aria-label', `Pronounce ${name.transliteration}`);
+    playBtn.setAttribute('aria-label', t.pronounceName.replace('{name}', labelName(name)));
     playBtn.appendChild(icon('speaker'));
 
     const actions = document.createElement('div');
@@ -801,8 +836,8 @@ function updateCardState(card) {
 
     const favBtn = card.querySelector('.btn-favorite');
     favBtn.setAttribute('aria-pressed', String(isFavorite));
-    favBtn.setAttribute('aria-label',
-        isFavorite ? 'Remove from favorites' : 'Add to favorites');
+    favBtn.setAttribute('aria-label', translations[appState.currentLang].favoriteName
+        .replace('{name}', labelName(namesByNumber.get(number))));
 }
 
 /* ============================================================
@@ -827,8 +862,8 @@ function renderStudyView() {
 
     const favoriteBtn = document.getElementById('studyFavorite');
     favoriteBtn.setAttribute('aria-pressed', String(isFavorite));
-    favoriteBtn.setAttribute('aria-label',
-        isFavorite ? 'Remove from favorites' : 'Add to favorites');
+    favoriteBtn.setAttribute('aria-label', translations[appState.currentLang].favoriteName
+        .replace('{name}', labelName(name)));
     document.getElementById('studyLearned').checked = learnedSet.has(name.number);
 
     document.getElementById('prevName').disabled = appState.currentStudyIndex === 0;
@@ -1033,7 +1068,7 @@ function renderStarGrid() {
         btn.classList.toggle('is-learned', isLearned);
         btn.setAttribute('aria-label', t.starLabel
             .replace('{number}', name.number)
-            .replace('{name}', appState.currentLang === 'ar' ? name.arabic : name.transliteration)
+            .replace('{name}', labelName(name))
             .replace('{state}', isLearned ? t.starLearned : t.starNotLearned));
     }
 }
