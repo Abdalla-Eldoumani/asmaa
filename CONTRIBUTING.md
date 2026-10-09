@@ -6,7 +6,7 @@ This file explains the workflow, the code style, and the one hard rule that gove
 
 ## Religious content rule
 
-`names.js` is the source of truth for the 99 names. The Arabic text, transliterations, English / Arabic / French meanings, and reflections were verified against authenticated Islamic sources.
+`names.js` is the source of truth for the 99 names. The names and their order follow the list in Jami' at-Tirmidhi 3507, with al-Ahad at number 67; the Sources section of the README says more.
 
 Pull requests that touch `names.js` must:
 
@@ -70,7 +70,7 @@ There is no install step, no build step, and no test suite to configure. The pro
 - Accessibility fixes (focus management, ARIA, keyboard support, screen reader correctness)
 - Performance improvements that do not introduce dependencies
 - New translations (Spanish, Urdu, Turkish, Indonesian, etc.) added as additional locale keys in the `translations` object and `meaning` / `reflection` per name (this requires a verified source per the religious content rule)
-- Visual polish that respects the existing design system (see `.agent/DESIGN_SYSTEM.md` if you have local access; otherwise see `docs/ARCHITECTURE.md` for a public summary)
+- Visual polish that respects the existing design system (see the design system section of `docs/ARCHITECTURE.md`)
 - Documentation, examples, screenshots, and onboarding improvements
 - Bug fixes with a clear reproduction
 - New views or features that pass an issue-first design discussion
