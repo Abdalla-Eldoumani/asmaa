@@ -208,13 +208,6 @@ const translations = {
     }
 };
 
-let cachedNavTabs = null;
-
-function getNavTabs() {
-    if (!cachedNavTabs) cachedNavTabs = document.querySelectorAll('.nav-tab');
-    return cachedNavTabs;
-}
-
 /* ============================================================
    storage helpers
    localStorage may be unavailable (private mode, disabled, full)
@@ -438,13 +431,12 @@ function initializeEventListeners() {
         saveSettings();
     });
 
-    getNavTabs().forEach(tab => {
-        tab.addEventListener('click', (e) => {
-            const view = e.currentTarget.dataset.view;
-            appState.currentView = view;
-            setActiveTab(view);
-            renderView();
-        });
+    document.getElementById('sectionsNav').addEventListener('click', (e) => {
+        const tab = e.target.closest('.nav-tab');
+        if (!tab) return;
+        appState.currentView = tab.dataset.view;
+        setActiveTab(tab.dataset.view);
+        renderView();
     });
 
     const debouncedRender = debounce(renderNamesGrid, 180);
@@ -568,10 +560,9 @@ function handleGridClick(e) {
 }
 
 function setActiveTab(viewName) {
-    getNavTabs().forEach(tab => {
-        const isActive = tab.dataset.view === viewName;
-        tab.classList.toggle('active', isActive);
-        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        if (tab.dataset.view === viewName) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
     });
 }
 
@@ -675,11 +666,9 @@ function renderView() {
 
 function updateUIText() {
     const t = translations[appState.currentLang];
-    const tabs = getNavTabs();
-    tabs[0].textContent = t.browse;
-    tabs[1].textContent = t.study;
-    tabs[2].textContent = t.quiz;
-    tabs[3].textContent = t.progress;
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.textContent = t[tab.dataset.view];
+    });
 
     const search = document.getElementById('searchBar');
     if (search) {
