@@ -39,6 +39,25 @@ function debounce(fn, delay) {
     };
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function icon(name) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', `icon icon-${name}`);
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', `#icon-${name}`);
+    svg.appendChild(use);
+    return svg;
+}
+
+function visuallyHidden(text) {
+    const span = document.createElement('span');
+    span.className = 'visually-hidden';
+    span.textContent = text;
+    return span;
+}
+
 function shuffleArray(array) {
     for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -71,7 +90,8 @@ const translations = {
         search: 'Search by name, meaning, or number...',
         previous: 'Previous',
         next: 'Next',
-        play: '🔊 Play',
+        play: 'Play',
+        learnedMark: 'Learned',
         learned: 'Names Learned',
         streak: 'Day Streak',
         accuracy: 'Quiz Accuracy',
@@ -101,7 +121,8 @@ const translations = {
         search: 'ابحث بالاسم أو المعنى أو الرقم...',
         previous: 'السابق',
         next: 'التالي',
-        play: '🔊 تشغيل',
+        play: 'تشغيل',
+        learnedMark: 'محفوظ',
         learned: 'الأسماء المحفوظة',
         streak: 'الأيام المتتالية',
         accuracy: 'دقة الاختبار',
@@ -131,7 +152,8 @@ const translations = {
         search: 'Rechercher par nom, signification ou numéro...',
         previous: 'Précédent',
         next: 'Suivant',
-        play: '🔊 Jouer',
+        play: 'Écouter',
+        learnedMark: 'Appris',
         learned: 'Noms Appris',
         streak: 'Série de Jours',
         accuracy: 'Précision du Quiz',
@@ -271,7 +293,8 @@ function applyTheme() {
     document.documentElement.dataset.theme = appState.currentTheme;
     const toggle = document.getElementById('themeToggle');
     if (toggle) {
-        toggle.textContent = appState.currentTheme === 'light' ? '🌙' : '☀️';
+        toggle.querySelector('use').setAttribute('href',
+            appState.currentTheme === 'light' ? '#icon-moon' : '#icon-sun');
         toggle.setAttribute('aria-label',
             appState.currentTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
     }
@@ -605,10 +628,9 @@ function updateUIText() {
 
     const prev = document.getElementById('prevName');
     const next = document.getElementById('nextName');
-    const play = document.getElementById('playAudio');
     if (prev) prev.textContent = t.previous;
     if (next) next.textContent = t.next;
-    if (play) play.textContent = t.play;
+    document.getElementById('playLabel').textContent = t.play;
 
     const dailyHeader = document.querySelector('.daily-name-header');
     if (dailyHeader) dailyHeader.textContent = t.todaysName;
@@ -653,20 +675,11 @@ function createNameCard(name) {
     number.textContent = name.number;
     card.appendChild(number);
 
-    if (isFavorite) {
-        const favBadge = document.createElement('div');
-        favBadge.className = 'favorite-badge';
-        favBadge.setAttribute('aria-label', 'Favorite');
-        favBadge.textContent = '❤️';
-        card.appendChild(favBadge);
-    }
-
     if (isLearned) {
-        const learnedBadge = document.createElement('div');
-        learnedBadge.className = 'learned-badge';
-        learnedBadge.setAttribute('aria-label', 'Learned');
-        learnedBadge.textContent = '✓';
-        card.appendChild(learnedBadge);
+        const mark = document.createElement('span');
+        mark.className = 'learned-mark';
+        mark.append(icon('check'), visuallyHidden(t.learnedMark));
+        card.appendChild(mark);
     }
 
     const arabic = document.createElement('div');
@@ -703,7 +716,8 @@ function createNameCard(name) {
     favBtn.dataset.number = String(name.number);
     favBtn.setAttribute('aria-label',
         isFavorite ? 'Remove from favorites' : 'Add to favorites');
-    favBtn.textContent = isFavorite ? '💔' : '❤️';
+    favBtn.setAttribute('aria-pressed', String(isFavorite));
+    favBtn.appendChild(icon('star'));
     actions.appendChild(favBtn);
 
     const playBtn = document.createElement('button');
@@ -711,7 +725,7 @@ function createNameCard(name) {
     playBtn.className = 'btn-action btn-play';
     playBtn.dataset.number = String(name.number);
     playBtn.setAttribute('aria-label', `Pronounce ${name.transliteration}`);
-    playBtn.textContent = '🔊';
+    playBtn.appendChild(icon('speaker'));
     actions.appendChild(playBtn);
 
     card.appendChild(actions);
@@ -752,7 +766,8 @@ function renderStudyView() {
         favoriteBtn.replaceWith(fresh);
         favoriteBtn = fresh;
     }
-    favoriteBtn.textContent = isFavorite ? '💔' : '❤️';
+    favoriteBtn.replaceChildren(icon('star'));
+    favoriteBtn.setAttribute('aria-pressed', String(isFavorite));
     favoriteBtn.setAttribute('aria-label',
         isFavorite ? 'Remove from favorites' : 'Add to favorites');
 
