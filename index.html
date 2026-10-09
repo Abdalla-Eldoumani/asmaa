@@ -54,6 +54,19 @@
 
     <main class="container" id="main-content">
         <section class="browse-view view-content" role="tabpanel" aria-label="Browse names">
+            <section class="daily-name" id="dailyName" aria-labelledby="dailyNameTitle" hidden>
+                <h2 class="daily-name-title" id="dailyNameTitle">Today's name</h2>
+                <div class="daily-name-arabic arabic-text" id="dailyArabic" lang="ar" dir="rtl"></div>
+                <p class="daily-name-text">
+                    <span class="daily-name-transliteration" id="dailyTransliteration" dir="ltr"></span>
+                    <span class="daily-name-meaning" id="dailyMeaning"></span>
+                </p>
+                <div class="daily-name-actions">
+                    <button class="btn-nav" id="dailyStudy" type="button">Study this name</button>
+                    <button class="btn-text" id="dailyDismiss" type="button">Hide until tomorrow</button>
+                </div>
+            </section>
+
             <div class="search-container">
                 <label class="visually-hidden" for="searchBar">Search names</label>
                 <input type="search" class="search-bar" id="searchBar" placeholder="Search by name, meaning, or number" aria-label="Search names">
@@ -115,16 +128,6 @@
             <div class="names-grid" id="progressGrid"></div>
         </section>
     </main>
-
-    <div class="modal" id="dailyModal" role="dialog" aria-modal="true" aria-labelledby="dailyModalTitle" aria-hidden="true">
-        <div class="modal-content">
-            <button class="modal-close" id="modalClose" type="button" aria-label="Close">&times;</button>
-            <div class="daily-name-header" id="dailyModalTitle">Today's Name to Remember</div>
-            <div class="study-arabic arabic-text" id="dailyArabic"></div>
-            <div class="study-transliteration" id="dailyTransliteration"></div>
-            <div class="study-meaning" id="dailyMeaning"></div>
-        </div>
-    </div>
 
     <script src="script.js?v=3" type="module"></script>
 </body>
