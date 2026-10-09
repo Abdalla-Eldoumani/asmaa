@@ -53,7 +53,7 @@
     </nav>
 
     <main class="container" id="main-content" tabindex="-1">
-        <section class="browse-view view-content" aria-label="Browse names">
+        <section class="browse-view view-content" data-view="browse" aria-label="Browse">
             <section class="daily-name" id="dailyName" aria-labelledby="dailyNameTitle" hidden>
                 <h2 class="daily-name-title" id="dailyNameTitle">Today's name</h2>
                 <div class="daily-name-arabic arabic-text" id="dailyArabic" lang="ar" dir="rtl"></div>
@@ -74,7 +74,7 @@
             <div class="names-grid" id="namesGrid"></div>
         </section>
 
-        <section class="study-view view-content" aria-label="Study a name">
+        <section class="study-view view-content" data-view="study" aria-label="Study">
             <article class="study-card">
                 <button class="study-favorite-btn" id="studyFavorite" type="button" aria-pressed="false">
                     <svg class="icon icon-star" aria-hidden="true"><use href="#icon-star"></use></svg>
@@ -99,7 +99,7 @@
             </article>
         </section>
 
-        <section class="quiz-view view-content" aria-label="Quiz">
+        <section class="quiz-view view-content" data-view="quiz" aria-label="Quiz">
             <article class="quiz-card">
                 <div id="quizPlay">
                     <div class="progress-bar" id="quizProgressBar" role="progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1">
@@ -125,7 +125,7 @@
             </article>
         </section>
 
-        <section class="progress-view view-content" aria-label="Progress">
+        <section class="progress-view view-content" data-view="progress" aria-label="Progress">
             <p class="progress-summary" id="progressSummary"></p>
             <div class="star-grid" id="starGrid" role="group" aria-label="All 99 names"></div>
             <p class="star-caption" id="starCaption" aria-hidden="true"></p>
