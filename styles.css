@@ -29,6 +29,10 @@
 
     --shadow-float: 0 6px 18px rgba(74, 56, 28, 0.14);
 
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-display: 'Cormorant Garamond', 'Amiri', serif;
+    --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+
     --fs-xs: 0.75rem;
     --fs-sm: 0.875rem;
     --fs-base: 1rem;
@@ -170,7 +174,7 @@ html {
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: var(--font-body);
     font-size: var(--fs-base);
     line-height: var(--lh-normal);
     color: var(--text);
@@ -197,7 +201,7 @@ body::before {
    ============================================================ */
 
 h1, h2, h3, h4 {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     line-height: var(--lh-snug);
     font-weight: 600;
     color: var(--text);
@@ -242,7 +246,7 @@ p {
 }
 
 .arabic-text {
-    font-family: 'Amiri', 'Traditional Arabic', serif;
+    font-family: var(--font-arabic);
     line-height: var(--lh-arabic);
     letter-spacing: 0.01em;
 }
@@ -310,7 +314,7 @@ button:focus-visible,
     display: flex;
     align-items: baseline;
     gap: var(--space-3);
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-xl);
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -318,7 +322,7 @@ button:focus-visible,
 }
 
 .app-title .arabic-title {
-    font-family: 'Amiri', serif;
+    font-family: var(--font-arabic);
     font-size: var(--fs-2xl);
     font-weight: 400;
     color: var(--accent);
@@ -543,7 +547,7 @@ button:focus-visible,
 }
 
 .daily-name-transliteration {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-lg);
     font-style: italic;
     font-weight: 500;
@@ -630,7 +634,7 @@ button:focus-visible,
     position: absolute;
     top: var(--space-4);
     inset-inline-start: var(--space-4);
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-md);
     font-weight: 600;
     font-variant-numeric: lining-nums;
@@ -657,7 +661,7 @@ button:focus-visible,
 .name-transliteration {
     text-align: center;
     color: var(--text-muted);
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-lg);
     font-style: italic;
     font-weight: 500;
@@ -820,7 +824,7 @@ button:focus-visible,
 }
 
 .study-transliteration {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-xl);
     font-style: italic;
     color: var(--text);
@@ -928,7 +932,7 @@ button:focus-visible,
 }
 
 .quiz-question {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-xl);
     text-align: center;
     color: var(--text);
@@ -944,7 +948,7 @@ button:focus-visible,
 }
 
 .quiz-name-transliteration {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-lg);
     font-style: italic;
     font-weight: 500;
@@ -1023,7 +1027,7 @@ button:focus-visible,
 }
 
 .quiz-results-title {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     color: var(--accent);
     font-size: var(--fs-2xl);
     font-weight: 600;
@@ -1031,7 +1035,7 @@ button:focus-visible,
 }
 
 .quiz-results-score {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-3xl);
     font-weight: 700;
     font-variant-numeric: lining-nums;
@@ -1040,7 +1044,7 @@ button:focus-visible,
 
 .quiz-percentage {
     margin-block-start: var(--space-2);
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-xl);
     color: var(--accent);
 }
@@ -1125,7 +1129,7 @@ button:focus-visible,
 }
 
 .star-caption-transliteration {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: var(--fs-lg);
     font-style: italic;
     font-weight: 500;
