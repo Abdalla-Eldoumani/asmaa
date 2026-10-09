@@ -4,7 +4,7 @@ const STORAGE_KEYS = Object.freeze({
     theme: 'asmaaTheme',
     language: 'asmaaLanguage',
     progress: 'asmaaProgress',
-    dailyName: 'lastDailyName'
+    dailyDismissed: 'asmaaDailyDismissed'
 });
 
 const DEFAULT_PROGRESS = Object.freeze({
@@ -96,7 +96,9 @@ const translations = {
         streak: 'Day Streak',
         accuracy: 'Quiz Accuracy',
         quizzesTaken: 'Quizzes Completed',
-        todaysName: "Today's Name to Remember",
+        todaysName: "Today's name",
+        studyThisName: 'Study this name',
+        hideUntilTomorrow: 'Hide until tomorrow',
         whatIsTheMeaning: 'What is the meaning of this name?',
         nextQuestion: 'Next Question',
         quizComplete: 'Quiz Complete',
@@ -127,7 +129,9 @@ const translations = {
         streak: 'الأيام المتتالية',
         accuracy: 'دقة الاختبار',
         quizzesTaken: 'الاختبارات المكتملة',
-        todaysName: 'اسم اليوم للتذكر',
+        todaysName: 'اسم اليوم',
+        studyThisName: 'ادرس هذا الاسم',
+        hideUntilTomorrow: 'إخفاء حتى الغد',
         whatIsTheMeaning: 'ما معنى هذا الاسم؟',
         nextQuestion: 'السؤال التالي',
         quizComplete: 'اكتمل الاختبار',
@@ -158,7 +162,9 @@ const translations = {
         streak: 'Série de Jours',
         accuracy: 'Précision du Quiz',
         quizzesTaken: 'Quiz Complétés',
-        todaysName: "Le Nom d'Aujourd'hui à Retenir",
+        todaysName: 'Le nom du jour',
+        studyThisName: 'Étudier ce nom',
+        hideUntilTomorrow: "Masquer jusqu'à demain",
         whatIsTheMeaning: 'Quelle est la signification de ce nom?',
         nextQuestion: 'Question Suivante',
         quizComplete: 'Quiz Terminé',
@@ -268,7 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTheme();
     applyDirection();
     renderView();
-    checkDailyName();
 
     document.addEventListener('click', initializeAudioForMobile, { once: true });
     document.addEventListener('touchstart', initializeAudioForMobile, { once: true });
@@ -439,9 +444,14 @@ function initializeEventListeners() {
         playNameAudio(name);
     });
 
-    document.getElementById('modalClose').addEventListener('click', closeDailyModal);
-    document.getElementById('dailyModal').addEventListener('click', (e) => {
-        if (e.target.id === 'dailyModal') closeDailyModal();
+    document.getElementById('dailyStudy').addEventListener('click', () => {
+        studyName(dailyNameIndex());
+    });
+
+    document.getElementById('dailyDismiss').addEventListener('click', () => {
+        writeStorage(STORAGE_KEYS.dailyDismissed, new Date().toDateString());
+        document.getElementById('dailyName').hidden = true;
+        document.getElementById('searchBar').focus();
     });
 
     document.getElementById('nextQuestion').addEventListener('click', () => {
@@ -459,13 +469,6 @@ function initializeEventListeners() {
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            const modal = document.getElementById('dailyModal');
-            if (modal && modal.classList.contains('active')) {
-                closeDailyModal();
-                return;
-            }
-        }
         if (appState.currentView === 'study') {
             if (e.key === 'ArrowLeft' && appState.currentStudyIndex > 0) {
                 appState.currentStudyIndex--;
@@ -599,7 +602,7 @@ function renderView() {
     });
 
     const viewMap = {
-        browse: { selector: '.browse-view', render: renderNamesGrid },
+        browse: { selector: '.browse-view', render: renderBrowse },
         study: { selector: '.study-view', render: renderStudyView },
         quiz: { selector: '.quiz-view', render: startQuiz },
         progress: { selector: '.progress-view', render: renderProgress }
@@ -635,8 +638,9 @@ function updateUIText() {
     if (next) next.textContent = t.next;
     document.getElementById('playLabel').textContent = t.play;
 
-    const dailyHeader = document.querySelector('.daily-name-header');
-    if (dailyHeader) dailyHeader.textContent = t.todaysName;
+    document.getElementById('dailyNameTitle').textContent = t.todaysName;
+    document.getElementById('dailyStudy').textContent = t.studyThisName;
+    document.getElementById('dailyDismiss').textContent = t.hideUntilTomorrow;
 
     const langSelector = document.getElementById('languageSelector');
     if (langSelector) langSelector.value = appState.currentLang;
@@ -648,6 +652,11 @@ function updateUIText() {
 /* ============================================================
    browse view
    ============================================================ */
+
+function renderBrowse() {
+    renderDailyName();
+    renderNamesGrid();
+}
 
 function renderNamesGrid() {
     const grid = document.getElementById('namesGrid');
@@ -1094,55 +1103,23 @@ function renderProgress() {
 }
 
 /* ============================================================
-   daily-name modal
+   daily name
    ============================================================ */
 
-let modalReturnFocus = null;
+/* counts local calendar days from a fixed date, so the cycle runs on across
+   the new year and a daylight-saving change never repeats or skips a name */
+function dailyNameIndex(date = new Date()) {
+    const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+    return day % namesData.length;
+}
 
-/**
- * Show the daily name once per calendar day. Index is computed from
- * day-of-year, so the cycle repeats every 99 days.
- */
-function checkDailyName() {
-    const today = new Date().toDateString();
-    const lastShown = readStorage(STORAGE_KEYS.dailyName);
-    if (lastShown === today) return;
+function renderDailyName() {
+    const panel = document.getElementById('dailyName');
+    panel.hidden = readStorage(STORAGE_KEYS.dailyDismissed) === new Date().toDateString();
+    if (panel.hidden) return;
 
-    const startOfYear = new Date(new Date().getFullYear(), 0, 0);
-    const dayOfYear = Math.floor((new Date() - startOfYear) / 86400000);
-    const nameIndex = dayOfYear % namesData.length;
-    const name = namesData[nameIndex];
-
+    const name = namesData[dailyNameIndex()];
     document.getElementById('dailyArabic').textContent = name.arabic;
     document.getElementById('dailyTransliteration').textContent = name.transliteration;
     document.getElementById('dailyMeaning').textContent = name.meaning[appState.currentLang];
-
-    setTimeout(openDailyModal, 1000);
-    writeStorage(STORAGE_KEYS.dailyName, today);
-}
-
-function openDailyModal() {
-    const modal = document.getElementById('dailyModal');
-    if (!modal) return;
-    modalReturnFocus = document.activeElement;
-    modal.classList.add('active');
-    modal.setAttribute('aria-hidden', 'false');
-    const close = document.getElementById('modalClose');
-    if (close) close.focus();
-}
-
-function closeDailyModal() {
-    const modal = document.getElementById('dailyModal');
-    if (!modal) return;
-    /* move focus out before aria-hiding so assistive tech does not see a
-       hidden subtree retaining focus */
-    const close = document.getElementById('modalClose');
-    if (close) close.blur();
-    if (modalReturnFocus && typeof modalReturnFocus.focus === 'function'
-        && document.contains(modalReturnFocus)) {
-        modalReturnFocus.focus();
-    }
-    modal.classList.remove('active');
-    modal.setAttribute('aria-hidden', 'true');
-    modalReturnFocus = null;
 }
