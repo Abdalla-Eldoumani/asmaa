@@ -128,7 +128,7 @@ const translations = {
         noFavorites: 'No favorite names yet',
         startNewQuiz: 'Start a new quiz',
         questionsFormat: 'Question {current} of {total}',
-        perfectScore: "Perfect. Ma sha' Allah",
+        perfectScore: "Perfect. Ma sha'a Allah",
         excellentScore: 'Excellent work',
         goodScore: 'Good job. Keep learning',
         keepPracticing: "Keep practicing, you'll improve"
@@ -232,7 +232,7 @@ const translations = {
         noFavorites: 'Pas encore de noms favoris',
         startNewQuiz: 'Commencer un nouveau quiz',
         questionsFormat: 'Question {current} sur {total}',
-        perfectScore: "Parfait. Ma sha' Allah",
+        perfectScore: "Parfait. Ma sha'a Allah",
         excellentScore: 'Excellent travail',
         goodScore: 'Bon travail. Continuez à apprendre',
         keepPracticing: 'Continuez à pratiquer, vous vous améliorerez'
