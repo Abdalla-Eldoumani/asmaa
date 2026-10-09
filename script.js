@@ -93,6 +93,7 @@ const translations = {
         accuracy: 'Quiz accuracy',
         quizzesTaken: 'Quizzes completed',
         allNames: 'All 99 names',
+        listSeparator: ' · ',
         starLabel: '{number}, {name}, {state}',
         starLearned: 'learned',
         starNotLearned: 'not learned yet',
@@ -135,6 +136,7 @@ const translations = {
         accuracy: 'دقة الاختبار',
         quizzesTaken: 'الاختبارات المكتملة',
         allNames: 'جميع الأسماء',
+        listSeparator: '، ',
         starLabel: '{number}، {name}، {state}',
         starLearned: 'محفوظ',
         starNotLearned: 'لم يُحفظ بعد',
@@ -177,6 +179,7 @@ const translations = {
         accuracy: 'Précision du quiz',
         quizzesTaken: 'Quiz terminés',
         allNames: 'Les 99 noms',
+        listSeparator: ' · ',
         starLabel: '{number}, {name}, {state}',
         starLearned: 'appris',
         starNotLearned: 'pas encore appris',
@@ -998,7 +1001,7 @@ function renderProgress() {
         `${t.streak}: ${progress.dailyStreak}`,
         `${t.accuracy}: ${accuracy}%`,
         `${t.quizzesTaken}: ${progress.quizzesTaken}`
-    ].join(' · ');
+    ].join(t.listSeparator);
 
     renderStarGrid();
 
