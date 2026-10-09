@@ -1,10 +1,4 @@
 /* ============================================================
-   asmaa - styles.css
-   manuscript-illumination design system
-   token reference: .agent/DESIGN_SYSTEM.md
-   ============================================================ */
-
-/* ============================================================
    tokens
    light theme = parchment surface, deep ink, restrained gold
    dark theme  = deep navy ground, ivory text, warm gold
@@ -59,23 +53,19 @@
     --space-8: 4rem;
     --space-9: 6rem;
 
-    --r-0: 0;
     --r-sm: 2px;
     --r-md: 6px;
     --r-lg: 12px;
     --r-pill: 999px;
 
-    --elev-1: 0 1px 2px rgba(74, 56, 28, 0.10);
     --elev-2: 0 6px 18px rgba(74, 56, 28, 0.14);
     --elev-3: 0 18px 48px rgba(74, 56, 28, 0.18);
-    --glow-gold: 0 0 0 1px rgba(168, 117, 46, 0.36), 0 0 24px rgba(168, 117, 46, 0.12);
 
     --dur-quick: 160ms;
     --dur-base: 240ms;
     --dur-slow: 480ms;
     --dur-page: 720ms;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
     --header-height: 80px;
     --container-max: 1200px;
@@ -84,7 +74,6 @@
     --pattern-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23a8752e' stroke-width='0.6'%3E%3Crect x='18' y='18' width='24' height='24'/%3E%3Crect x='18' y='18' width='24' height='24' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
     --pattern-opacity: 0.05;
 
-    --divider-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cg fill='%23a8752e'%3E%3Crect x='3' y='3' width='8' height='8'/%3E%3Crect x='3' y='3' width='8' height='8' transform='rotate(45 7 7)'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 [data-theme="dark"] {
@@ -108,15 +97,12 @@
     --terracotta: #b85450;
     --terracotta-soft: rgba(184, 84, 80, 0.12);
 
-    --elev-1: 0 1px 2px rgba(0, 0, 0, 0.45);
     --elev-2: 0 6px 18px rgba(0, 0, 0, 0.45);
     --elev-3: 0 18px 48px rgba(0, 0, 0, 0.55);
-    --glow-gold: 0 0 0 1px rgba(212, 168, 67, 0.36), 0 0 24px rgba(212, 168, 67, 0.18);
 
     --pattern-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23d4a843' stroke-width='0.6'%3E%3Crect x='18' y='18' width='24' height='24'/%3E%3Crect x='18' y='18' width='24' height='24' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
     --pattern-opacity: 0.04;
 
-    --divider-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cg fill='%23d4a843'%3E%3Crect x='3' y='3' width='8' height='8'/%3E%3Crect x='3' y='3' width='8' height='8' transform='rotate(45 7 7)'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* ============================================================
@@ -170,11 +156,6 @@ body::before {
     opacity: var(--pattern-opacity);
 }
 
-body.rtl,
-[dir="rtl"] body {
-    direction: rtl;
-}
-
 /* ============================================================
    typography primitives
    ============================================================ */
@@ -200,12 +181,6 @@ p {
     font-family: 'Amiri', 'Traditional Arabic', serif;
     line-height: var(--lh-arabic);
     letter-spacing: 0.01em;
-}
-
-[dir="ltr"] .latin-isolate,
-.transliteration-inline {
-    unicode-bidi: isolate;
-    direction: ltr;
 }
 
 button,
@@ -429,22 +404,6 @@ button:focus-visible,
 }
 
 .view-content.is-active {
-    display: block;
-    animation: page-fade var(--dur-slow) var(--ease-out) both;
-}
-
-/* legacy hooks while JS still toggles via class lists */
-.browse-view,
-.study-view,
-.quiz-view,
-.progress-view {
-    display: none;
-}
-
-.browse-view.is-active,
-.study-view.is-active,
-.quiz-view.is-active,
-.progress-view.is-active {
     display: block;
     animation: page-fade var(--dur-slow) var(--ease-out) both;
 }
@@ -710,9 +669,7 @@ button:focus-visible,
 }
 
 .study-card::before,
-.study-card::after,
-.modal-content::before,
-.modal-content::after {
+.modal-content::before {
     content: "";
     position: absolute;
     pointer-events: none;
@@ -728,11 +685,6 @@ button:focus-visible,
     inset: 0;
     margin: var(--space-3);
     opacity: 0.7;
-}
-
-.study-card::after,
-.modal-content::after {
-    display: none;
 }
 
 .study-favorite-btn {
@@ -844,8 +796,7 @@ button:focus-visible,
     transition: width var(--dur-slow) var(--ease-out);
 }
 
-.question-counter,
-#questionCounter {
+.question-counter {
     text-align: center;
     margin-block-start: var(--space-3);
     color: var(--ivory-fade);
@@ -1194,25 +1145,6 @@ button:focus-visible,
 }
 
 /* ============================================================
-   loading spinner
-   kept minimal; used only as fallback while JS is loading
-   ============================================================ */
-
-.loader {
-    width: 32px;
-    height: 32px;
-    margin: var(--space-7) auto;
-    border-radius: 50%;
-    border: 1px solid var(--rule-line);
-    border-block-start-color: var(--gold-warm);
-    animation: spin 900ms linear infinite;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-/* ============================================================
    scrollbar
    ============================================================ */
 
@@ -1379,9 +1311,7 @@ button:focus-visible,
     }
 
     .study-card::before,
-    .study-card::after,
-    .modal-content::before,
-    .modal-content::after {
+    .modal-content::before {
         display: none;
     }
 }
