@@ -449,7 +449,7 @@ function initializeEventListeners() {
 
     const debouncedRender = debounce(renderNamesGrid, 180);
     document.getElementById('searchBar').addEventListener('input', (e) => {
-        appState.searchTerm = e.target.value.toLowerCase();
+        appState.searchTerm = e.target.value;
         debouncedRender();
     });
 
@@ -717,15 +717,25 @@ function renderBrowse() {
     renderNamesGrid();
 }
 
+/* drops case, accents, harakat and Quranic marks, folds alif forms and
+   Arabic-Indic digits, and ignores spaces, hyphens and apostrophes, so a
+   query typed without harakat, or as "al aleem", still finds its name */
+function foldForSearch(text) {
+    return text.normalize('NFD')
+        .replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '')
+        .replace(/\u0671/g, '\u0627')
+        .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660))
+        .replace(/['\u2019\s-]/g, '')
+        .toLowerCase();
+}
+
 function renderNamesGrid() {
     const grid = document.getElementById('namesGrid');
-    const term = appState.searchTerm;
+    const term = foldForSearch(appState.searchTerm);
     const filtered = term
         ? namesData.filter(name =>
-            name.arabic.includes(term)
-            || name.transliteration.toLowerCase().includes(term)
-            || name.meaning[appState.currentLang].toLowerCase().includes(term)
-            || name.number.toString().includes(term))
+            [name.arabic, name.transliteration, name.meaning[appState.currentLang], String(name.number)]
+                .some(field => foldForSearch(field).includes(term)))
         : namesData;
 
     const fragment = document.createDocumentFragment();
