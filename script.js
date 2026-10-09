@@ -607,7 +607,7 @@ function setActiveTab(viewName) {
 }
 
 /* ============================================================
-   audio (Web Speech API with fallback chain)
+   audio (Web Speech API, with a notice when it is unavailable)
    On iOS the SpeechSynthesisUtterance API requires a real user gesture
    before it can speak; the one-time silent utterance below primes the
    subsystem during the first click or touchstart.
