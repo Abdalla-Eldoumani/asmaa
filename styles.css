@@ -504,6 +504,95 @@ button:focus-visible,
 }
 
 /* ============================================================
+   daily name
+   ============================================================ */
+
+.daily-name {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
+    margin-block-end: var(--space-6);
+    padding: var(--space-5) var(--space-6);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+}
+
+.daily-name-title {
+    grid-column: 1 / -1;
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.daily-name-arabic {
+    grid-row: span 2;
+    font-size: var(--fs-arabic-card);
+    line-height: 1.5;
+    color: var(--accent);
+}
+
+.daily-name-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    color: var(--text-muted);
+}
+
+.daily-name-transliteration {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: var(--fs-lg);
+    font-style: italic;
+    font-weight: 500;
+    color: var(--text);
+    unicode-bidi: isolate;
+}
+
+.daily-name-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+}
+
+.btn-text {
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--text-faint);
+    font-size: var(--fs-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.btn-text:hover {
+    color: var(--text);
+}
+
+@media (max-width: 560px) {
+    .daily-name {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        padding: var(--space-5) var(--space-4);
+    }
+
+    .daily-name-arabic {
+        grid-row: auto;
+    }
+
+    .daily-name-text,
+    .daily-name-actions {
+        justify-content: center;
+    }
+}
+
+/* ============================================================
    names grid (browse + progress)
    ============================================================ */
 
@@ -683,7 +772,7 @@ button:focus-visible,
 }
 
 .study-card::before,
-.modal-content::before {
+.daily-name::before {
     content: "";
     position: absolute;
     pointer-events: none;
@@ -1023,98 +1112,6 @@ button:focus-visible,
 }
 
 /* ============================================================
-   modal
-   ============================================================ */
-
-.modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    background: rgba(10, 15, 28, 0.72);
-    padding: var(--space-4);
-    backdrop-filter: blur(6px);
-}
-
-.modal.active {
-    display: flex;
-    animation: scrim-in var(--dur-base) var(--ease-out) both;
-}
-
-@keyframes scrim-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
-
-.modal-content {
-    position: relative;
-    background: var(--surface-muted);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--r-lg);
-    padding: var(--space-7) var(--space-6) var(--space-6);
-    max-width: 520px;
-    width: 100%;
-    text-align: center;
-    box-shadow: var(--shadow-float);
-    animation: modal-rise var(--dur-slow) var(--ease-out) both;
-}
-
-@keyframes modal-rise {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-.modal-close {
-    position: absolute;
-    top: var(--space-3);
-    inset-inline-end: var(--space-3);
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: var(--r-pill);
-    width: 36px;
-    height: 36px;
-    min-width: 44px;
-    min-height: 44px;
-    font-size: 1.1rem;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: border-color var(--dur-base) var(--ease-out),
-                color var(--dur-base) var(--ease-out);
-}
-
-.modal-close:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
-.daily-name-header {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: var(--fs-md);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-faint);
-    margin-block-end: var(--space-5);
-}
-
-.modal-content .study-arabic {
-    font-size: var(--fs-arabic-quiz);
-    margin-block: var(--space-4);
-}
-
-.modal-content .study-transliteration {
-    font-size: var(--fs-lg);
-    margin-block-end: var(--space-3);
-}
-
-.modal-content .study-meaning {
-    margin-block-end: var(--space-3);
-    font-size: var(--fs-base);
-}
-
-/* ============================================================
    notification toast
    ============================================================ */
 
@@ -1250,16 +1247,6 @@ button:focus-visible,
 
     .stat-value { font-size: var(--fs-2xl); }
 
-    .modal {
-        padding: var(--space-3);
-    }
-
-    .modal-content {
-        padding: var(--space-6) var(--space-4);
-    }
-
-    .modal-content .study-arabic { font-size: 2.5rem; }
-
     .notification {
         bottom: var(--space-3);
         inset-inline: var(--space-3);
@@ -1303,7 +1290,7 @@ button:focus-visible,
     .name-actions,
     .study-nav,
     .study-favorite-btn,
-    .modal,
+    .daily-name,
     .notification,
     .clear-progress-btn {
         display: none !important;
@@ -1325,8 +1312,7 @@ button:focus-visible,
         color: black;
     }
 
-    .study-card::before,
-    .modal-content::before {
+    .study-card::before {
         display: none;
     }
 }
