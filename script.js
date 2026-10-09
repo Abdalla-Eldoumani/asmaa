@@ -481,18 +481,25 @@ function initializeEventListeners() {
     document.getElementById('namesGrid').addEventListener('click', handleGridClick);
     document.getElementById('progressGrid').addEventListener('click', handleGridClick);
 
-    document.getElementById('prevName').addEventListener('click', () => {
+    const prevBtn = document.getElementById('prevName');
+    const nextBtn = document.getElementById('nextName');
+
+    /* reaching the first or last name disables the button that holds focus,
+       so focus moves to its partner instead of dropping to the page */
+    prevBtn.addEventListener('click', () => {
         if (appState.currentStudyIndex > 0) {
             appState.currentStudyIndex--;
             renderStudyView();
         }
+        if (prevBtn.disabled) nextBtn.focus();
     });
 
-    document.getElementById('nextName').addEventListener('click', () => {
+    nextBtn.addEventListener('click', () => {
         if (appState.currentStudyIndex < namesData.length - 1) {
             appState.currentStudyIndex++;
             renderStudyView();
         }
+        if (nextBtn.disabled) prevBtn.focus();
     });
 
     document.getElementById('playAudio').addEventListener('click', () => {
