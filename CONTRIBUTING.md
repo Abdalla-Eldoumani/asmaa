@@ -48,7 +48,7 @@ There is no install step, no build step, and no test suite to configure. The pro
 - One logical change per commit.
 - Commit subject is lowercase, imperative, and short. Aim for under 70 characters. Examples:
   - `add aria-current to nav tabs`
-  - `fix focus order on modal close`
+  - `fix focus order in the study nav`
   - `update arabic transliteration for entry 47`
 - Commit body, when present, explains why. The diff already shows what.
 - Do not bundle unrelated changes. If a fix uncovers a refactor opportunity, open a separate PR.
