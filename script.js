@@ -378,7 +378,10 @@ function toggleFavorite(nameNumber) {
     }
     rebuildLookupSets();
     saveProgress();
-    renderView();
+    document.querySelectorAll(`.name-card[data-number="${nameNumber}"]`)
+        .forEach(updateCardState);
+    if (appState.currentView === 'study') renderStudyView();
+    if (appState.currentView === 'progress') renderProgress();
 }
 
 /* ============================================================
@@ -664,61 +667,45 @@ function renderNamesGrid() {
 
 function createNameCard(name) {
     const t = translations[appState.currentLang];
-    const isFavorite = favoritesSet.has(name.number);
-    const isLearned = learnedSet.has(name.number);
 
     const card = document.createElement('article');
-    card.className = `name-card${isLearned ? ' learned' : ''}${isFavorite ? ' favorite' : ''}`;
+    card.className = 'name-card';
+    card.dataset.number = String(name.number);
 
     const number = document.createElement('div');
     number.className = 'name-number';
     number.textContent = name.number;
-    card.appendChild(number);
 
-    if (isLearned) {
-        const mark = document.createElement('span');
-        mark.className = 'learned-mark';
-        mark.append(icon('check'), visuallyHidden(t.learnedMark));
-        card.appendChild(mark);
-    }
+    const mark = document.createElement('span');
+    mark.className = 'learned-mark';
+    mark.append(icon('check'), visuallyHidden(t.learnedMark));
 
     const arabic = document.createElement('div');
     arabic.className = 'name-arabic arabic-text';
     arabic.textContent = name.arabic;
     arabic.setAttribute('lang', 'ar');
     arabic.setAttribute('dir', 'rtl');
-    card.appendChild(arabic);
 
     const trans = document.createElement('div');
     trans.className = 'name-transliteration';
     trans.textContent = name.transliteration;
     trans.setAttribute('dir', 'ltr');
-    card.appendChild(trans);
 
     const meaning = document.createElement('div');
     meaning.className = 'name-meaning';
     meaning.textContent = name.meaning[appState.currentLang];
-    card.appendChild(meaning);
-
-    const actions = document.createElement('div');
-    actions.className = 'name-actions';
 
     const studyBtn = document.createElement('button');
     studyBtn.type = 'button';
     studyBtn.className = 'btn-action btn-study';
     studyBtn.dataset.index = String(name.number - 1);
     studyBtn.textContent = t.studyButton;
-    actions.appendChild(studyBtn);
 
     const favBtn = document.createElement('button');
     favBtn.type = 'button';
     favBtn.className = 'btn-action btn-favorite';
     favBtn.dataset.number = String(name.number);
-    favBtn.setAttribute('aria-label',
-        isFavorite ? 'Remove from favorites' : 'Add to favorites');
-    favBtn.setAttribute('aria-pressed', String(isFavorite));
     favBtn.appendChild(icon('star'));
-    actions.appendChild(favBtn);
 
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
@@ -726,10 +713,29 @@ function createNameCard(name) {
     playBtn.dataset.number = String(name.number);
     playBtn.setAttribute('aria-label', `Pronounce ${name.transliteration}`);
     playBtn.appendChild(icon('speaker'));
-    actions.appendChild(playBtn);
 
-    card.appendChild(actions);
+    const actions = document.createElement('div');
+    actions.className = 'name-actions';
+    actions.append(studyBtn, favBtn, playBtn);
+
+    card.append(number, mark, arabic, trans, meaning, actions);
+    updateCardState(card);
     return card;
+}
+
+function updateCardState(card) {
+    const number = Number(card.dataset.number);
+    const isFavorite = favoritesSet.has(number);
+    const isLearned = learnedSet.has(number);
+
+    card.classList.toggle('favorite', isFavorite);
+    card.classList.toggle('learned', isLearned);
+    card.querySelector('.learned-mark').hidden = !isLearned;
+
+    const favBtn = card.querySelector('.btn-favorite');
+    favBtn.setAttribute('aria-pressed', String(isFavorite));
+    favBtn.setAttribute('aria-label',
+        isFavorite ? 'Remove from favorites' : 'Add to favorites');
 }
 
 /* ============================================================
