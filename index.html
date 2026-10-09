@@ -76,10 +76,18 @@
 
         <section class="study-view view-content" role="tabpanel" aria-label="Study a name">
             <article class="study-card">
-                <div class="study-arabic arabic-text" id="studyArabic"></div>
-                <div class="study-transliteration" id="studyTransliteration"></div>
+                <button class="study-favorite-btn" id="studyFavorite" type="button" aria-pressed="false">
+                    <svg class="icon icon-star" aria-hidden="true"><use href="#icon-star"></use></svg>
+                </button>
+                <div class="study-arabic arabic-text" id="studyArabic" lang="ar" dir="rtl"></div>
+                <div class="study-transliteration" id="studyTransliteration" dir="ltr"></div>
                 <div class="study-meaning" id="studyMeaning"></div>
-                <div class="study-reflection" id="studyReflection"></div>
+                <svg class="icon icon-star study-ornament" aria-hidden="true"><use href="#icon-star"></use></svg>
+                <p class="study-reflection" id="studyReflection"></p>
+                <label class="learned-toggle">
+                    <input type="checkbox" id="studyLearned">
+                    <span id="studyLearnedLabel">I have learned this name</span>
+                </label>
                 <div class="study-nav">
                     <button class="btn-nav" id="prevName" type="button">Previous</button>
                     <button class="btn-nav" id="playAudio" type="button">
