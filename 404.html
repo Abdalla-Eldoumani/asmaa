@@ -9,77 +9,14 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23d4a843' stroke-width='2'%3E%3Crect x='8' y='8' width='16' height='16'/%3E%3Crect x='8' y='8' width='16' height='16' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=3">
     <style>
-        :root {
-            --ink-deep: #faf5e8;
-            --ink-mid: #f2ebd8;
-            --ink-low: #ece3cc;
-            --gold-warm: #a8752e;
-            --gold-deep: #7a4f1a;
-            --gold-glow: rgba(168, 117, 46, 0.12);
-            --ivory: #1a1f2e;
-            --ivory-mute: #4a4738;
-            --ivory-fade: #7a7665;
-            --rule-line: rgba(26, 31, 46, 0.10);
-            --rule-strong: rgba(168, 117, 46, 0.36);
-            --pattern-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23a8752e' stroke-width='0.6'%3E%3Crect x='18' y='18' width='24' height='24'/%3E%3Crect x='18' y='18' width='24' height='24' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
-            --pattern-opacity: 0.05;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --ink-deep: #0a0f1c;
-                --ink-mid: #11192a;
-                --ink-low: #1a2236;
-                --gold-warm: #d4a843;
-                --gold-deep: #a8752e;
-                --gold-glow: rgba(212, 168, 67, 0.16);
-                --ivory: #f5f1e8;
-                --ivory-mute: #c8c2b5;
-                --ivory-fade: #847e72;
-                --rule-line: rgba(245, 241, 232, 0.08);
-                --rule-strong: rgba(212, 168, 67, 0.32);
-                --pattern-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23d4a843' stroke-width='0.6'%3E%3Crect x='18' y='18' width='24' height='24'/%3E%3Crect x='18' y='18' width='24' height='24' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
-                --pattern-opacity: 0.04;
-            }
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 1ms !important;
-                transition-duration: 1ms !important;
-            }
-        }
-
         body {
-            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-            background: var(--ink-deep);
-            color: var(--ivory);
-            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-            position: relative;
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            background-image: var(--pattern-url);
-            opacity: var(--pattern-opacity);
         }
 
         .frame {
@@ -89,9 +26,9 @@
             width: calc(100% - 2rem);
             margin: 2rem auto;
             padding: 4rem 2.5rem;
-            background: var(--ink-mid);
-            border: 1px solid var(--rule-line);
-            border-radius: 12px;
+            background: var(--surface-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
             text-align: center;
         }
 
@@ -102,22 +39,21 @@
             inset: 0;
             margin: 0.75rem;
             background:
-                linear-gradient(var(--gold-warm), var(--gold-warm)) top left / 18px 1px no-repeat,
-                linear-gradient(var(--gold-warm), var(--gold-warm)) top left / 1px 18px no-repeat,
-                linear-gradient(var(--gold-warm), var(--gold-warm)) top right / 18px 1px no-repeat,
-                linear-gradient(var(--gold-warm), var(--gold-warm)) top right / 1px 18px no-repeat,
-                linear-gradient(var(--gold-warm), var(--gold-warm)) bottom left / 18px 1px no-repeat,
-                linear-gradient(var(--gold-warm), var(--gold-warm)) bottom left / 1px 18px no-repeat,
-                linear-gradient(var(--gold-warm), var(--gold-warm)) bottom right / 18px 1px no-repeat,
-                linear-gradient(var(--gold-warm), var(--gold-warm)) bottom right / 1px 18px no-repeat;
+                linear-gradient(var(--accent), var(--accent)) top left / 18px 1px no-repeat,
+                linear-gradient(var(--accent), var(--accent)) top left / 1px 18px no-repeat,
+                linear-gradient(var(--accent), var(--accent)) top right / 18px 1px no-repeat,
+                linear-gradient(var(--accent), var(--accent)) top right / 1px 18px no-repeat,
+                linear-gradient(var(--accent), var(--accent)) bottom left / 18px 1px no-repeat,
+                linear-gradient(var(--accent), var(--accent)) bottom left / 1px 18px no-repeat,
+                linear-gradient(var(--accent), var(--accent)) bottom right / 18px 1px no-repeat,
+                linear-gradient(var(--accent), var(--accent)) bottom right / 1px 18px no-repeat;
             opacity: 0.7;
         }
 
         .arabic-name {
             font-family: 'Amiri', serif;
             font-size: 4rem;
-            font-weight: 400;
-            color: var(--gold-warm);
+            color: var(--accent);
             line-height: 1.4;
             margin-bottom: 0.5rem;
         }
@@ -127,7 +63,6 @@
             font-size: 1.5rem;
             font-style: italic;
             font-weight: 500;
-            color: var(--ivory);
             margin-bottom: 0.25rem;
         }
 
@@ -135,7 +70,7 @@
             font-size: 0.875rem;
             text-transform: uppercase;
             letter-spacing: 0.12em;
-            color: var(--ivory-fade);
+            color: var(--text-faint);
             margin-bottom: 3rem;
         }
 
@@ -143,23 +78,21 @@
             font-family: 'Cormorant Garamond', serif;
             font-size: 5rem;
             font-weight: 700;
-            color: var(--gold-warm);
+            font-variant-numeric: lining-nums;
+            color: var(--accent);
             line-height: 1;
             margin-bottom: 1rem;
-            letter-spacing: 0.04em;
         }
 
         .error-message {
             font-family: 'Cormorant Garamond', serif;
             font-size: 1.5rem;
             font-weight: 500;
-            color: var(--ivory);
             margin-bottom: 0.5rem;
         }
 
         .error-detail {
-            font-size: 1rem;
-            color: var(--ivory-mute);
+            color: var(--text-muted);
             margin-bottom: 2.5rem;
             line-height: 1.7;
         }
@@ -167,43 +100,26 @@
         .home-link {
             display: inline-block;
             padding: 0.75rem 2rem;
-            background: transparent;
-            color: var(--ivory);
-            border: 1px solid var(--rule-strong);
-            border-radius: 2px;
-            font-size: 1rem;
+            color: var(--text);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--r-sm);
             font-weight: 600;
-            letter-spacing: 0.02em;
-            text-decoration: none;
             min-height: 44px;
-            transition: border-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                        color 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                        background 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        .home-link:hover,
-        .home-link:focus-visible {
-            border-color: var(--gold-warm);
-            background: var(--gold-glow);
-            color: var(--gold-warm);
-            outline: none;
-        }
-
-        .home-link:focus-visible {
-            box-shadow: 0 0 0 4px var(--gold-glow);
+        .home-link:hover {
+            border-color: var(--accent);
+            background: var(--accent-wash);
+            color: var(--accent-text);
         }
 
         .verse {
             margin-top: 3rem;
-            padding: 1.25rem 1.5rem;
-            background: var(--ink-low);
-            border: 1px solid var(--rule-line);
-            border-inline-start: 2px solid var(--gold-warm);
-            border-radius: 6px;
-            color: var(--ivory-mute);
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
             font-size: 0.9375rem;
             line-height: 1.8;
-            text-align: start;
         }
 
         .verse cite {
@@ -211,7 +127,7 @@
             margin-top: 0.5rem;
             font-style: normal;
             font-size: 0.8125rem;
-            color: var(--ivory-fade);
+            color: var(--text-faint);
             letter-spacing: 0.04em;
         }
 
@@ -229,7 +145,7 @@
 </head>
 <body>
     <main class="frame">
-        <div class="arabic-name" aria-hidden="true">الهادي</div>
+        <div class="arabic-name" lang="ar" dir="rtl" aria-hidden="true">الهادي</div>
         <div class="transliteration">Al-Hadi</div>
         <div class="meaning">The Guide</div>
 
