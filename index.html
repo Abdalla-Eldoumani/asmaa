@@ -23,19 +23,19 @@
         <symbol id="icon-cross" viewBox="0 0 20 20"><path d="M5.75 5.75l8.5 8.5M14.25 5.75l-8.5 8.5"/></symbol>
     </svg>
 
-    <a class="visually-hidden" href="#main-content">Skip to content</a>
+    <a class="skip-link" id="skipLink" href="#main-content">Skip to content</a>
 
     <header class="header" role="banner">
         <div class="header-content">
-            <div class="app-title">
+            <h1 class="app-title">
                 <span>Asmaa</span>
-                <span class="arabic-title arabic-text" aria-hidden="true">أسماء</span>
-            </div>
+                <span class="arabic-title arabic-text" lang="ar" dir="rtl" aria-hidden="true">أسماء</span>
+            </h1>
             <div class="controls">
-                <label class="visually-hidden" for="languageSelector">Language</label>
-                <select class="language-selector" id="languageSelector" aria-label="Language">
+                <label class="visually-hidden" id="languageLabel" for="languageSelector">Language</label>
+                <select class="language-selector" id="languageSelector">
                     <option value="en">English</option>
-                    <option value="ar">العربية</option>
+                    <option value="ar" lang="ar">العربية</option>
                     <option value="fr">Français</option>
                 </select>
                 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">
@@ -45,15 +45,15 @@
         </div>
     </header>
 
-    <nav class="nav-tabs" role="tablist" aria-label="Sections">
-        <button class="nav-tab active" type="button" role="tab" data-view="browse" aria-selected="true">Browse</button>
-        <button class="nav-tab" type="button" role="tab" data-view="study" aria-selected="false">Study</button>
-        <button class="nav-tab" type="button" role="tab" data-view="quiz" aria-selected="false">Quiz</button>
-        <button class="nav-tab" type="button" role="tab" data-view="progress" aria-selected="false">Progress</button>
+    <nav class="nav-tabs" id="sectionsNav" aria-label="Sections">
+        <button class="nav-tab" type="button" data-view="browse" aria-current="page">Browse</button>
+        <button class="nav-tab" type="button" data-view="study">Study</button>
+        <button class="nav-tab" type="button" data-view="quiz">Quiz</button>
+        <button class="nav-tab" type="button" data-view="progress">Progress</button>
     </nav>
 
-    <main class="container" id="main-content">
-        <section class="browse-view view-content" role="tabpanel" aria-label="Browse names">
+    <main class="container" id="main-content" tabindex="-1">
+        <section class="browse-view view-content" aria-label="Browse names">
             <section class="daily-name" id="dailyName" aria-labelledby="dailyNameTitle" hidden>
                 <h2 class="daily-name-title" id="dailyNameTitle">Today's name</h2>
                 <div class="daily-name-arabic arabic-text" id="dailyArabic" lang="ar" dir="rtl"></div>
@@ -68,13 +68,13 @@
             </section>
 
             <div class="search-container">
-                <label class="visually-hidden" for="searchBar">Search names</label>
-                <input type="search" class="search-bar" id="searchBar" placeholder="Search by name, meaning, or number" aria-label="Search names">
+                <label class="visually-hidden" id="searchLabel" for="searchBar">Search names</label>
+                <input type="search" class="search-bar" id="searchBar" placeholder="Search by name, meaning, or number">
             </div>
             <div class="names-grid" id="namesGrid"></div>
         </section>
 
-        <section class="study-view view-content" role="tabpanel" aria-label="Study a name">
+        <section class="study-view view-content" aria-label="Study a name">
             <article class="study-card">
                 <button class="study-favorite-btn" id="studyFavorite" type="button" aria-pressed="false">
                     <svg class="icon icon-star" aria-hidden="true"><use href="#icon-star"></use></svg>
@@ -99,7 +99,7 @@
             </article>
         </section>
 
-        <section class="quiz-view view-content" role="tabpanel" aria-label="Quiz">
+        <section class="quiz-view view-content" aria-label="Quiz">
             <article class="quiz-card">
                 <div id="quizPlay">
                     <div class="progress-bar" id="quizProgressBar" role="progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1">
@@ -125,7 +125,7 @@
             </article>
         </section>
 
-        <section class="progress-view view-content" role="tabpanel" aria-label="Progress">
+        <section class="progress-view view-content" aria-label="Progress">
             <p class="progress-summary" id="progressSummary"></p>
             <div class="star-grid" id="starGrid" role="group" aria-label="All 99 names"></div>
             <p class="star-caption" id="starCaption" aria-hidden="true"></p>
