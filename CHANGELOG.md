@@ -22,6 +22,7 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 - Opening a name in Study no longer marks it as learned
 - Favoriting a name updates only that card instead of rebuilding the grid
 - Progress shows one summary line instead of four stat tiles
+- Name cards sit in two columns on tablets instead of one
 - Colour tokens are named by role and the light theme meets WCAG AA contrast for all text
 - Transliterations use the real Cormorant Garamond italic instead of a slanted roman
 - Section tabs fit on small phones, use sentence case and mark the active section with `aria-current`
