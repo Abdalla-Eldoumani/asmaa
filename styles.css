@@ -65,7 +65,6 @@
     --dur-quick: 160ms;
     --dur-base: 240ms;
     --dur-slow: 480ms;
-    --dur-page: 720ms;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
     --header-height: 80px;
@@ -141,6 +140,10 @@
 /* ============================================================
    reset and base
    ============================================================ */
+
+[hidden] {
+    display: none !important;
+}
 
 *,
 *::before,
@@ -463,12 +466,6 @@ button:focus-visible,
 
 .view-content.is-active {
     display: block;
-    animation: page-fade var(--dur-slow) var(--ease-out) both;
-}
-
-@keyframes page-fade {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ============================================================
@@ -516,29 +513,6 @@ button:focus-visible,
     gap: var(--space-5);
 }
 
-.names-grid > .name-card {
-    animation: card-rise var(--dur-page) var(--ease-out) both;
-}
-
-.names-grid > .name-card:nth-child(1)  { animation-delay: 0ms; }
-.names-grid > .name-card:nth-child(2)  { animation-delay: 40ms; }
-.names-grid > .name-card:nth-child(3)  { animation-delay: 80ms; }
-.names-grid > .name-card:nth-child(4)  { animation-delay: 120ms; }
-.names-grid > .name-card:nth-child(5)  { animation-delay: 160ms; }
-.names-grid > .name-card:nth-child(6)  { animation-delay: 200ms; }
-.names-grid > .name-card:nth-child(7)  { animation-delay: 240ms; }
-.names-grid > .name-card:nth-child(8)  { animation-delay: 280ms; }
-.names-grid > .name-card:nth-child(9)  { animation-delay: 320ms; }
-.names-grid > .name-card:nth-child(10) { animation-delay: 360ms; }
-.names-grid > .name-card:nth-child(11) { animation-delay: 400ms; }
-.names-grid > .name-card:nth-child(12) { animation-delay: 440ms; }
-.names-grid > .name-card:nth-child(n+13) { animation-delay: 480ms; }
-
-@keyframes card-rise {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
 /* ============================================================
    name card
    ============================================================ */
@@ -550,24 +524,17 @@ button:focus-visible,
     border-radius: var(--r-md);
     padding: var(--space-6) var(--space-5) var(--space-5);
     cursor: pointer;
-    transition: border-color var(--dur-base) var(--ease-out),
-                transform var(--dur-base) var(--ease-out),
-                box-shadow var(--dur-base) var(--ease-out);
+    transition: border-color var(--dur-quick) var(--ease-out);
     overflow: hidden;
 }
 
 .name-card:hover {
     border-color: var(--border-strong);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-float);
 }
 
+/* a learned name sits back on the page colour so unlearned ones stand forward */
 .name-card.learned {
-    border-inline-start: 2px solid var(--success);
-}
-
-.name-card.favorite {
-    border-inline-end: 2px solid var(--accent);
+    background: var(--surface);
 }
 
 .name-number {
