@@ -87,6 +87,7 @@ const translations = {
         next: 'Next',
         play: 'Play',
         learnedMark: 'Learned',
+        learnedToggle: 'I have learned this name',
         learned: 'Names Learned',
         streak: 'Day Streak',
         accuracy: 'Quiz Accuracy',
@@ -124,6 +125,7 @@ const translations = {
         next: 'التالي',
         play: 'تشغيل',
         learnedMark: 'محفوظ',
+        learnedToggle: 'حفظت هذا الاسم',
         learned: 'الأسماء المحفوظة',
         streak: 'الأيام المتتالية',
         accuracy: 'دقة الاختبار',
@@ -161,6 +163,7 @@ const translations = {
         next: 'Suivant',
         play: 'Écouter',
         learnedMark: 'Appris',
+        learnedToggle: "J'ai appris ce nom",
         learned: 'Noms Appris',
         streak: 'Série de Jours',
         accuracy: 'Précision du Quiz',
@@ -474,19 +477,30 @@ function initializeEventListeners() {
         if (option) answerQuestion(Number(option.dataset.number));
     });
 
+    document.getElementById('studyFavorite').addEventListener('click', () => {
+        toggleFavorite(namesData[appState.currentStudyIndex].number);
+    });
+
+    document.getElementById('studyLearned').addEventListener('change', (e) => {
+        setLearned(namesData[appState.currentStudyIndex].number, e.target.checked);
+    });
+
     document.addEventListener('keydown', (e) => {
-        if (appState.currentView === 'study') {
-            if (e.key === 'ArrowLeft' && appState.currentStudyIndex > 0) {
-                appState.currentStudyIndex--;
+        if (appState.currentView !== 'study') return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.target.closest('input, select, textarea')) return;
+
+        /* in Arabic the next name sits to the left, so the arrows swap */
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (step) {
+            const index = appState.currentStudyIndex + (appState.currentLang === 'ar' ? -step : step);
+            if (index >= 0 && index < namesData.length) {
+                appState.currentStudyIndex = index;
                 renderStudyView();
-            } else if (e.key === 'ArrowRight'
-                       && appState.currentStudyIndex < namesData.length - 1) {
-                appState.currentStudyIndex++;
-                renderStudyView();
-            } else if (e.key === ' ' && e.target === document.body) {
-                e.preventDefault();
-                playNameAudio(namesData[appState.currentStudyIndex]);
             }
+        } else if (e.key === ' ' && e.target === document.body) {
+            e.preventDefault();
+            playNameAudio(namesData[appState.currentStudyIndex]);
         }
     });
 }
@@ -643,6 +657,7 @@ function updateUIText() {
     if (prev) prev.textContent = t.previous;
     if (next) next.textContent = t.next;
     document.getElementById('playLabel').textContent = t.play;
+    document.getElementById('studyLearnedLabel').textContent = t.learnedToggle;
 
     document.getElementById('dailyNameTitle').textContent = t.todaysName;
     document.getElementById('dailyStudy').textContent = t.studyThisName;
@@ -776,34 +791,25 @@ function renderStudyView() {
     document.getElementById('studyMeaning').textContent = name.meaning[appState.currentLang];
     document.getElementById('studyReflection').textContent = name.reflection[appState.currentLang];
 
-    const studyCard = document.querySelector('.study-card');
-    let favoriteBtn = studyCard.querySelector('.study-favorite-btn');
-    if (!favoriteBtn) {
-        favoriteBtn = document.createElement('button');
-        favoriteBtn.type = 'button';
-        favoriteBtn.className = 'study-favorite-btn';
-        favoriteBtn.addEventListener('click', () => toggleFavorite(name.number));
-        studyCard.insertBefore(favoriteBtn, studyCard.firstChild);
-    } else {
-        const fresh = favoriteBtn.cloneNode(false);
-        fresh.addEventListener('click', () => toggleFavorite(name.number));
-        favoriteBtn.replaceWith(fresh);
-        favoriteBtn = fresh;
-    }
-    favoriteBtn.replaceChildren(icon('star'));
+    const favoriteBtn = document.getElementById('studyFavorite');
     favoriteBtn.setAttribute('aria-pressed', String(isFavorite));
     favoriteBtn.setAttribute('aria-label',
         isFavorite ? 'Remove from favorites' : 'Add to favorites');
+    document.getElementById('studyLearned').checked = learnedSet.has(name.number);
 
     document.getElementById('prevName').disabled = appState.currentStudyIndex === 0;
     document.getElementById('nextName').disabled
         = appState.currentStudyIndex === namesData.length - 1;
+}
 
-    if (!learnedSet.has(name.number)) {
-        appState.progress.learned.push(name.number);
-        rebuildLookupSets();
-        saveProgress();
-    }
+function setLearned(nameNumber, isLearned) {
+    const learned = appState.progress.learned.filter(n => n !== nameNumber);
+    if (isLearned) learned.push(nameNumber);
+    appState.progress.learned = learned;
+    rebuildLookupSets();
+    saveProgress();
+    document.querySelectorAll(`.name-card[data-number="${nameNumber}"]`)
+        .forEach(updateCardState);
 }
 
 /* ============================================================
