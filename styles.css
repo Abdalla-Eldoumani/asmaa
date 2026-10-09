@@ -210,6 +210,34 @@ p {
     color: var(--text-muted);
 }
 
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* the khatim keeps its sharp points; the other icons stay round */
+.icon-star {
+    stroke-linejoin: miter;
+}
+
+[aria-pressed="true"] > .icon-star {
+    color: var(--accent);
+    fill: currentColor;
+}
+
 .arabic-text {
     font-family: 'Amiri', 'Traditional Arabic', serif;
     line-height: var(--lh-arabic);
@@ -349,9 +377,8 @@ button:focus-visible,
 .theme-toggle {
     width: 44px;
     padding: 0;
-    font-size: 1.1rem;
-    line-height: 44px;
-    text-align: center;
+    display: inline-grid;
+    place-items: center;
 }
 
 /* ============================================================
@@ -555,29 +582,12 @@ button:focus-visible,
     letter-spacing: 0.02em;
 }
 
-.favorite-badge,
-.learned-badge {
+.learned-mark {
     position: absolute;
-    top: var(--space-3);
+    top: var(--space-4);
     inset-inline-end: var(--space-4);
-    width: 22px;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    border-radius: var(--r-pill);
-    background: transparent;
-}
-
-.favorite-badge {
-    color: var(--accent);
-}
-
-.learned-badge {
-    inset-inline-end: calc(var(--space-4) + 28px);
+    display: inline-flex;
     color: var(--success);
-    font-weight: 700;
 }
 
 .name-arabic {
@@ -621,6 +631,10 @@ button:focus-visible,
 
 .btn-action,
 .btn-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
     font-family: inherit;
     background: transparent;
     color: var(--text-muted);
@@ -666,7 +680,6 @@ button:focus-visible,
 .btn-action.btn-favorite,
 .btn-action.btn-play {
     padding: var(--space-2);
-    font-size: var(--fs-base);
     flex: 0 0 44px;
 }
 
@@ -730,9 +743,10 @@ button:focus-visible,
     border-radius: var(--r-pill);
     width: 44px;
     height: 44px;
-    font-size: 1.1rem;
+    display: inline-grid;
+    place-items: center;
     cursor: pointer;
-    color: var(--accent);
+    color: var(--text-muted);
     transition: border-color var(--dur-base) var(--ease-out),
                 background var(--dur-base) var(--ease-out);
 }
