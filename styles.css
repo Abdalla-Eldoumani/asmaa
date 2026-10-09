@@ -1043,6 +1043,7 @@ button:focus-visible,
     margin-block-start: var(--space-2);
     font-family: var(--font-display);
     font-size: var(--fs-xl);
+    font-variant-numeric: lining-nums;
     color: var(--accent);
 }
 
