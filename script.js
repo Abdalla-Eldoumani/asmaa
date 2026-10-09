@@ -1,4 +1,4 @@
-import { namesData } from './names.js';
+import { namesData } from './names.js?v=3';
 
 /* ============================================================
    asmaa - script.js
