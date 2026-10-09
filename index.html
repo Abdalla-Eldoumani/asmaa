@@ -93,16 +93,27 @@
 
         <section class="quiz-view view-content" role="tabpanel" aria-label="Quiz">
             <article class="quiz-card">
-                <div class="quiz-progress">
-                    <div class="progress-bar" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="quizPlay">
+                    <div class="progress-bar" id="quizProgressBar" role="progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1">
                         <div class="progress-fill" id="quizProgress"></div>
                     </div>
-                    <div class="question-counter" id="questionCounter" aria-live="polite"></div>
+                    <div class="quiz-prompt" id="quizPrompt" tabindex="-1">
+                        <div class="question-counter" id="questionCounter"></div>
+                        <div class="quiz-question" id="quizQuestion"></div>
+                        <div class="quiz-name-arabic arabic-text" id="quizArabic" lang="ar" dir="rtl"></div>
+                        <div class="quiz-name-transliteration" id="quizTransliteration" dir="ltr"></div>
+                    </div>
+                    <div class="quiz-options" id="quizOptions" role="group" aria-label="Answer options"></div>
+                    <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
+                    <button class="btn-nav" id="nextQuestion" type="button" hidden>Next question</button>
                 </div>
-                <div class="quiz-question" id="quizQuestion"></div>
-                <div class="quiz-arabic-display arabic-text" id="quizArabic"></div>
-                <div class="quiz-options" id="quizOptions" role="group" aria-label="Answer options"></div>
-                <button class="btn-nav hidden" id="nextQuestion" type="button">Next Question</button>
+                <div class="quiz-results" id="quizResults" hidden>
+                    <h2 class="quiz-results-title" id="quizResultsTitle" tabindex="-1">Quiz complete</h2>
+                    <p class="quiz-results-score" id="quizScore"></p>
+                    <p class="quiz-percentage" id="quizPercentage"></p>
+                    <p class="quiz-results-message" id="quizMessage"></p>
+                    <button class="btn-nav" id="restartQuiz" type="button">Start a new quiz</button>
+                </div>
             </article>
         </section>
 
