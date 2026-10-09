@@ -72,12 +72,7 @@ let appState = {
     currentTheme: 'light',
     currentStudyIndex: 0,
     searchTerm: '',
-    quizData: {
-        currentQuestion: 0,
-        questions: [],
-        score: 0,
-        answered: false
-    },
+    quiz: null,
     progress: { ...DEFAULT_PROGRESS, learned: [], favorites: [] }
 };
 
@@ -100,15 +95,19 @@ const translations = {
         studyThisName: 'Study this name',
         hideUntilTomorrow: 'Hide until tomorrow',
         whatIsTheMeaning: 'What is the meaning of this name?',
-        nextQuestion: 'Next Question',
-        quizComplete: 'Quiz Complete',
+        nextQuestion: 'Next question',
+        quizComplete: 'Quiz complete',
+        correctAnswer: 'Correct',
+        correctAnswerWas: 'The correct answer: {answer}',
+        quizProgress: 'Quiz progress',
+        answerOptions: 'Answer options',
         clearProgress: 'Clear All Progress',
         confirmClear: 'Are you sure you want to clear all your progress? This cannot be undone.',
         progressCleared: 'All progress has been cleared',
         studyButton: 'Study',
         favorites: 'Favorite Names',
         noFavorites: 'No favorite names yet',
-        startNewQuiz: 'Start New Quiz',
+        startNewQuiz: 'Start a new quiz',
         questionsFormat: 'Question {current} of {total}',
         perfectScore: "Perfect. Masha'Allah",
         excellentScore: 'Excellent work',
@@ -135,13 +134,17 @@ const translations = {
         whatIsTheMeaning: 'ما معنى هذا الاسم؟',
         nextQuestion: 'السؤال التالي',
         quizComplete: 'اكتمل الاختبار',
+        correctAnswer: 'إجابة صحيحة',
+        correctAnswerWas: 'الإجابة الصحيحة: {answer}',
+        quizProgress: 'تقدم الاختبار',
+        answerOptions: 'خيارات الإجابة',
         clearProgress: 'مسح كل التقدم',
         confirmClear: 'هل أنت متأكد من أنك تريد مسح كل تقدمك؟ لا يمكن التراجع عن هذا.',
         progressCleared: 'تم مسح جميع التقدم',
         studyButton: 'ادرس',
         favorites: 'الأسماء المفضلة',
         noFavorites: 'لا توجد أسماء مفضلة بعد',
-        startNewQuiz: 'ابدأ اختبار جديد',
+        startNewQuiz: 'ابدأ اختبارًا جديدًا',
         questionsFormat: 'السؤال {current} من {total}',
         perfectScore: 'ممتاز. ماشاء الله',
         excellentScore: 'عمل ممتاز',
@@ -166,15 +169,19 @@ const translations = {
         studyThisName: 'Étudier ce nom',
         hideUntilTomorrow: "Masquer jusqu'à demain",
         whatIsTheMeaning: 'Quelle est la signification de ce nom?',
-        nextQuestion: 'Question Suivante',
-        quizComplete: 'Quiz Terminé',
+        nextQuestion: 'Question suivante',
+        quizComplete: 'Quiz terminé',
+        correctAnswer: 'Bonne réponse',
+        correctAnswerWas: 'La bonne réponse : {answer}',
+        quizProgress: 'Progression du quiz',
+        answerOptions: 'Choix de réponse',
         clearProgress: 'Effacer Tous les Progrès',
         confirmClear: 'Êtes-vous sûr de vouloir effacer tous vos progrès? Cela ne peut pas être annulé.',
         progressCleared: 'Tous les progrès ont été effacés',
         studyButton: 'Étudier',
         favorites: 'Noms Favoris',
         noFavorites: 'Pas encore de noms favoris',
-        startNewQuiz: 'Commencer un Nouveau Quiz',
+        startNewQuiz: 'Commencer un nouveau quiz',
         questionsFormat: 'Question {current} sur {total}',
         perfectScore: "Parfait. Masha'Allah",
         excellentScore: 'Excellent travail',
@@ -454,18 +461,17 @@ function initializeEventListeners() {
         document.getElementById('searchBar').focus();
     });
 
-    document.getElementById('nextQuestion').addEventListener('click', () => {
-        appState.quizData.currentQuestion++;
-        if (appState.quizData.currentQuestion < appState.quizData.questions.length) {
-            renderQuizQuestion();
-        } else {
-            showQuizResults();
-        }
+    document.getElementById('nextQuestion').addEventListener('click', nextQuestion);
+
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+        startQuiz();
+        renderQuiz();
+        document.getElementById('quizPrompt').focus();
     });
 
-    document.querySelector('.quiz-card').addEventListener('click', (e) => {
-        const restart = e.target.closest('#restartQuizBtn');
-        if (restart) startQuiz();
+    document.getElementById('quizOptions').addEventListener('click', (e) => {
+        const option = e.target.closest('.quiz-option');
+        if (option) answerQuestion(Number(option.dataset.number));
     });
 
     document.addEventListener('keydown', (e) => {
@@ -604,7 +610,7 @@ function renderView() {
     const viewMap = {
         browse: { selector: '.browse-view', render: renderBrowse },
         study: { selector: '.study-view', render: renderStudyView },
-        quiz: { selector: '.quiz-view', render: startQuiz },
+        quiz: { selector: '.quiz-view', render: renderQuiz },
         progress: { selector: '.progress-view', render: renderProgress }
     };
 
@@ -645,8 +651,11 @@ function updateUIText() {
     const langSelector = document.getElementById('languageSelector');
     if (langSelector) langSelector.value = appState.currentLang;
 
-    const nextQuestionBtn = document.getElementById('nextQuestion');
-    if (nextQuestionBtn) nextQuestionBtn.textContent = t.nextQuestion;
+    document.getElementById('nextQuestion').textContent = t.nextQuestion;
+    document.getElementById('restartQuiz').textContent = t.startNewQuiz;
+    document.getElementById('quizResultsTitle').textContent = t.quizComplete;
+    document.getElementById('quizProgressBar').setAttribute('aria-label', t.quizProgress);
+    document.getElementById('quizOptions').setAttribute('aria-label', t.answerOptions);
 }
 
 /* ============================================================
@@ -801,235 +810,138 @@ function renderStudyView() {
    quiz
    ============================================================ */
 
+const QUIZ_LENGTH = 10;
+
+/* two names can share a meaning in one language (French "Le Juste" is both 29
+   and 86), so a distractor is rejected if it matches in any language */
+function meaningsClash(a, b) {
+    return ['en', 'ar', 'fr'].some(lang => a.meaning[lang] === b.meaning[lang]);
+}
+
+function buildQuestion(name) {
+    const picks = [name];
+    while (picks.length < 4) {
+        const candidate = namesData[Math.floor(Math.random() * namesData.length)];
+        if (!picks.some(pick => pick === candidate || meaningsClash(pick, candidate))) {
+            picks.push(candidate);
+        }
+    }
+    return { number: name.number, options: shuffleArray(picks.map(pick => pick.number)) };
+}
+
 function startQuiz() {
-    appState.quizData = {
-        currentQuestion: 0,
-        questions: generateQuizQuestions(10),
+    const names = shuffleArray([...namesData]).slice(0, QUIZ_LENGTH);
+    appState.quiz = {
+        questions: names.map(buildQuestion),
+        index: 0,
         score: 0,
-        answered: false
+        selected: null,
+        finished: false
     };
-    rebuildQuizCardScaffold();
-    renderQuizQuestion();
 }
 
-function generateQuizQuestions(count) {
-    const questions = [];
-    const used = new Set();
-
-    while (questions.length < count && used.size < namesData.length) {
-        const index = Math.floor(Math.random() * namesData.length);
-        if (!used.has(index)) {
-            used.add(index);
-            questions.push({
-                name: namesData[index],
-                options: generateOptions(index)
-            });
-        }
-    }
-    return questions;
-}
-
-function generateOptions(correctIndex) {
-    const options = [namesData[correctIndex].meaning[appState.currentLang]];
-    const used = new Set([correctIndex]);
-
-    while (options.length < 4) {
-        const index = Math.floor(Math.random() * namesData.length);
-        if (!used.has(index)) {
-            used.add(index);
-            options.push(namesData[index].meaning[appState.currentLang]);
-        }
-    }
-    return shuffleArray(options);
-}
-
-/**
- * Restore the original quiz card markup. After `showQuizResults` we replace
- * the card body with a results panel; this rebuilds it before each new quiz.
- */
-function rebuildQuizCardScaffold() {
-    const card = document.querySelector('.quiz-card');
-    if (!card) return;
-    if (card.querySelector('#quizQuestion')) return;
-
-    card.replaceChildren();
-
-    const progressWrap = document.createElement('div');
-    progressWrap.className = 'quiz-progress';
-    const bar = document.createElement('div');
-    bar.className = 'progress-bar';
-    bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-label', 'Quiz progress');
-    bar.setAttribute('aria-valuemin', '0');
-    bar.setAttribute('aria-valuemax', '100');
-    bar.setAttribute('aria-valuenow', '0');
-    const fill = document.createElement('div');
-    fill.className = 'progress-fill';
-    fill.id = 'quizProgress';
-    bar.appendChild(fill);
-    const counter = document.createElement('div');
-    counter.className = 'question-counter';
-    counter.id = 'questionCounter';
-    counter.setAttribute('aria-live', 'polite');
-    progressWrap.appendChild(bar);
-    progressWrap.appendChild(counter);
-
-    const question = document.createElement('div');
-    question.className = 'quiz-question';
-    question.id = 'quizQuestion';
-
-    const arabic = document.createElement('div');
-    arabic.className = 'quiz-arabic-display arabic-text';
-    arabic.id = 'quizArabic';
-
-    const options = document.createElement('div');
-    options.className = 'quiz-options';
-    options.id = 'quizOptions';
-    options.setAttribute('role', 'group');
-    options.setAttribute('aria-label', 'Answer options');
-
-    const nextBtn = document.createElement('button');
-    nextBtn.type = 'button';
-    nextBtn.id = 'nextQuestion';
-    nextBtn.className = 'btn-nav hidden';
-    nextBtn.textContent = translations[appState.currentLang].nextQuestion;
-    nextBtn.addEventListener('click', () => {
-        appState.quizData.currentQuestion++;
-        if (appState.quizData.currentQuestion < appState.quizData.questions.length) {
-            renderQuizQuestion();
-        } else {
-            showQuizResults();
-        }
-    });
-
-    card.appendChild(progressWrap);
-    card.appendChild(question);
-    card.appendChild(arabic);
-    card.appendChild(options);
-    card.appendChild(nextBtn);
-}
-
-function renderQuizQuestion() {
-    const q = appState.quizData.questions[appState.quizData.currentQuestion];
+function renderQuiz() {
+    if (!appState.quiz) startQuiz();
+    const quiz = appState.quiz;
     const t = translations[appState.currentLang];
 
-    const counterText = t.questionsFormat
-        .replace('{current}', appState.quizData.currentQuestion + 1)
-        .replace('{total}', appState.quizData.questions.length);
-    document.getElementById('questionCounter').textContent = counterText;
+    document.getElementById('quizPlay').hidden = quiz.finished;
+    document.getElementById('quizResults').hidden = !quiz.finished;
+    if (quiz.finished) {
+        renderQuizResults();
+        return;
+    }
 
-    const fillPct = ((appState.quizData.currentQuestion + 1)
-        / appState.quizData.questions.length) * 100;
-    document.getElementById('quizProgress').style.width = `${fillPct}%`;
+    const question = quiz.questions[quiz.index];
+    const name = namesByNumber.get(question.number);
+    const position = quiz.index + 1;
+    const answered = quiz.selected !== null;
 
-    const bar = document.querySelector('.quiz-progress .progress-bar');
-    if (bar) bar.setAttribute('aria-valuenow', String(Math.round(fillPct)));
+    document.getElementById('questionCounter').textContent = t.questionsFormat
+        .replace('{current}', position)
+        .replace('{total}', quiz.questions.length);
+    document.getElementById('quizProgress').style.width =
+        `${(position / quiz.questions.length) * 100}%`;
+    const bar = document.getElementById('quizProgressBar');
+    bar.setAttribute('aria-valuemax', String(quiz.questions.length));
+    bar.setAttribute('aria-valuenow', String(position));
 
     document.getElementById('quizQuestion').textContent = t.whatIsTheMeaning;
+    document.getElementById('quizArabic').textContent = name.arabic;
+    document.getElementById('quizTransliteration').textContent = name.transliteration;
 
-    const quizArabic = document.getElementById('quizArabic');
-    quizArabic.replaceChildren();
-    const arabicLine = document.createElement('div');
-    arabicLine.className = 'quiz-name-arabic';
-    arabicLine.textContent = q.name.arabic;
-    arabicLine.setAttribute('lang', 'ar');
-    arabicLine.setAttribute('dir', 'rtl');
-    const transLine = document.createElement('div');
-    transLine.className = 'quiz-name-transliteration';
-    transLine.textContent = q.name.transliteration;
-    transLine.setAttribute('dir', 'ltr');
-    quizArabic.appendChild(arabicLine);
-    quizArabic.appendChild(transLine);
-
-    const optionsContainer = document.getElementById('quizOptions');
-    optionsContainer.replaceChildren();
-    q.options.forEach(option => {
+    const buttons = question.options.map(number => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'quiz-option';
-        btn.textContent = option;
-        btn.addEventListener('click',
-            () => checkAnswer(option, q.name.meaning[appState.currentLang]));
-        optionsContainer.appendChild(btn);
+        btn.dataset.number = String(number);
+        btn.textContent = namesByNumber.get(number).meaning[appState.currentLang];
+        if (answered) {
+            btn.disabled = true;
+            if (number === question.number) {
+                btn.classList.add('correct');
+                btn.appendChild(icon('check'));
+            } else if (number === quiz.selected) {
+                btn.classList.add('incorrect');
+                btn.appendChild(icon('cross'));
+            }
+        }
+        return btn;
     });
+    document.getElementById('quizOptions').replaceChildren(...buttons);
 
-    const nextBtn = document.getElementById('nextQuestion');
-    nextBtn.classList.add('hidden');
-    appState.quizData.answered = false;
+    let feedback = '';
+    if (answered) {
+        feedback = quiz.selected === question.number
+            ? t.correctAnswer
+            : t.correctAnswerWas.replace('{answer}', name.meaning[appState.currentLang]);
+    }
+    document.getElementById('quizFeedback').textContent = feedback;
+    document.getElementById('nextQuestion').hidden = !answered;
 }
 
-function checkAnswer(selected, correct) {
-    if (appState.quizData.answered) return;
+function answerQuestion(number) {
+    const quiz = appState.quiz;
+    if (quiz.selected !== null) return;
 
-    appState.quizData.answered = true;
+    quiz.selected = number;
     appState.progress.totalQuestions++;
-
-    document.querySelectorAll('.quiz-option').forEach(opt => {
-        if (opt.textContent === correct) {
-            opt.classList.add('correct');
-        } else if (opt.textContent === selected && selected !== correct) {
-            opt.classList.add('incorrect');
-        }
-        opt.disabled = true;
-    });
-
-    if (selected === correct) {
-        appState.quizData.score++;
+    if (number === quiz.questions[quiz.index].number) {
+        quiz.score++;
         appState.progress.totalCorrect++;
     }
-
     saveProgress();
-    document.getElementById('nextQuestion').classList.remove('hidden');
+    renderQuiz();
+    document.getElementById('nextQuestion').focus();
 }
 
-function showQuizResults() {
-    const t = translations[appState.currentLang];
-    appState.progress.quizzesTaken++;
-    saveProgress();
+function nextQuestion() {
+    const quiz = appState.quiz;
+    quiz.index++;
+    quiz.selected = null;
+    if (quiz.index === quiz.questions.length) {
+        quiz.finished = true;
+        appState.progress.quizzesTaken++;
+        saveProgress();
+    }
+    renderQuiz();
+    document.getElementById(quiz.finished ? 'quizResultsTitle' : 'quizPrompt').focus();
+}
 
-    const total = appState.quizData.questions.length;
-    const percentage = Math.round((appState.quizData.score / total) * 100);
+function renderQuizResults() {
+    const quiz = appState.quiz;
+    const t = translations[appState.currentLang];
+    const total = quiz.questions.length;
+    const percentage = Math.round((quiz.score / total) * 100);
+
     let message = t.keepPracticing;
     if (percentage === 100) message = t.perfectScore;
     else if (percentage >= 80) message = t.excellentScore;
     else if (percentage >= 60) message = t.goodScore;
 
-    const card = document.querySelector('.quiz-card');
-    card.replaceChildren();
-
-    const container = document.createElement('div');
-    container.className = 'quiz-results-container';
-
-    const title = document.createElement('h2');
-    title.className = 'quiz-results-title';
-    title.textContent = t.quizComplete;
-    container.appendChild(title);
-
-    const scoreWrap = document.createElement('div');
-    scoreWrap.className = 'quiz-result-score';
-    const scoreNumber = document.createElement('div');
-    scoreNumber.className = 'quiz-results-score-number';
-    scoreNumber.textContent = `${appState.quizData.score}/${total}`;
-    const pct = document.createElement('div');
-    pct.className = 'quiz-percentage';
-    pct.textContent = `${percentage}%`;
-    scoreWrap.appendChild(scoreNumber);
-    scoreWrap.appendChild(pct);
-    container.appendChild(scoreWrap);
-
-    const messageEl = document.createElement('p');
-    messageEl.className = 'quiz-results-message';
-    messageEl.textContent = message;
-    container.appendChild(messageEl);
-
-    const restart = document.createElement('button');
-    restart.type = 'button';
-    restart.id = 'restartQuizBtn';
-    restart.className = 'btn-nav quiz-results-restart';
-    restart.textContent = t.startNewQuiz;
-    container.appendChild(restart);
-
-    card.appendChild(container);
+    document.getElementById('quizScore').textContent = `${quiz.score}/${total}`;
+    document.getElementById('quizPercentage').textContent = `${percentage}%`;
+    document.getElementById('quizMessage').textContent = message;
 }
 
 /* ============================================================
