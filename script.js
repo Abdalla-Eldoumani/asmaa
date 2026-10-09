@@ -22,10 +22,7 @@ const namesByNumber = new Map(namesData.map(n => [n.number, n]));
 let favoritesSet = new Set();
 let learnedSet = new Set();
 
-/**
- * Refresh the O(1) lookup sets from the current progress arrays.
- * Call after any mutation of `appState.progress.favorites` or `appState.progress.learned`.
- */
+/* call after any change to progress.favorites or progress.learned */
 function rebuildLookupSets() {
     favoritesSet = new Set(appState.progress.favorites);
     learnedSet = new Set(appState.progress.learned);
@@ -262,10 +259,6 @@ function writeStorage(key, value) {
     }
 }
 
-/**
- * Read and validate progress from localStorage. Discards any field with the
- * wrong shape and falls back to the typed default. Never throws.
- */
 function readProgress() {
     const raw = readStorage(STORAGE_KEYS.progress);
     if (!raw) return { ...DEFAULT_PROGRESS, learned: [], favorites: [] };
