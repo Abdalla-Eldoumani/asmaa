@@ -4,6 +4,49 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-10-09
+
+### Added
+
+- A name of the day panel at the top of Browse, with a button to study it and one to hide it until tomorrow
+- A checkbox in Study to mark a name as learned
+- A grid of 99 eight-point stars in Progress, one per name, filled when learned; each opens that name in Study
+- Inline SVG icons drawn for the app: an eight-point star for favorites, a speaker, a crescent and sun for the theme, and a check for learned names
+- Quiz feedback in words: the result of each answer is shown as text and announced to screen readers, not shown by colour alone
+- A Sources section in the README naming the list the app follows
+
+### Changed
+
+- Search ignores harakat, alif forms, accents, case, spaces, hyphens and apostrophes
+- The quiz keeps its place and answers when you switch views or languages, and never shows two options with the same meaning
+- Opening a name in Study no longer marks it as learned
+- Favoriting a name updates only that card instead of rebuilding the grid
+- Progress shows one summary line instead of four stat tiles
+- Colour tokens are named by role and the light theme meets WCAG AA contrast for all text
+- Transliterations use the real Cormorant Garamond italic instead of a slanted roman
+- Section tabs fit on small phones, use sentence case and mark the active section with `aria-current`
+- Every label, including screen reader labels, follows the selected language
+- The theme follows the operating system before any script runs, and the 404 page shares the main stylesheet
+- Asset URLs carry `?v=3` so browsers that kept long-cached copies fetch the new files
+- The 10:25 quote on the 404 page and the 59:24 quote in the README use Saheeh International, named
+- The score message writes "ma sha' Allah" as separate words
+
+### Fixed
+
+- The daily name no longer jumps at the new year or repeats after a daylight-saving change
+- The study buttons no longer stack unevenly on small phones
+- The skip link is visible when focused
+- Arabic in the study card and the daily name carries `lang="ar"`
+- Focus no longer drops to the page after answering a question or reaching the first or last name
+
+### Removed
+
+- The daily-name modal and its overlay
+- The year-long `immutable` cache rules for `styles.css`, `script.js` and `names.js`
+- Card entrance animations and the coloured side borders on cards
+- Emoji controls
+- Unused code: the ResponsiveVoice fallback, the Arabic lookup map, window globals, unused translation keys and styles
+
 ## [2.0.0] - 2026-04-29
 
 This release is a full visual rebuild and a security pass. The architecture (vanilla HTML / CSS / JS, zero dependencies, no build step) is preserved. The 99 names data in `names.js` is unchanged.
@@ -15,8 +58,8 @@ This release is a full visual rebuild and a security pass. The architecture (van
 - Strict Content-Security-Policy via `vercel.json` with `script-src 'self'` and no inline script
 - `Strict-Transport-Security`, `Cross-Origin-Opener-Policy`, and `Cross-Origin-Resource-Policy` response headers
 - Inline SVG favicon
-- `aria-current` and `aria-selected` updates on tab change
-- `role="dialog"`, `aria-modal`, focus trap, focus restoration, and Escape-to-close on the daily-name modal
+- `aria-selected` updates on tab change
+- `role="dialog"`, `aria-modal`, focus restoration, and Escape-to-close on the daily-name modal
 - `aria-label` on search bar, theme toggle, modal close, and quiz progress bar
 - Skip-to-content link
 - `prefers-reduced-motion` collapses transitions and animations to 1 ms
@@ -33,7 +76,7 @@ This release is a full visual rebuild and a security pass. The architecture (van
 - Search input is now `type="search"` with explicit `aria-label`
 - 404 page redesigned to match the new visual identity
 - 404 page now uses pure `prefers-color-scheme` CSS theming, removing the inline theme-toggle script
-- `.gitignore` extended to cover `.agent/`, `**/CLAUDE.md`, `.playwright-mcp/`, and tooling artifacts
+- `.gitignore` extended to cover local tooling artifacts
 
 ### Fixed
 
@@ -54,12 +97,7 @@ This release is a full visual rebuild and a security pass. The architecture (van
 
 - Added Content-Security-Policy and HSTS headers
 - Added shape validation to all `localStorage` reads
-- Audit recorded in `.agent/SECURITY_AUDIT.md` (private)
 
 ## [1.0.0]
 
 Initial release. Single-page learning tool for the 99 Names of Allah with Browse, Study, Quiz, and Progress views; English, Arabic, and French; light and dark themes; Web Speech API for Arabic pronunciation; localStorage for progress.
-
-[Unreleased]: https://github.com/Abdalla-Eldoumani/asmaa/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/Abdalla-Eldoumani/asmaa/releases/tag/v2.0.0
-[1.0.0]: https://github.com/Abdalla-Eldoumani/asmaa
