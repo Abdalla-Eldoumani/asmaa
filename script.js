@@ -88,10 +88,14 @@ const translations = {
         play: 'Play',
         learnedMark: 'Learned',
         learnedToggle: 'I have learned this name',
-        learned: 'Names Learned',
-        streak: 'Day Streak',
-        accuracy: 'Quiz Accuracy',
-        quizzesTaken: 'Quizzes Completed',
+        learned: 'Names learned',
+        streak: 'Day streak',
+        accuracy: 'Quiz accuracy',
+        quizzesTaken: 'Quizzes completed',
+        allNames: 'All 99 names',
+        starLabel: '{number}, {name}, {state}',
+        starLearned: 'learned',
+        starNotLearned: 'not learned yet',
         todaysName: "Today's name",
         studyThisName: 'Study this name',
         hideUntilTomorrow: 'Hide until tomorrow',
@@ -102,11 +106,11 @@ const translations = {
         correctAnswerWas: 'The correct answer: {answer}',
         quizProgress: 'Quiz progress',
         answerOptions: 'Answer options',
-        clearProgress: 'Clear All Progress',
+        clearProgress: 'Clear all progress',
         confirmClear: 'Are you sure you want to clear all your progress? This cannot be undone.',
         progressCleared: 'All progress has been cleared',
         studyButton: 'Study',
-        favorites: 'Favorite Names',
+        favorites: 'Favorite names',
         noFavorites: 'No favorite names yet',
         startNewQuiz: 'Start a new quiz',
         questionsFormat: 'Question {current} of {total}',
@@ -130,6 +134,10 @@ const translations = {
         streak: 'الأيام المتتالية',
         accuracy: 'دقة الاختبار',
         quizzesTaken: 'الاختبارات المكتملة',
+        allNames: 'جميع الأسماء',
+        starLabel: '{number}، {name}، {state}',
+        starLearned: 'محفوظ',
+        starNotLearned: 'لم يُحفظ بعد',
         todaysName: 'اسم اليوم',
         studyThisName: 'ادرس هذا الاسم',
         hideUntilTomorrow: 'إخفاء حتى الغد',
@@ -164,10 +172,14 @@ const translations = {
         play: 'Écouter',
         learnedMark: 'Appris',
         learnedToggle: "J'ai appris ce nom",
-        learned: 'Noms Appris',
-        streak: 'Série de Jours',
-        accuracy: 'Précision du Quiz',
-        quizzesTaken: 'Quiz Complétés',
+        learned: 'Noms appris',
+        streak: 'Série de jours',
+        accuracy: 'Précision du quiz',
+        quizzesTaken: 'Quiz terminés',
+        allNames: 'Les 99 noms',
+        starLabel: '{number}, {name}, {state}',
+        starLearned: 'appris',
+        starNotLearned: 'pas encore appris',
         todaysName: 'Le nom du jour',
         studyThisName: 'Étudier ce nom',
         hideUntilTomorrow: "Masquer jusqu'à demain",
@@ -178,11 +190,11 @@ const translations = {
         correctAnswerWas: 'La bonne réponse : {answer}',
         quizProgress: 'Progression du quiz',
         answerOptions: 'Choix de réponse',
-        clearProgress: 'Effacer Tous les Progrès',
+        clearProgress: 'Effacer tous les progrès',
         confirmClear: 'Êtes-vous sûr de vouloir effacer tous vos progrès? Cela ne peut pas être annulé.',
         progressCleared: 'Tous les progrès ont été effacés',
         studyButton: 'Étudier',
-        favorites: 'Noms Favoris',
+        favorites: 'Noms favoris',
         noFavorites: 'Pas encore de noms favoris',
         startNewQuiz: 'Commencer un nouveau quiz',
         questionsFormat: 'Question {current} sur {total}',
@@ -396,7 +408,13 @@ function toggleFavorite(nameNumber) {
     document.querySelectorAll(`.name-card[data-number="${nameNumber}"]`)
         .forEach(updateCardState);
     if (appState.currentView === 'study') renderStudyView();
-    if (appState.currentView === 'progress') renderProgress();
+    if (appState.currentView === 'progress') {
+        renderProgress();
+        /* unfavouriting here removes the card that held focus */
+        if (document.activeElement === document.body) {
+            document.getElementById('favoritesHeading').focus();
+        }
+    }
 }
 
 /* ============================================================
@@ -476,6 +494,20 @@ function initializeEventListeners() {
         const option = e.target.closest('.quiz-option');
         if (option) answerQuestion(Number(option.dataset.number));
     });
+
+    const starGrid = document.getElementById('starGrid');
+    starGrid.addEventListener('click', (e) => {
+        const cell = e.target.closest('.star-cell');
+        if (cell) studyName(Number(cell.dataset.index));
+    });
+    starGrid.addEventListener('mouseover', (e) => showStarCaption(e.target.closest('.star-cell')));
+    starGrid.addEventListener('focusin', (e) => showStarCaption(e.target.closest('.star-cell')));
+    starGrid.addEventListener('mouseleave', () => showStarCaption(null));
+    starGrid.addEventListener('focusout', (e) => {
+        if (!starGrid.contains(e.relatedTarget)) showStarCaption(null);
+    });
+
+    document.getElementById('clearProgress').addEventListener('click', clearAllProgress);
 
     document.getElementById('studyFavorite').addEventListener('click', () => {
         toggleFavorite(namesData[appState.currentStudyIndex].number);
@@ -956,68 +988,71 @@ function renderQuizResults() {
 
 function renderProgress() {
     const t = translations[appState.currentLang];
-
-    document.getElementById('learnedLabel').textContent = t.learned;
-    document.getElementById('streakLabel').textContent = t.streak;
-    document.getElementById('accuracyLabel').textContent = t.accuracy;
-    document.getElementById('quizzesLabel').textContent = t.quizzesTaken;
-
-    document.getElementById('totalLearned').textContent
-        = appState.progress.learned.length;
-    document.getElementById('currentStreak').textContent
-        = appState.progress.dailyStreak;
-
-    const accuracy = appState.progress.totalQuestions > 0
-        ? Math.round((appState.progress.totalCorrect
-            / appState.progress.totalQuestions) * 100)
+    const progress = appState.progress;
+    const accuracy = progress.totalQuestions > 0
+        ? Math.round((progress.totalCorrect / progress.totalQuestions) * 100)
         : 0;
-    document.getElementById('quizAccuracy').textContent = `${accuracy}%`;
-    document.getElementById('totalQuizzes').textContent
-        = appState.progress.quizzesTaken;
 
-    const progressView = document.querySelector('.progress-view');
-    let clearBtn = progressView.querySelector('.clear-progress-btn');
-    if (!clearBtn) {
-        clearBtn = document.createElement('button');
-        clearBtn.type = 'button';
-        clearBtn.className = 'clear-progress-btn btn-nav';
-        clearBtn.textContent = t.clearProgress;
-        clearBtn.addEventListener('click', clearAllProgress);
-        progressView.insertBefore(clearBtn, progressView.querySelector('.names-grid'));
-    } else {
-        clearBtn.textContent = t.clearProgress;
+    document.getElementById('progressSummary').textContent = [
+        `${t.learned}: ${progress.learned.length}/${namesData.length}`,
+        `${t.streak}: ${progress.dailyStreak}`,
+        `${t.accuracy}: ${accuracy}%`,
+        `${t.quizzesTaken}: ${progress.quizzesTaken}`
+    ].join(' · ');
+
+    renderStarGrid();
+
+    document.getElementById('favoritesHeading').textContent = t.favorites;
+    const favorites = progress.favorites.map(n => namesByNumber.get(n)).filter(Boolean);
+    const empty = document.getElementById('favoritesEmpty');
+    empty.textContent = t.noFavorites;
+    empty.hidden = favorites.length > 0;
+    document.getElementById('progressGrid').replaceChildren(...favorites.map(createNameCard));
+    document.getElementById('clearProgress').textContent = t.clearProgress;
+}
+
+function renderStarGrid() {
+    const grid = document.getElementById('starGrid');
+    const t = translations[appState.currentLang];
+    if (!grid.children.length) {
+        grid.append(...namesData.map(name => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'star-cell';
+            btn.dataset.index = String(name.number - 1);
+            btn.appendChild(icon('star'));
+            return btn;
+        }));
     }
-
-    const progressGrid = document.getElementById('progressGrid');
-    const fragment = document.createDocumentFragment();
-
-    if (appState.progress.favorites.length > 0) {
-        const header = document.createElement('h3');
-        header.className = 'progress-section-header progress-section-header--favorites';
-        header.textContent = t.favorites;
-        fragment.appendChild(header);
-
-        appState.progress.favorites.forEach(num => {
-            const name = namesByNumber.get(num);
-            if (name) fragment.appendChild(createNameCard(name));
-        });
+    grid.setAttribute('aria-label', t.allNames);
+    for (const btn of grid.children) {
+        const name = namesData[Number(btn.dataset.index)];
+        const isLearned = learnedSet.has(name.number);
+        btn.classList.toggle('is-learned', isLearned);
+        btn.setAttribute('aria-label', t.starLabel
+            .replace('{number}', name.number)
+            .replace('{name}', appState.currentLang === 'ar' ? name.arabic : name.transliteration)
+            .replace('{state}', isLearned ? t.starLearned : t.starNotLearned));
     }
+}
 
-    if (appState.progress.learned.length > 0) {
-        const header = document.createElement('h3');
-        header.className = 'progress-section-header progress-section-header--learned';
-        header.textContent = t.learned;
-        fragment.appendChild(header);
-
-        appState.progress.learned.forEach(num => {
-            const name = namesByNumber.get(num);
-            if (name && !favoritesSet.has(num)) {
-                fragment.appendChild(createNameCard(name));
-            }
-        });
+function showStarCaption(cell) {
+    const caption = document.getElementById('starCaption');
+    if (!cell) {
+        caption.replaceChildren();
+        return;
     }
-
-    progressGrid.replaceChildren(fragment);
+    const name = namesData[Number(cell.dataset.index)];
+    const arabic = document.createElement('span');
+    arabic.className = 'arabic-text';
+    arabic.lang = 'ar';
+    arabic.dir = 'rtl';
+    arabic.textContent = name.arabic;
+    const trans = document.createElement('span');
+    trans.className = 'star-caption-transliteration';
+    trans.dir = 'ltr';
+    trans.textContent = name.transliteration;
+    caption.replaceChildren(`${name.number}  `, arabic, '  ', trans);
 }
 
 /* ============================================================
