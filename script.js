@@ -1,11 +1,5 @@
 import { namesData } from './names.js?v=3';
 
-/* ============================================================
-   asmaa - script.js
-   single-page state, view rendering, audio, persistence
-   data source: names.js (immutable religious content)
-   ============================================================ */
-
 const STORAGE_KEYS = Object.freeze({
     theme: 'asmaaTheme',
     language: 'asmaaLanguage',
@@ -24,7 +18,6 @@ const DEFAULT_PROGRESS = Object.freeze({
 });
 
 const namesByNumber = new Map(namesData.map(n => [n.number, n]));
-const namesByArabic = new Map(namesData.map(n => [n.arabic, n]));
 
 let favoritesSet = new Set();
 let learnedSet = new Set();
@@ -87,13 +80,10 @@ const translations = {
         whatIsTheMeaning: 'What is the meaning of this name?',
         nextQuestion: 'Next Question',
         quizComplete: 'Quiz Complete',
-        yourScore: 'Your Score',
         clearProgress: 'Clear All Progress',
         confirmClear: 'Are you sure you want to clear all your progress? This cannot be undone.',
         progressCleared: 'All progress has been cleared',
         studyButton: 'Study',
-        favoriteButton: '❤️',
-        unfavoriteButton: '💔',
         favorites: 'Favorite Names',
         noFavorites: 'No favorite names yet',
         startNewQuiz: 'Start New Quiz',
@@ -120,13 +110,10 @@ const translations = {
         whatIsTheMeaning: 'ما معنى هذا الاسم؟',
         nextQuestion: 'السؤال التالي',
         quizComplete: 'اكتمل الاختبار',
-        yourScore: 'نتيجتك',
         clearProgress: 'مسح كل التقدم',
         confirmClear: 'هل أنت متأكد من أنك تريد مسح كل تقدمك؟ لا يمكن التراجع عن هذا.',
         progressCleared: 'تم مسح جميع التقدم',
         studyButton: 'ادرس',
-        favoriteButton: '❤️',
-        unfavoriteButton: '💔',
         favorites: 'الأسماء المفضلة',
         noFavorites: 'لا توجد أسماء مفضلة بعد',
         startNewQuiz: 'ابدأ اختبار جديد',
@@ -153,13 +140,10 @@ const translations = {
         whatIsTheMeaning: 'Quelle est la signification de ce nom?',
         nextQuestion: 'Question Suivante',
         quizComplete: 'Quiz Terminé',
-        yourScore: 'Votre Score',
         clearProgress: 'Effacer Tous les Progrès',
         confirmClear: 'Êtes-vous sûr de vouloir effacer tous vos progrès? Cela ne peut pas être annulé.',
         progressCleared: 'Tous les progrès ont été effacés',
         studyButton: 'Étudier',
-        favoriteButton: '❤️',
-        unfavoriteButton: '💔',
         favorites: 'Noms Favoris',
         noFavorites: 'Pas encore de noms favoris',
         startNewQuiz: 'Commencer un Nouveau Quiz',
@@ -293,15 +277,9 @@ function applyTheme() {
     }
 }
 
-/**
- * Sync direction and `lang` on the document root with the active language.
- * Body keeps the legacy `.rtl` class so older selectors continue to match.
- */
 function applyDirection() {
-    const dir = appState.currentLang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.dir = dir;
+    document.documentElement.dir = appState.currentLang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = appState.currentLang;
-    document.body.classList.toggle('rtl', dir === 'rtl');
 }
 
 /**
@@ -540,26 +518,9 @@ function initializeAudioForMobile() {
     audioInitialized = true;
 }
 
-/**
- * Speak a name. Accepts either a name object or a literal Arabic string;
- * falls back through Web Speech API, ResponsiveVoice (if loaded), and finally
- * a transliteration toast.
- */
-function playNameAudio(nameOrArabic) {
+function playNameAudio(name) {
     initializeAudioForMobile();
-
-    let nameObject = null;
-    let textToSpeak;
-
-    if (typeof nameOrArabic === 'object' && nameOrArabic !== null) {
-        nameObject = nameOrArabic;
-        textToSpeak = nameOrArabic.arabicPronunciation || nameOrArabic.arabic;
-    } else {
-        nameObject = namesByArabic.get(nameOrArabic) || null;
-        textToSpeak = nameObject
-            ? (nameObject.arabicPronunciation || nameObject.arabic)
-            : nameOrArabic;
-    }
+    const textToSpeak = name.arabicPronunciation || name.arabic;
 
     const allPlayButtons = document.querySelectorAll('.btn-play, #playAudio');
     allPlayButtons.forEach(btn => btn.classList.add('playing'));
@@ -579,7 +540,7 @@ function playNameAudio(nameOrArabic) {
             utterance.onend = resetButtons;
             utterance.onerror = () => {
                 resetButtons();
-                playNameAudioFallback(nameObject, resetButtons);
+                playNameAudioFallback(name, resetButtons);
             };
 
             const voices = speechSynthesis.getVoices();
@@ -594,34 +555,12 @@ function playNameAudio(nameOrArabic) {
         }
     }
 
-    playNameAudioFallback(nameObject, resetButtons);
+    playNameAudioFallback(name, resetButtons);
 }
 
-function playNameAudioFallback(nameObject, callback) {
-    if (!nameObject) {
-        if (callback) callback();
-        return;
-    }
-
-    if (typeof responsiveVoice !== 'undefined') {
-        try {
-            responsiveVoice.speak(nameObject.arabic, 'Arabic', {
-                onend: callback,
-                onerror: callback,
-                rate: 0.8
-            });
-            return;
-        } catch (err) {
-            /* fall through to transliteration toast */
-        }
-    }
-
-    if (nameObject.transliteration) {
-        showNotification(`🔊 ${nameObject.transliteration}`);
-        if (callback) setTimeout(callback, 3000);
-    } else if (callback) {
-        callback();
-    }
+function playNameAudioFallback(name, callback) {
+    showNotification(name.transliteration);
+    setTimeout(callback, 3000);
 }
 
 /* ============================================================
@@ -631,7 +570,6 @@ function playNameAudioFallback(nameObject, callback) {
 function renderView() {
     document.querySelectorAll('.view-content').forEach(view => {
         view.classList.remove('is-active');
-        view.style.display = '';
     });
 
     const viewMap = {
@@ -1187,12 +1125,3 @@ function closeDailyModal() {
     modal.setAttribute('aria-hidden', 'true');
     modalReturnFocus = null;
 }
-
-/* ============================================================
-   global hooks (kept for parity with prior public API)
-   ============================================================ */
-
-window.studyName = studyName;
-window.startQuiz = startQuiz;
-window.clearAllProgress = clearAllProgress;
-window.toggleFavorite = toggleFavorite;
