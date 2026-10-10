@@ -91,11 +91,8 @@ const translations = {
         themeToDark: 'Switch to dark mode',
         themeToLight: 'Switch to light mode',
         favoriteName: 'Favorite: {name}',
-        pronounceName: 'Pronounce {name}',
-        audioUnavailable: 'Audio is not available in this browser',
         previous: 'Previous',
         next: 'Next',
-        play: 'Play',
         learnedMark: 'Learned',
         learnedToggle: 'I have learned this name',
         learned: 'Names learned',
@@ -143,11 +140,8 @@ const translations = {
         themeToDark: 'التبديل إلى الوضع الداكن',
         themeToLight: 'التبديل إلى الوضع الفاتح',
         favoriteName: 'المفضلة: {name}',
-        pronounceName: 'نطق {name}',
-        audioUnavailable: 'الصوت غير متاح في هذا المتصفح',
         previous: 'السابق',
         next: 'التالي',
-        play: 'تشغيل',
         learnedMark: 'محفوظ',
         learnedToggle: 'حفظت هذا الاسم',
         learned: 'الأسماء المحفوظة',
@@ -195,11 +189,8 @@ const translations = {
         themeToDark: 'Passer au mode sombre',
         themeToLight: 'Passer au mode clair',
         favoriteName: 'Favori\u00a0: {name}',
-        pronounceName: 'Écouter {name}',
-        audioUnavailable: "L'audio n'est pas disponible dans ce navigateur",
         previous: 'Précédent',
         next: 'Suivant',
-        play: 'Écouter',
         learnedMark: 'Appris',
         learnedToggle: "J'ai appris ce nom",
         learned: 'Noms appris',
@@ -316,9 +307,6 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTheme();
     applyDirection();
     renderView();
-
-    document.addEventListener('click', initializeAudioForMobile, { once: true });
-    document.addEventListener('touchstart', initializeAudioForMobile, { once: true });
 });
 
 function loadSettings() {
@@ -495,11 +483,6 @@ function initializeEventListeners() {
         if (nextBtn.disabled) prevBtn.focus();
     });
 
-    document.getElementById('playAudio').addEventListener('click', () => {
-        const name = namesData[appState.currentStudyIndex];
-        playNameAudio(name);
-    });
-
     document.getElementById('dailyStudy').addEventListener('click', () => {
         studyName(dailyNameIndex());
     });
@@ -552,15 +535,11 @@ function initializeEventListeners() {
 
         /* in Arabic the next name sits to the left, so the arrows swap */
         const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-        if (step) {
-            const index = appState.currentStudyIndex + (appState.currentLang === 'ar' ? -step : step);
-            if (index >= 0 && index < namesData.length) {
-                appState.currentStudyIndex = index;
-                renderStudyView();
-            }
-        } else if (e.key === ' ' && e.target === document.body) {
-            e.preventDefault();
-            playNameAudio(namesData[appState.currentStudyIndex]);
+        if (!step) return;
+        const index = appState.currentStudyIndex + (appState.currentLang === 'ar' ? -step : step);
+        if (index >= 0 && index < namesData.length) {
+            appState.currentStudyIndex = index;
+            renderStudyView();
         }
     });
 }
@@ -578,13 +557,6 @@ function handleGridClick(e) {
         toggleFavorite(parseInt(favBtn.dataset.number, 10));
         return;
     }
-    const playBtn = e.target.closest('.btn-play');
-    if (playBtn) {
-        e.stopPropagation();
-        const name = namesByNumber.get(parseInt(playBtn.dataset.number, 10));
-        if (name) playNameAudio(name);
-        return;
-    }
     const card = e.target.closest('.name-card');
     if (card) {
         const btn = card.querySelector('.btn-study');
@@ -597,78 +569,6 @@ function setActiveTab(viewName) {
         if (tab.dataset.view === viewName) tab.setAttribute('aria-current', 'page');
         else tab.removeAttribute('aria-current');
     });
-}
-
-/* ============================================================
-   audio (Web Speech API, with a notice when it is unavailable)
-   On iOS the SpeechSynthesisUtterance API requires a real user gesture
-   before it can speak; the one-time silent utterance below primes the
-   subsystem during the first click or touchstart.
-   ============================================================ */
-
-let audioInitialized = false;
-
-function initializeAudioForMobile() {
-    if (audioInitialized) return;
-    if (!('speechSynthesis' in window)) {
-        audioInitialized = true;
-        return;
-    }
-    speechSynthesis.cancel();
-    const silent = new SpeechSynthesisUtterance('');
-    silent.volume = 0;
-    silent.lang = 'ar-SA';
-    try {
-        speechSynthesis.speak(silent);
-    } catch (err) {
-        /* iOS sometimes throws on the priming call; safe to ignore */
-    }
-    audioInitialized = true;
-}
-
-function playNameAudio(name) {
-    initializeAudioForMobile();
-    const textToSpeak = name.arabicPronunciation || name.arabic;
-
-    const allPlayButtons = document.querySelectorAll('.btn-play, #playAudio');
-    allPlayButtons.forEach(btn => btn.classList.add('playing'));
-    const resetButtons = () => {
-        allPlayButtons.forEach(btn => btn.classList.remove('playing'));
-    };
-
-    if ('speechSynthesis' in window) {
-        try {
-            speechSynthesis.cancel();
-
-            const utterance = new SpeechSynthesisUtterance(textToSpeak);
-            utterance.lang = 'ar-SA';
-            utterance.rate = 0.75;
-            utterance.pitch = 1;
-            utterance.volume = 1;
-            utterance.onend = resetButtons;
-            utterance.onerror = () => {
-                resetButtons();
-                playNameAudioFallback(resetButtons);
-            };
-
-            const voices = speechSynthesis.getVoices();
-            const arabicVoice = voices.find(v =>
-                v.lang.startsWith('ar') || /arabic/i.test(v.name));
-            if (arabicVoice) utterance.voice = arabicVoice;
-
-            setTimeout(() => speechSynthesis.speak(utterance), 10);
-            return;
-        } catch (err) {
-            resetButtons();
-        }
-    }
-
-    playNameAudioFallback(resetButtons);
-}
-
-function playNameAudioFallback(callback) {
-    showNotification(translations[appState.currentLang].audioUnavailable);
-    setTimeout(callback, 3000);
 }
 
 /* ============================================================
@@ -718,7 +618,6 @@ function updateUIText() {
 
     document.getElementById('prevName').textContent = t.previous;
     document.getElementById('nextName').textContent = t.next;
-    document.getElementById('playLabel').textContent = t.play;
     document.getElementById('studyLearnedLabel').textContent = t.learnedToggle;
 
     document.getElementById('dailyNameTitle').textContent = t.todaysName;
@@ -809,16 +708,9 @@ function createNameCard(name) {
     favBtn.dataset.number = String(name.number);
     favBtn.appendChild(icon('star'));
 
-    const playBtn = document.createElement('button');
-    playBtn.type = 'button';
-    playBtn.className = 'btn-action btn-play';
-    playBtn.dataset.number = String(name.number);
-    playBtn.setAttribute('aria-label', t.pronounceName.replace('{name}', labelName(name)));
-    playBtn.appendChild(icon('speaker'));
-
     const actions = document.createElement('div');
     actions.className = 'name-actions';
-    actions.append(studyBtn, favBtn, playBtn);
+    actions.append(studyBtn, favBtn);
 
     card.append(number, mark, arabic, trans, meaning, actions);
     updateCardState(card);
