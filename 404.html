@@ -3,157 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0a0f1c" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#faf5e8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d100f" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <title>Page Not Found - Asmaa</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23d4a843' stroke-width='2'%3E%3Crect x='8' y='8' width='16' height='16'/%3E%3Crect x='8' y='8' width='16' height='16' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%230e7a57' stroke-width='2'%3E%3Crect x='8' y='8' width='16' height='16'/%3E%3Crect x='8' y='8' width='16' height='16' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=4">
     <style>
         body {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            display: grid;
+            place-items: center;
+            padding: var(--gutter);
         }
 
         .frame {
             position: relative;
-            z-index: 1;
-            max-width: 560px;
-            width: calc(100% - 2rem);
-            margin: 2rem auto;
-            padding: 4rem 2.5rem;
-            background: var(--surface-raised);
-            border: 1px solid var(--border);
-            border-radius: var(--r-lg);
+            width: min(100%, 40rem);
+            padding: clamp(2.5rem, 8vw, 4rem) clamp(1.25rem, 6vw, 3rem);
+            border: 1px solid var(--ink);
             text-align: center;
         }
 
         .frame::before {
             content: "";
             position: absolute;
+            inset: 0.4rem;
+            border: 1px solid var(--rule);
             pointer-events: none;
-            inset: 0;
-            margin: 0.75rem;
-            background:
-                linear-gradient(var(--accent), var(--accent)) top left / 18px 1px no-repeat,
-                linear-gradient(var(--accent), var(--accent)) top left / 1px 18px no-repeat,
-                linear-gradient(var(--accent), var(--accent)) top right / 18px 1px no-repeat,
-                linear-gradient(var(--accent), var(--accent)) top right / 1px 18px no-repeat,
-                linear-gradient(var(--accent), var(--accent)) bottom left / 18px 1px no-repeat,
-                linear-gradient(var(--accent), var(--accent)) bottom left / 1px 18px no-repeat,
-                linear-gradient(var(--accent), var(--accent)) bottom right / 18px 1px no-repeat,
-                linear-gradient(var(--accent), var(--accent)) bottom right / 1px 18px no-repeat;
-            opacity: 0.7;
         }
 
         .arabic-name {
-            font-family: var(--font-arabic);
-            font-size: 4rem;
-            color: var(--accent);
-            line-height: 1.4;
-            margin-bottom: 0.5rem;
-        }
-
-        .transliteration {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-style: italic;
-            font-weight: 500;
-            margin-bottom: 0.25rem;
-        }
-
-        .meaning {
-            font-size: 0.875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--text-faint);
-            margin-bottom: 3rem;
-        }
-
-        .error-code {
-            font-family: var(--font-display);
-            font-size: 5rem;
-            font-weight: 700;
-            font-variant-numeric: lining-nums;
-            color: var(--accent);
-            line-height: 1;
-            margin-bottom: 1rem;
-        }
-
-        .error-message {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-        }
-
-        .error-detail {
-            color: var(--text-muted);
-            margin-bottom: 2.5rem;
+            font-size: var(--plate-m);
             line-height: 1.7;
         }
 
-        .home-link {
-            display: inline-block;
-            padding: 0.75rem 2rem;
-            color: var(--text);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--r-sm);
-            font-weight: 600;
-            min-height: 44px;
+        .transliteration {
+            font-size: var(--step-2);
+            font-style: italic;
+            line-height: 1.2;
         }
 
-        .home-link:hover {
-            border-color: var(--accent);
-            background: var(--accent-wash);
-            color: var(--accent-text);
+        .meaning {
+            color: var(--ink-2);
+            font-size: var(--step-1);
+        }
+
+        .error-code {
+            margin-block: 2rem 0.5rem;
+            color: var(--emerald);
+            font-size: 4.5rem;
+            font-weight: 500;
+            line-height: 1;
+        }
+
+        .error-message {
+            font-size: var(--step-2);
+        }
+
+        .error-detail {
+            margin-block: 0.5rem 1.75rem;
+            color: var(--ink-2);
+        }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
         }
 
         .verse {
-            margin-top: 3rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.9375rem;
-            line-height: 1.8;
+            margin: 2.5rem 0 0;
+            padding-block-start: 1.5rem;
+            border-block-start: 1px solid var(--rule);
+            color: var(--ink-2);
         }
 
         .verse cite {
             display: block;
-            margin-top: 0.5rem;
+            margin-block-start: 0.5rem;
+            color: var(--ink-3);
+            font-size: var(--step-s);
             font-style: normal;
-            font-size: 0.8125rem;
-            color: var(--text-faint);
-            letter-spacing: 0.04em;
-        }
-
-        @media (max-width: 600px) {
-            .frame {
-                padding: 3rem 1.25rem;
-                margin: 1rem auto;
-            }
-            .arabic-name { font-size: 3rem; }
-            .transliteration { font-size: 1.25rem; }
-            .error-code { font-size: 3.5rem; }
-            .error-message { font-size: 1.25rem; }
         }
     </style>
 </head>
 <body>
     <main class="frame">
-        <div class="arabic-name" lang="ar" dir="rtl" aria-hidden="true">الهادي</div>
+        <div class="arabic-name arabic-text" lang="ar" dir="rtl" aria-hidden="true">الهادي</div>
         <div class="transliteration">Al-Hadi</div>
         <div class="meaning">The Guide</div>
 
-        <div class="error-code">404</div>
-        <div class="error-message">This page does not exist.</div>
-        <div class="error-detail">The path you followed leads nowhere, but the way back is clear.</div>
+        <p class="error-code" aria-hidden="true">404</p>
+        <h1 class="error-message">This page does not exist.</h1>
+        <p class="error-detail">Check the address, or return to the list of names.</p>
 
-        <a href="/" class="home-link">Return home</a>
+        <a href="/" class="btn-nav home-link">Return home</a>
 
         <blockquote class="verse">
             "And Allāh invites to the Home of Peace [i.e., Paradise] and guides whom He wills to a straight path."
