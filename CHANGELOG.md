@@ -18,6 +18,7 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 - The reflection on Al-Batin records the readings of 6:103 that Ibn Kathir lists and the vision of the believers in the Hereafter (75:22-23, Sahih al-Bukhari 7437)
 - The Arabic of six names follows the Uthmani spelling of the verses where each occurs: As-Salam, Al-Khaliq, Al-Ghaffar, Al-Wahid, Adh-Dhahir and Malik-ul-Mulk
 - The English and French of Al-Bari' read "The Producer" and "Le Producteur" instead of "The Evolver" and "L'Évoluteur"
+- Search drops alif letters, so a plain-spelling query such as the one for As-Salam still finds the Uthmani spelling of the name
 - The French reflection on Ad-Darr reads "ce qui nuit" for harm, matching the English
 
 ### Removed
