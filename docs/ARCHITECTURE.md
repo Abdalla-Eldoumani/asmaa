@@ -22,7 +22,7 @@ This is a deliberate constraint, not a default. Changes that introduce a runtime
 | --- | --- |
 | `index.html` | Page shell, the icon sprite, view containers, Google Fonts, single script tag |
 | `styles.css` | Design tokens, layout, components, RTL, motion, breakpoints |
-| `script.js` | State, view rendering, search, audio, persistence, accessibility |
+| `script.js` | State, view rendering, search, persistence, accessibility |
 | `names.js` | The 99 names. Religious content. Off-limits except via a verified-source PR |
 | `404.html` | Not-found page; shares `styles.css` and follows the operating system's colour scheme |
 | `vercel.json` | Security headers (CSP, HSTS, etc.) |
@@ -34,14 +34,14 @@ This is a deliberate constraint, not a default. Changes that introduce a runtime
 `index.html` loads a single script, and `script.js` imports the data:
 
 ```html
-<script src="script.js?v=3" type="module"></script>
+<script src="script.js?v=4" type="module"></script>
 ```
 
 ```js
-import { namesData } from './names.js?v=3';
+import { namesData } from './names.js?v=4';
 ```
 
-The `?v=3` query exists because earlier releases sent these files with a year-long `immutable` cache header, so a new URL is the only way to make browsers that kept those copies fetch the current files; without that header Vercel revalidates them on every visit, and the number does not need to change again.
+The `?v=` query exists because earlier releases sent these files with a year-long `immutable` cache header, so a new URL is the only way to make browsers that kept those copies fetch the current files. Without that header Vercel revalidates them on every visit, so the number only moves when a release replaces the markup and the stylesheet together, as the plate redesign did when it went from 3 to 4.
 
 Browsers refuse `import` over `file://`, so any local development needs a static server. `python -m http.server 8000` is enough.
 
@@ -86,7 +86,7 @@ Section buttons are plain buttons in a `nav`. `setActiveTab()` puts `aria-curren
 
 ### Browse
 
-`renderBrowse()` draws the name of the day and the grid. Each card is built once by `createNameCard()`, and `updateCardState()` owns everything that changes on it (the favorite button's `aria-pressed` and label, the learned mark, the quieter learned background). Favoriting a name calls `updateCardState()` on that card only, so the grid is never rebuilt and focus stays on the button.
+`renderBrowse()` draws the name of the day and the grid. Each plate is built once by `createNameCard()`, and `updateCardState()` owns everything that changes on it (the favorite button's `aria-pressed` and label and the learned mark). Favoriting a name calls `updateCardState()` on that card only, so the grid is never rebuilt and focus stays on the button.
 
 Search runs both the query and each field through `foldForSearch()`, which drops case, accents, harakat and Quranic marks, folds alif forms and Arabic-Indic digits, and ignores spaces, hyphens and apostrophes.
 
@@ -106,7 +106,7 @@ After an answer, the result is written to a polite live region and focus moves t
 
 ### Progress
 
-`renderProgress()` writes one summary line (learned, streak, quiz accuracy, quizzes), updates the grid of 99 star buttons (filled when learned, each opening that name in Study, each labelled with its number, name and state), and lists favorite names as cards. Hovering or focusing a star shows its name below the grid.
+`renderProgress()` writes four figures (learned, streak, quiz accuracy, quizzes) as a description list, updates the grid of 99 star buttons (filled when learned, each opening that name in Study, each labelled with its number, name and state), and lists favorite names as cards. Hovering or focusing a star shows its name below the grid.
 
 ## Internationalization
 
@@ -136,13 +136,11 @@ Layout rules in `styles.css` use logical properties (`margin-inline-start`, `ins
 
 ## Icons
 
-Icons are an inline SVG sprite at the top of `index.html`: an eight-point star (khatim) for favorites and the Progress grid, a speaker, a crescent and a sun, a check, and a cross. `icon(name)` in `script.js` creates an `<svg><use href="#icon-name">` element. Every icon draws in `currentColor` on a 20px box with a 1.5px stroke and round joins, except the star, which keeps sharp points. A pressed favorite button fills its star in the accent colour. Icon-only buttons carry a translated `aria-label`.
+Icons are an inline SVG sprite at the top of `index.html`: an eight-point star (khatim) for favorites and the Progress grid, a crescent and a sun, a check, and a cross. `icon(name)` in `script.js` creates an `<svg><use href="#icon-name">` element. Every icon draws in `currentColor` on a 20px box with a 1.5px stroke and round joins, except the star, which keeps sharp points. A pressed favorite button fills its star in emerald. Icon-only buttons carry a translated `aria-label`.
 
 ## Audio
 
-Audio uses the Web Speech API: a `SpeechSynthesisUtterance` with `lang = 'ar-SA'`, using an installed Arabic voice when one is found. If speech is not available or fails, a toast says so in the active language.
-
-iOS Safari requires a real user gesture before the speech synthesizer can speak. `initializeAudioForMobile()` runs on the first click or touchstart, primes the synthesizer with a silent zero-volume utterance, and is then locked off.
+The app has no audio. Browser speech synthesis depends on whichever voices a device has installed, and a name's pronunciation cannot be checked against a correct recitation there, so a play button could teach a wrong pronunciation.
 
 ## Security
 
@@ -154,26 +152,24 @@ The app builds DOM with `createElement` plus `textContent`. There is no template
 
 ## Design system
 
-Token values live at the top of `styles.css` and are named by role:
+The look is a calligraphy copybook: white paper, near-black ink, emerald as the only accent, each name set large on a ruled plate. Token values live at the top of `styles.css` and are named by role:
 
-- Surface: `--surface` (page), `--surface-raised` (cards), `--surface-muted` (header, quiz options)
-- Text: `--text`, `--text-muted`, `--text-faint`, each at least 4.5:1 on every surface in both themes
-- Accent: `--accent` for ornament, focus rings and gold type of 24px and up; `--accent-text` for smaller gold text; `--accent-wash` for halos and hover fills
-- Lines: `--border`, `--border-strong`
-- Status: `--success`, `--danger`, with `-wash` variants
-- Fonts: `--font-body` (Plus Jakarta Sans), `--font-display` (Cormorant Garamond, with Amiri as the Arabic fallback), `--font-arabic` (Amiri)
-- Type scale: `--fs-xs` through `--fs-3xl` and Arabic-specific sizes
-- Spacing: 8px base, 4px micro (`--space-1` to `--space-9`)
-- Radius: `--r-sm`, `--r-md`, `--r-lg`, `--r-pill`
-- Shadow: `--shadow-float` for the toast
-- Motion: `--dur-quick`, `--dur-base`, `--dur-slow`, with `--ease-out`
-- Pattern: `--pattern-url` (an inline SVG of an eight-point star, tiled at low opacity on the body)
+- Paper: `--paper` (page), `--wash` (hover and hairline fills)
+- Ink: `--ink`, `--ink-2`, `--ink-3`, each at least 4.5:1 on `--paper`, `--wash` and `--emerald-wash` in both themes
+- Lines: `--rule` for decorative hairlines that carry no meaning alone; `--control` for the borders of fields and buttons and the outline of an unlearned star, at least 3:1 on every surface
+- Accent: `--emerald` for links, the primary button, the learned stars and focus rings; `--emerald-wash` for the right answer in the quiz; `--on-emerald` for text on an emerald fill
+- Fonts: `--font-latin` (Newsreader) and `--font-arabic` (Amiri). Interface text in Arabic is set in Amiri; transliterations stay in Newsreader italic in every language
+- Type steps: `--step-s` to `--step-3`. The Arabic names have their own sizes: `--plate-s` for the browse plates, `--plate-m` for the name of the day and the quiz, `--plate-l` for Study
+- Layout: `--page` (maximum content width), `--gutter`, `--hit` (the 44px minimum target)
+- Motion: `--quick` (120ms), used for colour changes only
 
-Cards use `--r-md`; the study card and the name of the day use `--r-lg` and four gold corner brackets.
+The browse grid is a ruled sheet: the grid draws the top and start rules and each plate the end and bottom ones, so the cells share hairlines and no plate is a card. Study and Quiz sit in a plate with a second, finer rule inside the first. The Progress grid is squared paper in the same hairlines. Gold, red, shadows and rounded corners are not used.
+
+The dark values appear twice in `styles.css` for the reason given under Theme.
 
 ## Motion
 
-Three durations and one easing. Hover and state changes fade colour over `--dur-quick` or `--dur-base`, the toast slides in over `--dur-base`, and the quiz progress bar eases over `--dur-slow`. Nothing waits on an entrance animation, and re-renders do not replay motion. `prefers-reduced-motion: reduce` collapses transitions to 1ms.
+Colour changes take 120ms on buttons and quiz options, and the toast fades in over the same time. Nothing waits on an entrance animation, nothing moves on scroll, and re-renders do not replay motion. `prefers-reduced-motion: reduce` removes the transitions.
 
 ## Accessibility
 
@@ -183,8 +179,8 @@ Three durations and one easing. Hover and state changes fade colour over `--dur-
 - Translated labels on every icon-only control, in every language
 - Quiz results in words, announced through a live region, with focus moved to the next control
 - A labelled native checkbox for marking a name learned
-- 44px minimum touch targets, except the Progress stars on phones, which are 32px to 38px wide at 320px to 375px so that nine fit in a row
-- A 2px gold `:focus-visible` outline with a soft halo on every control
+- 44px minimum touch targets; the Progress grid uses seven columns on phones so every star is at least 44px wide
+- A 2px emerald `:focus-visible` outline on every control
 - `prefers-reduced-motion` honored
 
 ## Deployment
