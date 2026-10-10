@@ -1,4 +1,4 @@
-import { namesData } from './names.js?v=3';
+import { namesData } from './names.js?v=4';
 
 const STORAGE_KEYS = Object.freeze({
     theme: 'asmaaTheme',
