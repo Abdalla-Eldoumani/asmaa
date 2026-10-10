@@ -75,10 +75,12 @@
 
         <section class="study-view view-content" data-view="study" aria-label="Study">
             <article class="study-card">
-                <button class="study-favorite-btn" id="studyFavorite" type="button" aria-pressed="false">
-                    <svg class="icon icon-star" aria-hidden="true"><use href="#icon-star"></use></svg>
-                </button>
-                <p class="study-number" id="studyNumber" dir="ltr"></p>
+                <div class="study-bar">
+                    <p class="study-number" id="studyNumber" dir="ltr"></p>
+                    <button class="study-favorite-btn" id="studyFavorite" type="button" aria-pressed="false">
+                        <svg class="icon icon-star" aria-hidden="true"><use href="#icon-star"></use></svg>
+                    </button>
+                </div>
                 <div class="study-arabic arabic-text" id="studyArabic" lang="ar" dir="rtl"></div>
                 <div class="study-transliteration" id="studyTransliteration" dir="ltr"></div>
                 <div class="study-meaning" id="studyMeaning"></div>
