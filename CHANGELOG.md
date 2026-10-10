@@ -4,6 +4,26 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+
+- The interface is restyled as a calligraphy copybook: a white paper ground, near-black ink and emerald as the only accent, with an ink-ground dark scheme in ivory and emerald; text meets 4.5:1 contrast in both schemes
+- Each name is set very large as a plate. Browse is a ruled contents sheet of plates instead of identical cards, and Study, Quiz and the 404 page sit in a ruled plate
+- Newsreader replaces Cormorant Garamond and Plus Jakarta Sans for Latin text; Amiri stays for Arabic
+- Study shows the number of the name on its plate
+- Progress shows four figures as a description list beside a squared grid of 99 stars, in seven columns on phones, nine on tablets and eleven on desktop
+- A wrong quiz answer is marked with a dashed border and a cross instead of red
+- The asset query strings move to `v=4`, so browsers that kept the old markup and stylesheet fetch the new ones
+- The reflection on Ar-Raheem now records the scholarly difference over ar-Rahman and ar-Rahim, citing al-Qurtubi and Abu Ali al-Farisi
+- The reflection on Adh-Dhahir follows the Prophet's ﷺ du'a in Sahih Muslim 2713a
+- The reflection on Al-Batin records the readings of 6:103 that Ibn Kathir lists and the vision of the believers in the Hereafter (75:22-23, Sahih al-Bukhari 7437)
+- The Arabic of six names follows the Uthmani spelling of the verses where each occurs: As-Salam, Al-Khaliq, Al-Ghaffar, Al-Wahid, Adh-Dhahir and Malik-ul-Mulk
+- The English and French of Al-Bari' read "The Producer" and "Le Producteur" instead of "The Evolver" and "L'Évoluteur"
+- The French reflection on Ad-Darr reads "ce qui nuit" for harm, matching the English
+
+### Removed
+
+- The play button and the speech synthesis behind it. Device voices vary, and the pronunciation of a Name cannot be checked against a recitation there, so the button could teach a wrong pronunciation
+
 ## [2.1.0] - 2026-10-09
 
 ### Added
