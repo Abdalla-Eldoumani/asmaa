@@ -81,7 +81,7 @@ There is no install step, no build step, and no test suite to configure. The pro
 - Build pipelines (Webpack, Vite, Rollup, esbuild). Same reason.
 - Runtime dependencies (npm packages used at request time). The project ships zero dependencies.
 - New analytics, telemetry, or third-party trackers.
-- Cosmetic changes that drift from the manuscript-illumination design language.
+- Cosmetic changes that drift from the calligraphy-copybook design language.
 - Bulk reformatting that mixes structural changes with whitespace.
 
 ## Reporting bugs
