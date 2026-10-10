@@ -1451,7 +1451,7 @@ export const namesData = [
         },
         reflection: {
             en: "The One who creates harm and tests His servants according to His wisdom.",
-            fr: "Celui qui crée le mal et teste Ses serviteurs selon Sa sagesse.",
+            fr: "Celui qui crée ce qui nuit et éprouve Ses serviteurs selon Sa sagesse.",
             ar: "الضار النافع بحكمته وعدله."
         }
     },
