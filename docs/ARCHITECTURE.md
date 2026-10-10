@@ -88,7 +88,7 @@ Section buttons are plain buttons in a `nav`. `setActiveTab()` puts `aria-curren
 
 `renderBrowse()` draws the name of the day and the grid. Each plate is built once by `createNameCard()`, and `updateCardState()` owns everything that changes on it (the favorite button's `aria-pressed` and label and the learned mark). Favoriting a name calls `updateCardState()` on that card only, so the grid is never rebuilt and focus stays on the button.
 
-Search runs both the query and each field through `foldForSearch()`, which drops case, accents, harakat and Quranic marks, folds alif forms and Arabic-Indic digits, and ignores spaces, hyphens and apostrophes.
+Search runs both the query and each field through `foldForSearch()`, which drops case, accents, harakat, Quranic marks and alif letters, folds Arabic-Indic digits, and ignores spaces, hyphens and apostrophes. Alif goes because Uthmani spelling writes some long vowels as a dagger alif and plain spelling as an alif, so a query in either spelling finds both.
 
 ### Name of the day
 
