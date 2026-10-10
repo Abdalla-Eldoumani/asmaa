@@ -362,7 +362,7 @@ export const namesData = [
             ar: "الذي يرفع المؤمنين"
         },
         reflection: {
-            en: "The One who raises and elevates the humble believers.",
+            en: "The One who raises the humble believers.",
             fr: "Celui qui élève les croyants humbles.",
             ar: "الذي يرفع المؤمنين الصادقين ويعلي شأنهم."
         }
