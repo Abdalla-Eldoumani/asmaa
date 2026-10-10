@@ -637,13 +637,15 @@ function renderBrowse() {
     renderNamesGrid();
 }
 
-/* drops case, accents, harakat and Quranic marks, folds alif forms and
+/* drops case, accents, harakat, Quranic marks and alif letters, folds
    Arabic-Indic digits, and ignores spaces, hyphens and apostrophes, so a
-   query typed without harakat, or as "al aleem", still finds its name */
+   query typed without harakat, or as "al aleem", still finds its name.
+   Alif goes because Uthmani spelling writes a long a as a dagger alif
+   (a Quranic mark) where plain spelling writes an alif, and a query in
+   either spelling has to match both */
 function foldForSearch(text) {
     return text.normalize('NFD')
-        .replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '')
-        .replace(/\u0671/g, '\u0627')
+        .replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u0627\u0671]/g, '')
         .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660))
         .replace(/['\u2019\s-]/g, '')
         .toLowerCase();
