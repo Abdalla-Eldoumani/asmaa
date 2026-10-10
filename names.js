@@ -26,9 +26,9 @@ export const namesData = [
             ar: "الرحيم بعباده المؤمنين"
         },
         reflection: {
-            en: "Allah's special mercy for the believers. This name signifies the continuous and repeated nature of divine compassion.",
-            fr: "La miséricorde spéciale d'Allah pour les croyants. Ce nom signifie la nature continue et répétée de la compassion divine.",
-            ar: "رحمة الله الخاصة بالمؤمنين. هذا الاسم يدل على الطبيعة المستمرة والمتكررة للرحمة الإلهية."
+            en: "Scholars differed over whether ar-Rahman and ar-Rahim carry one meaning or two, as al-Qurtubi records on 1:1. Abu Ali al-Farisi took ar-Rahim as the mercy directed to the believers, citing 33:43.",
+            fr: "Les savants ont divergé sur la question de savoir si ar-Rahman et ar-Rahim ont un seul sens ou deux, comme le rapporte al-Qurtubi sur 1:1. Abu Ali al-Farisi entendait ar-Rahim comme la miséricorde dirigée vers les croyants, en citant 33:43.",
+            ar: "اختلف العلماء هل الرحمن والرحيم بمعنى واحد أو بمعنيين، كما ذكر القرطبي في تفسير البسملة. وقال أبو علي الفارسي إن الرحيم في جهة المؤمنين، واستدل بالآية 43 من سورة الأحزاب."
         }
     },
     {
