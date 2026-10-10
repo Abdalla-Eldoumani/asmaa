@@ -743,6 +743,7 @@ function renderStudyView() {
     const name = namesData[appState.currentStudyIndex];
     const isFavorite = favoritesSet.has(name.number);
 
+    document.getElementById('studyNumber').textContent = `${name.number} / ${namesData.length}`;
     document.getElementById('studyArabic').textContent = name.arabic;
     document.getElementById('studyTransliteration').textContent = name.transliteration;
     document.getElementById('studyMeaning').textContent = name.meaning[appState.currentLang];
