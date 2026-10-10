@@ -1210,9 +1210,9 @@ export const namesData = [
             ar: "المحتجب عن الأبصار"
         },
         reflection: {
-            en: "Not seen in this life, on the first of the readings of 6:103 that Ibn Kathir lists; the Companions differed on whether the Prophet ﷺ saw his Lord. The believers will look at their Lord in the Hereafter (75:22-23; Sahih al-Bukhari 7437).",
-            fr: "Non vu dans cette vie, selon la première des lectures de 6:103 qu'énumère Ibn Kathir ; les Compagnons ont divergé sur la question de savoir si le Prophète ﷺ a vu son Seigneur. Les croyants regarderont leur Seigneur dans l'au-delà (75:22-23 ; Sahih al-Bukhari 7437).",
-            ar: "لا يُرى في الدنيا على أول الأقوال التي ذكرها ابن كثير في الآية 103 من سورة الأنعام، واختلف الصحابة هل رأى النبي ﷺ ربه. وينظر المؤمنون إلى ربهم في الآخرة (القيامة: 22-23، صحيح البخاري 7437)."
+            en: "The Hidden, with nothing beyond Him, as the Prophet ﷺ taught in the same du'a in Sahih Muslim 2713a. The believers will see their Lord in the Hereafter (75:22-23; Sahih al-Bukhari 7437).",
+            fr: "Le Caché, au-delà duquel il n'y a rien, comme le Prophète ﷺ l'a enseigné dans la même invocation rapportée par Sahih Muslim 2713a. Les croyants verront leur Seigneur dans l'au-delà (75:22-23 ; Sahih al-Bukhari 7437).",
+            ar: "الباطن الذي ليس دونه شيء، كما علّم النبي ﷺ في الدعاء نفسه الذي رواه مسلم في صحيحه برقم 2713. ويرى المؤمنون ربهم في الآخرة (القيامة: 22-23، صحيح البخاري 7437)."
         }
     },
     {
