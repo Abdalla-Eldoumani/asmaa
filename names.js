@@ -181,8 +181,8 @@ export const namesData = [
         arabicPronunciation: "الْبَارِئُ",
         transliteration: "Al-Bari'",
         meaning: {
-            en: "The Evolver",
-            fr: "L'Évoluteur",
+            en: "The Producer",
+            fr: "Le Producteur",
             ar: "المنشئ المبدع"
         },
         reflection: {
