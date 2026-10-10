@@ -1,6 +1,6 @@
 # Asmaa
 
-A web app for learning the 99 Beautiful Names of Allah (Asma ul-Husna). It provides a browseable grid of every name in Arabic with transliteration and meaning, a focused study mode with a short reflection on each name, a ten-question quiz, and a progress view that tracks the names you have learned, your favorites, a daily streak, and quiz accuracy.
+A web app for learning the 99 Beautiful Names of Allah (Asma ul-Husna). It sets each name as a large calligraphy plate on a ruled contents sheet, with a focused study mode that gives the name a plate of its own and a short reflection, a ten-question quiz, and a progress view that tracks the names you have learned, your favorites, a daily streak, and quiz accuracy.
 
 The interface supports English, Arabic (with full RTL layout), and French. It works in light and dark themes.
 
@@ -15,12 +15,12 @@ Screenshots live in [`docs/screenshots/`](docs/screenshots/) and are captured at
 ## Features
 
 - All 99 names in Arabic with diacritics, a transliteration, meanings in English, Arabic and French, and a short reflection in each language
-- Browse view with search across name, transliteration, meaning and number that ignores harakat, accents and case
+- Browse view that lays the names out as plates on a ruled sheet, with search across name, transliteration, meaning and number that ignores harakat, accents and case
 - A name of the day at the top of Browse, which you can hide until the next day
-- Study view with the reflection, previous and next navigation, arrow keys, audio through the Web Speech API, and a checkbox to mark a name as learned
+- Study view with the name set very large, the reflection, previous and next navigation, arrow keys, and a checkbox to mark a name as learned
 - Quiz view with ten multiple-choice questions and immediate feedback; it keeps your place when you switch views or languages
-- Progress view with a one-line summary, a grid of 99 eight-point stars that fill as you mark names learned, and your favorites
-- Light and dark themes anchored on a manuscript-illumination palette
+- Progress view with four figures, a squared grid of 99 eight-point stars that fill as you mark names learned, and your favorites
+- Light and dark themes in the style of a calligraphy copybook: near-black ink on white paper, or ivory on an ink ground, with emerald as the only accent
 - Full RTL layout for Arabic
 - Zero runtime dependencies, no build step
 
@@ -55,7 +55,7 @@ Then open `http://localhost:8000` in any modern browser. No install step, no com
 asmaa/
 ├── index.html              # Main page shell with all view containers
 ├── styles.css              # Design system tokens, layout, and components
-├── script.js               # State, view rendering, audio, persistence
+├── script.js               # State, view rendering, persistence
 ├── names.js                # The 99 names, immutable religious content
 ├── 404.html                # Custom not-found page (Al-Hadi theme)
 ├── vercel.json             # Cache and security headers
@@ -94,12 +94,11 @@ No single source is recorded for the meanings and reflections. Read them as expl
 
 ## Attribution
 
-The visual identity draws on Mamluk and Ottoman manuscript illumination traditions: deep ink-blue grounds, restrained ivory text, gold reserved for moments of weight, and the eight-point star (khatim Sulaymani) as the recurring motif.
+The visual identity follows a calligraphy copybook: a white paper ground, near-black ink, deep emerald as the single accent, and each name set large on a ruled plate. The eight-point star (khatim Sulaymani) marks favorites and fills the progress grid.
 
 Typography:
 
-- [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) by Catharsis Fonts
-- [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) by Tokotype
+- [Newsreader](https://fonts.google.com/specimen/Newsreader) by Production Type
 - [Amiri](https://fonts.google.com/specimen/Amiri) by Khaled Hosny
 
 ## License
