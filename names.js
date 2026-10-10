@@ -1194,9 +1194,9 @@ export const namesData = [
             ar: "الظاهر فوق كل شيء"
         },
         reflection: {
-            en: "The One who is manifest through His signs and clear to all.",
-            fr: "Celui qui est manifeste à travers Ses signes et clair pour tous.",
-            ar: "الظاهر بآياته وآثاره في كل شيء."
+            en: "The Manifest, with nothing above Him, as the Prophet ﷺ taught in his du'a recorded in Sahih Muslim 2713a.",
+            fr: "L'Apparent, au-dessus duquel il n'y a rien, comme le Prophète ﷺ l'a enseigné dans l'invocation rapportée par Sahih Muslim 2713a.",
+            ar: "الظاهر الذي ليس فوقه شيء، كما علّم النبي ﷺ في الدعاء الذي رواه مسلم في صحيحه برقم 2713."
         }
     },
     {
