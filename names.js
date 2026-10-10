@@ -1210,9 +1210,9 @@ export const namesData = [
             ar: "المحتجب عن الأبصار"
         },
         reflection: {
-            en: "The One who is hidden from physical sight but known through His signs.",
-            fr: "Celui qui est caché de la vue physique mais connu à travers Ses signes.",
-            ar: "الباطن الذي لا تدركه الأبصار."
+            en: "Not seen in this life, on the first of the readings of 6:103 that Ibn Kathir lists; the Companions differed on whether the Prophet ﷺ saw his Lord. The believers will look at their Lord in the Hereafter (75:22-23; Sahih al-Bukhari 7437).",
+            fr: "Non vu dans cette vie, selon la première des lectures de 6:103 qu'énumère Ibn Kathir ; les Compagnons ont divergé sur la question de savoir si le Prophète ﷺ a vu son Seigneur. Les croyants regarderont leur Seigneur dans l'au-delà (75:22-23 ; Sahih al-Bukhari 7437).",
+            ar: "لا يُرى في الدنيا على أول الأقوال التي ذكرها ابن كثير في الآية 103 من سورة الأنعام، واختلف الصحابة هل رأى النبي ﷺ ربه. وينظر المؤمنون إلى ربهم في الآخرة (القيامة: 22-23، صحيح البخاري 7437)."
         }
     },
     {
