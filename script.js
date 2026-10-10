@@ -715,8 +715,6 @@ function updateCardState(card) {
     const isFavorite = favoritesSet.has(number);
     const isLearned = learnedSet.has(number);
 
-    card.classList.toggle('favorite', isFavorite);
-    card.classList.toggle('learned', isLearned);
     card.querySelector('.learned-mark').hidden = !isLearned;
 
     const favBtn = card.querySelector('.btn-favorite');
