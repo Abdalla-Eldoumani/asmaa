@@ -673,7 +673,7 @@ function createNameCard(name) {
     card.className = 'name-card';
     card.dataset.number = String(name.number);
 
-    const number = document.createElement('div');
+    const number = document.createElement('span');
     number.className = 'name-number';
     number.textContent = name.number;
 
@@ -708,11 +708,7 @@ function createNameCard(name) {
     favBtn.dataset.number = String(name.number);
     favBtn.appendChild(icon('star'));
 
-    const actions = document.createElement('div');
-    actions.className = 'name-actions';
-    actions.append(studyBtn, favBtn);
-
-    card.append(number, mark, arabic, trans, meaning, actions);
+    card.append(number, mark, favBtn, arabic, trans, meaning, studyBtn);
     updateCardState(card);
     return card;
 }
