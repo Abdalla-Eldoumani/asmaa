@@ -65,7 +65,7 @@ export const namesData = [
     },
     {
         number: 5,
-        arabic: "السَّلَامُ",
+        arabic: "ٱلسَّلَٰمُ",
         arabicPronunciation: "السَّلَامُ",
         transliteration: "As-Salam",
         meaning: {
@@ -161,7 +161,7 @@ export const namesData = [
     },
     {
         number: 11,
-        arabic: "الْخَالِقُ",
+        arabic: "ٱلۡخَٰلِقُ",
         arabicPronunciation: "الْخَالِقُ",
         transliteration: "Al-Khaliq",
         meaning: {
@@ -209,7 +209,7 @@ export const namesData = [
     },
     {
         number: 14,
-        arabic: "الْغَفَّارُ",
+        arabic: "ٱلۡغَفَّٰرُ",
         arabicPronunciation: "الْغَفَّارُ",
         transliteration: "Al-Ghaffar",
         meaning: {
@@ -1041,7 +1041,7 @@ export const namesData = [
     },
     {
         number: 66,
-        arabic: "الْوَاحِدُ",
+        arabic: "ٱلۡوَٰحِدُ",
         arabicPronunciation: "الْوَاحِدُ",
         transliteration: "Al-Wahid",
         meaning: {
@@ -1185,7 +1185,7 @@ export const namesData = [
     },
     {
         number: 75,
-        arabic: "الظَّاهِرُ",
+        arabic: "ٱلظَّٰهِرُ",
         arabicPronunciation: "الظَّاهِرُ",
         transliteration: "Adh-Dhahir",
         meaning: {
@@ -1329,7 +1329,7 @@ export const namesData = [
     },
     {
         number: 84,
-        arabic: "مَالِكُ الْمُلْكِ",
+        arabic: "مَٰلِكُ ٱلۡمُلۡكِ",
         arabicPronunciation: "مَالِكُ الْمُلْكِ",
         transliteration: "Malik-ul-Mulk",
         meaning: {
