@@ -100,7 +100,6 @@ const translations = {
         accuracy: 'Quiz accuracy',
         quizzesTaken: 'Quizzes completed',
         allNames: 'All 99 names',
-        listSeparator: '\u00a0· ',
         starLabel: '{number}, {name}, {state}',
         starLearned: 'learned',
         starNotLearned: 'not learned yet',
@@ -149,7 +148,6 @@ const translations = {
         accuracy: 'دقة الاختبار',
         quizzesTaken: 'الاختبارات المكتملة',
         allNames: 'جميع الأسماء',
-        listSeparator: '، ',
         starLabel: '{number}، {name}، {state}',
         starLearned: 'محفوظ',
         starNotLearned: 'لم يُحفظ بعد',
@@ -198,7 +196,6 @@ const translations = {
         accuracy: 'Précision du quiz',
         quizzesTaken: 'Quiz terminés',
         allNames: 'Les 99 noms',
-        listSeparator: '\u00a0· ',
         starLabel: '{number}, {name}, {state}',
         starLearned: 'appris',
         starNotLearned: 'pas encore appris',
@@ -919,14 +916,21 @@ function renderProgress() {
         ? Math.round((progress.totalCorrect / progress.totalQuestions) * 100)
         : 0;
 
-    /* no-break spaces keep each figure on the line with its label when the
-       summary wraps on a phone */
-    document.getElementById('progressSummary').textContent = [
-        `${t.learned}: ${progress.learned.length}/${namesData.length}`,
-        `${t.streak}: ${progress.dailyStreak}`,
-        `${t.accuracy}: ${accuracy}%`,
-        `${t.quizzesTaken}: ${progress.quizzesTaken}`
-    ].map(item => item.replaceAll(' ', '\u00a0')).join(t.listSeparator);
+    const stats = [
+        [t.learned, `${progress.learned.length}/${namesData.length}`],
+        [t.streak, String(progress.dailyStreak)],
+        [t.accuracy, `${accuracy}%`],
+        [t.quizzesTaken, String(progress.quizzesTaken)]
+    ];
+    document.getElementById('progressSummary').replaceChildren(...stats.map(([label, value]) => {
+        const group = document.createElement('div');
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const figure = document.createElement('dd');
+        figure.textContent = value;
+        group.append(term, figure);
+        return group;
+    }));
 
     renderStarGrid();
 
