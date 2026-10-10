@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0a0f1c" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#faf5e8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d100f" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <title>Asmaa - Learn the 99 Beautiful Names of Allah</title>
     <meta name="description" content="Learn and memorize the 99 Beautiful Names of Allah with meanings in Arabic, English, and French.">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23d4a843' stroke-width='2'%3E%3Crect x='8' y='8' width='16' height='16'/%3E%3Crect x='8' y='8' width='16' height='16' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%230e7a57' stroke-width='2'%3E%3Crect x='8' y='8' width='16' height='16'/%3E%3Crect x='8' y='8' width='16' height='16' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
     <svg class="icon-sprite" aria-hidden="true">
@@ -78,10 +78,10 @@
                 <button class="study-favorite-btn" id="studyFavorite" type="button" aria-pressed="false">
                     <svg class="icon icon-star" aria-hidden="true"><use href="#icon-star"></use></svg>
                 </button>
+                <p class="study-number" id="studyNumber" dir="ltr"></p>
                 <div class="study-arabic arabic-text" id="studyArabic" lang="ar" dir="rtl"></div>
                 <div class="study-transliteration" id="studyTransliteration" dir="ltr"></div>
                 <div class="study-meaning" id="studyMeaning"></div>
-                <svg class="icon icon-star study-ornament" aria-hidden="true"><use href="#icon-star"></use></svg>
                 <p class="study-reflection" id="studyReflection"></p>
                 <label class="learned-toggle">
                     <input type="checkbox" id="studyLearned">
@@ -121,9 +121,13 @@
         </section>
 
         <section class="progress-view view-content" data-view="progress" aria-label="Progress">
-            <p class="progress-summary" id="progressSummary"></p>
-            <div class="star-grid" id="starGrid" role="group" aria-label="All 99 names"></div>
-            <p class="star-caption" id="starCaption" aria-hidden="true"></p>
+            <div class="progress-overview">
+                <dl class="progress-stats" id="progressSummary"></dl>
+                <div class="star-panel">
+                    <div class="star-grid" id="starGrid" role="group" aria-label="All 99 names"></div>
+                    <p class="star-caption" id="starCaption" aria-hidden="true"></p>
+                </div>
+            </div>
 
             <h2 class="progress-heading" id="favoritesHeading" tabindex="-1">Favorite names</h2>
             <p class="progress-empty" id="favoritesEmpty">No favorite names yet</p>
@@ -133,6 +137,6 @@
         </section>
     </main>
 
-    <script src="script.js?v=3" type="module"></script>
+    <script src="script.js?v=4" type="module"></script>
 </body>
 </html>
