@@ -4,7 +4,18 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Each view has an address (`#study/14`, `#quiz`, `#progress`), so Back, reload and a shared link work
+- A footer in the three languages that names the list's source, its grading, the author and the code
+- A search with no match says so and offers to clear itself
+- `check-names.mjs`, which stops an accidental edit to `names.js`
+
 ### Changed
+
+- The room above the name of the day and the quiz name grows with the letters, so no vowel mark reaches the heading
+- On a phone Browse shows one row per name instead of one plate per screen
+- Text at 200% no longer pushes the page wider than a phone screen
 
 - The interface is restyled as a calligraphy copybook: a white paper ground, near-black ink and emerald as the only accent, with an ink-ground dark scheme in ivory and emerald; text meets 4.5:1 contrast in both schemes
 - Each name is set very large as a plate. Browse is a ruled contents sheet of plates instead of identical cards, and Study, Quiz and the 404 page sit in a ruled plate
