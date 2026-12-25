@@ -25,9 +25,10 @@
     --step-2: 1.75rem;
     --step-3: 2.75rem;
 
-    --plate-s: clamp(3.75rem, 3.2rem + 1.2vw, 4.5rem);
-    --plate-m: clamp(5.5rem, 3rem + 6vw, 8.5rem);
-    --plate-l: clamp(6rem, 3rem + 8vw, 10.5rem);
+    /* 26vw keeps the longest word on a phone screen when text is set to 200% */
+    --plate-s: min(clamp(3.75rem, 3.2rem + 1.2vw, 4.5rem), 26vw);
+    --plate-m: min(clamp(5.5rem, 3rem + 6vw, 8.5rem), 26vw);
+    --plate-l: min(clamp(6rem, 3rem + 8vw, 10.5rem), 26vw);
 
     --page: 1240px;
     --gutter: clamp(1rem, 4vw, 2rem);
@@ -319,6 +320,7 @@ main:focus {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(max-content, 1fr);
+    overflow-x: auto;
     padding-inline: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter)));
     background: var(--paper);
     border-block: 1px solid var(--rule);
@@ -401,8 +403,9 @@ main:focus {
     font-size: var(--step-0);
 }
 
+/* the room above grows with the letters, because the vowel marks do */
 .daily-name-arabic {
-    margin-block: 0.5rem 0.25rem;
+    margin-block: 0.4em 0.25rem;
     font-size: var(--plate-m);
     line-height: 1.7;
 }
@@ -555,6 +558,77 @@ main:focus {
     margin-block-start: 0.25rem;
 }
 
+/* on a phone each plate is a row that opens Study when tapped, so the button
+   shows only for a keyboard; with text at 200% there's no room for a row */
+@media (min-width: 20em) and (max-width: 30em) {
+    .name-card {
+        position: relative;
+        grid-template-columns: 1.75rem minmax(0, 1fr) fit-content(9.5rem) var(--hit);
+        grid-template-areas:
+            "number latin arabic favorite"
+            "mark meaning arabic favorite";
+        column-gap: 0.5rem;
+        min-height: 6.5rem;
+        padding: 0.25rem 0 0.25rem 0.75rem;
+    }
+
+    html:dir(rtl) .name-card {
+        padding-inline: 0.75rem 0;
+    }
+
+    .name-number,
+    .name-transliteration {
+        align-self: end;
+    }
+
+    .learned-mark,
+    .name-meaning {
+        align-self: start;
+    }
+
+    .learned-mark {
+        width: auto;
+        height: auto;
+        justify-content: start;
+    }
+
+    .name-arabic {
+        min-height: 0;
+        padding-block: 1rem 0;
+        font-size: 3rem;
+        line-height: 1.6;
+    }
+
+    .name-transliteration,
+    .name-meaning {
+        text-align: start;
+    }
+
+    .btn-study:not(:focus-visible) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .btn-study:focus-visible {
+        position: absolute;
+        inset-block-end: 0.25rem;
+        inset-inline-start: 2.5rem;
+        background: var(--paper);
+    }
+}
+
+.no-matches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+}
+
 /* ============================================================
    study
    ============================================================ */
@@ -659,6 +733,7 @@ main:focus {
 
 .study-nav {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 1rem;
     margin-block-start: 1.5rem;
@@ -694,7 +769,7 @@ main:focus {
 }
 
 .quiz-name-arabic {
-    margin-block-start: 0.5rem;
+    margin-block-start: 0.4em;
     font-size: var(--plate-m);
     line-height: 1.7;
     text-wrap: balance;
@@ -938,6 +1013,42 @@ main:focus {
 .clear-progress-btn:hover:not(:disabled) {
     background: var(--ink);
     color: var(--paper);
+}
+
+/* a phone with its text at 200% */
+@media (max-width: 19em) {
+    .progress-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .star-grid {
+        --columns: 3;
+    }
+}
+
+/* ============================================================
+   footer
+   ============================================================ */
+
+.footer {
+    max-width: var(--page);
+    margin-inline: auto;
+    padding: 1.5rem var(--gutter) 3rem;
+    border-block-start: 1px solid var(--rule);
+    color: var(--ink-2);
+}
+
+.footer p {
+    max-width: 44rem;
+}
+
+.footer p + p {
+    margin-block-start: 0.75rem;
+}
+
+.footer a {
+    color: var(--emerald);
+    text-underline-offset: 0.25em;
 }
 
 /* ============================================================
