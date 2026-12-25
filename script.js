@@ -119,6 +119,12 @@ const translations = {
         studyButton: 'Study',
         favorites: 'Favorite names',
         noFavorites: 'No favorite names yet',
+        noMatches: 'No name matches that.',
+        clearSearch: 'Clear the search',
+        footerSources: "The list follows {hadith}, graded da'if at sunnah.com, with al-Ahad added at 67. The meanings and reflections are explanation, and no single source is recorded for them.",
+        footerHadith: "Jami' at-Tirmidhi 3507",
+        footerCredit: 'Made by {author}. {source}.',
+        footerSource: 'Source on GitHub',
         startNewQuiz: 'Start a new quiz',
         questionsFormat: 'Question {current} of {total}',
         perfectScore: "Perfect. Ma sha'a Allah",
@@ -167,6 +173,12 @@ const translations = {
         studyButton: 'ادرس',
         favorites: 'الأسماء المفضلة',
         noFavorites: 'لا توجد أسماء مفضلة بعد',
+        noMatches: 'لا يوجد اسم يطابق بحثك.',
+        clearSearch: 'امسح البحث',
+        footerSources: 'تتبع القائمة {hadith}، وهو مصنّف ضعيفًا في sunnah.com، وأُضيف إليها الأحد برقم 67. والمعاني والتأملات شرح، ولم يُسجَّل لها مصدر واحد.',
+        footerHadith: 'حديث جامع الترمذي 3507',
+        footerCredit: 'من إعداد {author}. {source}.',
+        footerSource: 'الشيفرة المصدرية',
         startNewQuiz: 'ابدأ اختبارًا جديدًا',
         questionsFormat: 'السؤال {current} من {total}',
         perfectScore: 'ممتاز. ما شاء الله',
@@ -215,6 +227,12 @@ const translations = {
         studyButton: 'Étudier',
         favorites: 'Noms favoris',
         noFavorites: 'Pas encore de noms favoris',
+        noMatches: 'Aucun nom ne correspond.',
+        clearSearch: 'Effacer la recherche',
+        footerSources: "La liste suit {hadith}, classé da'if sur sunnah.com, avec al-Ahad ajouté au numéro 67. Les significations et les réflexions sont des explications, et aucune source unique n'est consignée pour elles.",
+        footerHadith: "le hadith 3507 de Jami' at-Tirmidhi",
+        footerCredit: 'Fait par {author}. {source}.',
+        footerSource: 'Code source sur GitHub',
         startNewQuiz: 'Commencer un nouveau quiz',
         questionsFormat: 'Question {current} sur {total}',
         perfectScore: "Parfait. Ma sha'a Allah",
@@ -303,8 +321,30 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeEventListeners();
     applyTheme();
     applyDirection();
-    renderView();
+    window.addEventListener('hashchange', readAddress);
+    readAddress();
 });
+
+/* where the list was when it was left, to come back to with Back */
+let browseScroll = 0;
+
+/* the address names the view (#study/14, #quiz, #progress), so Back, reload and
+   a shared link work; anything else is Browse */
+function readAddress() {
+    const from = appState.currentView;
+    if (from === 'browse') browseScroll = window.scrollY;
+
+    const [view, number] = location.hash.slice(1).split('/');
+    appState.currentView = ['study', 'quiz', 'progress'].includes(view) ? view : 'browse';
+    if (view === 'study' && namesByNumber.has(Number(number))) {
+        appState.currentStudyIndex = Number(number) - 1;
+    }
+    setActiveTab(appState.currentView);
+    renderView();
+    if (appState.currentView !== from) {
+        window.scrollTo(0, appState.currentView === 'browse' ? browseScroll : 0);
+    }
+}
 
 function loadSettings() {
     const savedTheme = readTheme();
@@ -445,9 +485,14 @@ function initializeEventListeners() {
     document.getElementById('sectionsNav').addEventListener('click', (e) => {
         const tab = e.target.closest('.nav-tab');
         if (!tab) return;
-        appState.currentView = tab.dataset.view;
-        setActiveTab(tab.dataset.view);
-        renderView();
+        if (tab.dataset.view === 'study') studyName(appState.currentStudyIndex);
+        else location.hash = tab.dataset.view;
+    });
+
+    /* following the link would put its own fragment where the view is named */
+    document.getElementById('skipLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('main-content').focus();
     });
 
     const debouncedRender = debounce(renderNamesGrid, 180);
@@ -465,18 +510,12 @@ function initializeEventListeners() {
     /* reaching the first or last name disables the button that holds focus,
        so focus moves to its partner instead of dropping to the page */
     prevBtn.addEventListener('click', () => {
-        if (appState.currentStudyIndex > 0) {
-            appState.currentStudyIndex--;
-            renderStudyView();
-        }
+        if (appState.currentStudyIndex > 0) showName(appState.currentStudyIndex - 1);
         if (prevBtn.disabled) nextBtn.focus();
     });
 
     nextBtn.addEventListener('click', () => {
-        if (appState.currentStudyIndex < namesData.length - 1) {
-            appState.currentStudyIndex++;
-            renderStudyView();
-        }
+        if (appState.currentStudyIndex < namesData.length - 1) showName(appState.currentStudyIndex + 1);
         if (nextBtn.disabled) prevBtn.focus();
     });
 
@@ -534,10 +573,7 @@ function initializeEventListeners() {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
         if (!step) return;
         const index = appState.currentStudyIndex + (appState.currentLang === 'ar' ? -step : step);
-        if (index >= 0 && index < namesData.length) {
-            appState.currentStudyIndex = index;
-            renderStudyView();
-        }
+        if (index >= 0 && index < namesData.length) showName(index);
     });
 }
 
@@ -626,6 +662,31 @@ function updateUIText() {
     document.getElementById('quizResultsTitle').textContent = t.quizComplete;
     document.getElementById('quizProgressBar').setAttribute('aria-label', t.quizProgress);
     document.getElementById('quizOptions').setAttribute('aria-label', t.answerOptions);
+
+    setSentence('footerSources', t.footerSources, {
+        hadith: { text: t.footerHadith, href: 'https://sunnah.com/tirmidhi:3507' }
+    });
+    setSentence('footerCredit', t.footerCredit, {
+        author: { text: 'Abdalla Eldoumani', href: 'https://abdallaeldoumani.com', lang: 'en' },
+        source: { text: t.footerSource, href: 'https://github.com/Abdalla-Eldoumani/asmaa' }
+    });
+}
+
+/* fills each {name} in a sentence with its link */
+function setSentence(id, sentence, links) {
+    const parts = sentence.split(/\{(\w+)\}/).map((part, index) => {
+        if (index % 2 === 0) return part;
+        const { text, href, lang } = links[part];
+        const link = document.createElement('a');
+        link.textContent = text;
+        link.href = href;
+        if (lang) {
+            link.lang = lang;
+            link.dir = 'ltr';
+        }
+        return link;
+    });
+    document.getElementById(id).replaceChildren(...parts);
 }
 
 /* ============================================================
@@ -663,6 +724,31 @@ function renderNamesGrid() {
     const fragment = document.createDocumentFragment();
     filtered.forEach(name => fragment.appendChild(createNameCard(name)));
     grid.replaceChildren(fragment);
+    grid.hidden = filtered.length === 0;
+    renderNoMatches(grid.hidden);
+}
+
+function renderNoMatches(show) {
+    const region = document.getElementById('noMatches');
+    if (!show) {
+        region.replaceChildren();
+        return;
+    }
+    const t = translations[appState.currentLang];
+    const message = document.createElement('p');
+    message.textContent = t.noMatches;
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'btn-text';
+    clear.textContent = t.clearSearch;
+    clear.addEventListener('click', () => {
+        const searchBar = document.getElementById('searchBar');
+        searchBar.value = '';
+        appState.searchTerm = '';
+        renderNamesGrid();
+        searchBar.focus();
+    });
+    region.replaceChildren(message, clear);
 }
 
 function createNameCard(name) {
@@ -730,10 +816,14 @@ function updateCardState(card) {
    ============================================================ */
 
 function studyName(index) {
+    location.hash = `study/${index + 1}`;
+}
+
+/* replaces the address, so Back leaves Study in one step however far you went */
+function showName(index) {
     appState.currentStudyIndex = index;
-    appState.currentView = 'study';
-    setActiveTab('study');
-    renderView();
+    history.replaceState(null, '', `#study/${index + 1}`);
+    renderStudyView();
 }
 
 function renderStudyView() {
