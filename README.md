@@ -1,47 +1,12 @@
 # Asmaa
 
-A web app for learning the 99 Beautiful Names of Allah (Asma ul-Husna). Each name is set as a large calligraphy plate, with a study mode, a ten-question quiz, and a progress view. It is a static site in plain HTML, CSS and JavaScript, with the interface in English, Arabic (right to left) and French, in light and dark themes.
+A page for learning the 99 Names of Allah, with each name set as large as a line in a calligraphy copybook. You can browse them, study them one by one and quiz yourself on the meanings, in English, Arabic or French.
 
-Live: [asmaa-alpha.vercel.app](https://asmaa-alpha.vercel.app/)
+![The page on a desktop, with the name of the day in large Arabic over the search box and the first names](docs/screenshots/browse-light-1440-en.png)
 
-## Features
+Open it at https://asmaa-alpha.vercel.app
 
-- All 99 names in Arabic with diacritics, a transliteration, meanings in English, Arabic and French, and a short reflection in each language
-- Browse: the names laid out as plates on a ruled sheet, with search across name, transliteration, meaning and number that ignores harakat, accents and case, and a name of the day you can hide until tomorrow
-- Study: one name at a time, set very large, with its reflection, previous and next buttons, arrow-key navigation, and a checkbox to mark it learned
-- Quiz: ten multiple-choice questions with immediate feedback; it keeps your place when you switch views or languages
-- Progress: names learned, favorites, a daily streak and quiz accuracy, plus a grid of 99 eight-point stars that fill as you learn names
-
-Progress, favorites, language and theme are saved in the browser's `localStorage`; there is no backend.
-
-Screenshots at 375, 768 and 1440 px widths, in both themes, are in [`docs/screenshots/`](docs/screenshots/).
-
-## Run it locally
-
-There is nothing to install and no build step. Browsers will not load ES modules from `file://`, so serve the folder with any static server:
-
-```bash
-git clone https://github.com/Abdalla-Eldoumani/asmaa.git
-cd asmaa
-python -m http.server 8000
-```
-
-Then open http://localhost:8000.
-
-## How it is built
-
-- `index.html`: the page shell and the containers for the four views
-- `styles.css`: design tokens, layout, components, RTL rules and themes
-- `script.js`: state, rendering, search, persistence and accessibility
-- `names.js`: the 99 names, as a data module
-- `404.html`: the not-found page
-- `vercel.json`: security headers (CSP, HSTS and others) for the Vercel deployment
-
-The app has no framework and no runtime dependencies; fonts come from Google Fonts. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the structure and the reasons for it.
-
-## Contributing
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. `names.js` holds religious content and is reviewed by hand: any change to it must cite verified sources. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Search takes a transliteration, a meaning or a number, and Arabic with or without the vowel marks. In Study you mark the names you've learned, and Progress fills in a star for each one. All of that stays in your browser. Every name has its own address, so you can send somebody `#study/14`.
 
 ## Sources
 
@@ -53,10 +18,35 @@ Other lists of the names exist, for example the one in Sunan Ibn Majah 3861.
 
 No single source is recorded for the meanings and reflections. Read them as explanation, not as quotation.
 
-## Typography
+## Changing names.js
 
-- [Newsreader](https://fonts.google.com/specimen/Newsreader) by Production Type
-- [Amiri](https://fonts.google.com/specimen/Amiri) by Khaled Hosny
+`names.js` holds the names, the meanings and the reflections. It only changes with a verified source, meaning the scholar, the work and the page, written in the pull request. This checks that the 99 names are there in order with every field filled in, and that nobody has changed the file by accident:
+
+```bash
+node check-names.mjs
+```
+
+```
+99 names, all fields filled, file unchanged
+```
+
+After a change you meant to make, put the hash it prints into `check-names.mjs`. GitHub runs it on every push. It needs Node 22.7 or newer, and nothing else here does.
+
+## Running it
+
+There's nothing to install and no build step. A browser won't load modules from a `file://` address, so serve the folder:
+
+```bash
+git clone https://github.com/Abdalla-Eldoumani/asmaa.git
+cd asmaa
+python -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+It's plain HTML, CSS and JavaScript. `script.js` keeps the state and draws the four views, `styles.css` holds the look in both themes and both directions, and `vercel.json` sets the security headers. What changed and when is in [CHANGELOG.md](CHANGELOG.md).
+
+The fonts are [Newsreader](https://fonts.google.com/specimen/Newsreader) by Production Type and [Amiri](https://fonts.google.com/specimen/Amiri) by Khaled Hosny, from Google Fonts.
 
 ## License
 
