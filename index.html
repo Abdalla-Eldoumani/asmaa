@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
     <svg class="icon-sprite" aria-hidden="true">
@@ -71,6 +71,7 @@
                 <input type="search" class="search-bar" id="searchBar" placeholder="Search by name, meaning, or number">
             </div>
             <div class="names-grid" id="namesGrid"></div>
+            <div class="no-matches" id="noMatches" aria-live="polite"></div>
         </section>
 
         <section class="study-view view-content" data-view="study" aria-label="Study">
@@ -139,6 +140,11 @@
         </section>
     </main>
 
-    <script src="script.js?v=4" type="module"></script>
+    <footer class="footer">
+        <p id="footerSources">The list follows <a href="https://sunnah.com/tirmidhi:3507">Jami' at-Tirmidhi 3507</a>, graded da'if at sunnah.com, with al-Ahad added at 67. The meanings and reflections are explanation, and no single source is recorded for them.</p>
+        <p id="footerCredit">Made by <a href="https://abdallaeldoumani.com">Abdalla Eldoumani</a>. <a href="https://github.com/Abdalla-Eldoumani/asmaa">Source on GitHub</a>.</p>
+    </footer>
+
+    <script src="script.js?v=5" type="module"></script>
 </body>
 </html>
