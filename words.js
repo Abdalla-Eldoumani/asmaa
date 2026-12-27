@@ -56,6 +56,7 @@ export const words = {
         paperText: '{0} on {1} paper: {2}.',
         paperWhy: 'All the names in one of the five groups on the {link:about} page have this pattern. This group is “{0}” ({link:leaf}).',
         paperWhyLoose: 'All the names in one of the five groups on the {link:about} page have this pattern. Al-Mâjid follows al-Majîd, which comes from the same root.',
+        paperOther: '{0} stands in another chapter there, under “{1}” ({link:other}), and shares this sheet.',
         aboutPage: 'About',
 
         question: ['What does this name mean?', 'What do these two names mean?'],
@@ -216,6 +217,7 @@ export const words = {
         paperText: '{0} على ورق {1}: {2}.',
         paperWhy: 'لكل أسماء المجموعة الواحدة هذا النقش، والمجموعات الخمس في صفحة {link:about}. وهذه مجموعة الأسماء التي تتبع «{0}» ({link:leaf}).',
         paperWhyLoose: 'لكل أسماء المجموعة الواحدة هذا النقش، والمجموعات الخمس في صفحة {link:about}. والماجد هنا مع المجيد لأنهما من أصل واحد.',
+        paperOther: 'و{0} هناك في باب آخر يتبع «{1}» ({link:other})، وهو هنا في الورقة نفسها.',
         aboutPage: 'عن الموقع',
 
         question: ['ما معنى هذا الاسم؟', 'ما معنى هذين الاسمين؟'],
@@ -377,6 +379,7 @@ export const words = {
         paperText: '{0} sur papier {1}\u00a0: {2}.',
         paperWhy: "Tous les noms d'un des cinq groupes de la page {link:about} ont ce motif. Ce groupe est «\u00a0{0}\u00a0» ({link:leaf}).",
         paperWhyLoose: "Tous les noms d'un des cinq groupes de la page {link:about} ont ce motif. Al-Mâjid suit al-Majîd, qui vient de la même racine.",
+        paperOther: '{0} y est dans un autre chapitre, sous «\u00a0{1}\u00a0» ({link:other}), et partage cette feuille.',
         aboutPage: 'À propos',
 
         question: ['Que veut dire ce nom\u00a0?', 'Que veulent dire ces deux noms\u00a0?'],
@@ -421,7 +424,7 @@ export const words = {
         inks: {
             lampblack: 'noir de fumée', indigo: 'indigo', ochre: 'ocre rouge', lac: 'rouge de laque', orpiment: "jaune d'orpiment",
             verdigris: 'vert-de-gris', lead: 'blanc de plomb', sky: 'indigo pâle', blue: 'indigo clair', rose: 'ocre pâle',
-            mint: 'vert-de-gris pâle', buff: 'orpiment pâle', teal: 'indigo et vert-de-gris', orange: 'ocre et orpiment'
+            mint: 'vert-de-gris pâle', buff: 'orpiment pâle', teal: 'indigo mêlé de vert-de-gris', orange: "ocre mêlée d'orpiment"
         },
         papers: { sky: 'bleu ciel', rose: 'rose', straw: 'paille', pistachio: 'pistache', smoke: 'gris fumée' },
         beliefs: {
