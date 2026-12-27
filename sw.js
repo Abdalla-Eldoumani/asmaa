@@ -2,7 +2,7 @@
 // A paper is kept once it was seen, and without it a sheet is plain and the name is still there.
 const STORE = 'asmaa-1';
 const PAGE = [
-    './', 'styles.css?v=6', 'script.js?v=7', 'names.js?v=6', 'papers.js', 'texts.js', 'words.js', 'dom.js', 'today.js',
+    './', 'first.js', 'styles.css?v=6', 'script.js?v=7', 'names.js?v=6', 'papers.js', 'texts.js', 'words.js', 'dom.js', 'today.js',
     'making.js', 'tray.js', 'marbling.js', 'icon-32.png',
     'fonts/hafs.woff2', 'fonts/gentium-book-plus-latin.woff2', 'fonts/scheherazade-new-arabic.woff2'
 ];
