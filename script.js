@@ -1,4 +1,4 @@
-import { namesData } from './names.js?v=4';
+import { namesData } from './names.js?v=5';
 
 const STORAGE_KEYS = Object.freeze({
     theme: 'asmaaTheme',
@@ -121,7 +121,7 @@ const translations = {
         noFavorites: 'No favorite names yet',
         noMatches: 'No name matches that.',
         clearSearch: 'Clear the search',
-        footerSources: "The list follows {hadith}, graded da'if at sunnah.com, with al-Ahad added at 67. The meanings and reflections are explanation, and no single source is recorded for them.",
+        footerSources: "The list follows {hadith}, graded da'if at sunnah.com, with al-Ahad added at 67. Each reflection names the scholar it comes from, and {file} gives the book and the page.",
         footerHadith: "Jami' at-Tirmidhi 3507",
         footerCredit: 'Made by {author}. {source}.',
         footerSource: 'Source on GitHub',
@@ -175,7 +175,7 @@ const translations = {
         noFavorites: 'لا توجد أسماء مفضلة بعد',
         noMatches: 'لا يوجد اسم يطابق بحثك.',
         clearSearch: 'امسح البحث',
-        footerSources: 'تتبع القائمة {hadith}، وهو مصنّف ضعيفًا في sunnah.com، وأُضيف إليها الأحد برقم 67. والمعاني والتأملات شرح، ولم يُسجَّل لها مصدر واحد.',
+        footerSources: 'تتبع القائمة {hadith}، وهو مصنّف ضعيفًا في sunnah.com، وأُضيف إليها الأحد برقم 67. وكل تأمل يذكر العالم الذي أُخذ منه، وفي {file} الكتاب والصفحة.',
         footerHadith: 'حديث جامع الترمذي 3507',
         footerCredit: 'من إعداد {author}. {source}.',
         footerSource: 'الشيفرة المصدرية',
@@ -229,7 +229,7 @@ const translations = {
         noFavorites: 'Pas encore de noms favoris',
         noMatches: 'Aucun nom ne correspond.',
         clearSearch: 'Effacer la recherche',
-        footerSources: "La liste suit {hadith}, classé da'if sur sunnah.com, avec al-Ahad ajouté au numéro 67. Les significations et les réflexions sont des explications, et aucune source unique n'est consignée pour elles.",
+        footerSources: "La liste suit {hadith}, classé da'if sur sunnah.com, avec al-Ahad ajouté au numéro 67. Chaque réflexion nomme le savant dont elle vient, et {file} donne le livre et la page.",
         footerHadith: "le hadith 3507 de Jami' at-Tirmidhi",
         footerCredit: 'Fait par {author}. {source}.',
         footerSource: 'Code source sur GitHub',
@@ -664,7 +664,8 @@ function updateUIText() {
     document.getElementById('quizOptions').setAttribute('aria-label', t.answerOptions);
 
     setSentence('footerSources', t.footerSources, {
-        hadith: { text: t.footerHadith, href: 'https://sunnah.com/tirmidhi:3507' }
+        hadith: { text: t.footerHadith, href: 'https://sunnah.com/tirmidhi:3507' },
+        file: { text: 'names.js', href: 'https://github.com/Abdalla-Eldoumani/asmaa/blob/master/names.js', lang: 'en' }
     });
     setSentence('footerCredit', t.footerCredit, {
         author: { text: 'Abdalla Eldoumani', href: 'https://abdallaeldoumani.com', lang: 'en' },
@@ -703,13 +704,17 @@ function renderBrowse() {
    query typed without harakat, or as "al aleem", still finds its name.
    Alif goes because Uthmani spelling writes a long a as a dagger alif
    (a Quranic mark) where plain spelling writes an alif, and a query in
-   either spelling has to match both */
+   either spelling has to match both. A lone hamza counts as a waw for the
+   same reason, which only matters in ar-Ra'uf. In Latin letters ee, oo and
+   dh are other people's spellings of the î, û and z used here */
 function foldForSearch(text) {
     return text.normalize('NFD')
         .replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u0627\u0671]/g, '')
         .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660))
+        .replace(/\u0621/g, '\u0648')
         .replace(/['\u2019\s-]/g, '')
-        .toLowerCase();
+        .toLowerCase()
+        .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/dh/g, 'z');
 }
 
 function renderNamesGrid() {
@@ -863,8 +868,8 @@ function setLearned(nameNumber, isLearned) {
 
 const QUIZ_LENGTH = 10;
 
-/* two names can share a meaning in one language (French "Le Juste" is both 29
-   and 86), so a distractor is rejected if it matches in any language */
+/* check-names.mjs keeps the meanings apart, and this keeps a question fair if
+   two of them ever match in one language */
 function meaningsClash(a, b) {
     return ['en', 'ar', 'fr'].some(lang => a.meaning[lang] === b.meaning[lang]);
 }
