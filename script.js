@@ -148,7 +148,7 @@ function paper(sheet, size, onPhone) {
 function sheetNode(sheet, { size = 'wall', onPhone = size === 'page' ? 'tall' : size, bare = false, tag = 'span', ...props } = {}) {
     const node = el(tag, { ...props, class: ['sheet', sheet.double && 'double', !bare && isKnown(sheet) && 'known'].filter(Boolean).join(' ') },
         !bare && paper(sheet, size, onPhone),
-        el('span', { class: 'panel' }, writtenOn(sheet).map((name, i) => [i > 0 && ' ',
+        el('span', { class: 'panel', dir: 'rtl' }, writtenOn(sheet).map((name, i) => [i > 0 && ' ',
             el('span', { class: 'name', lang: 'ar', 'data-words': name.arabic.split(' ').length, 'data-drawn': drawn(name) !== name.arabic }, drawn(name))])));
     node.style.setProperty('--paper', papers[sheet.paper]);
     return node;
@@ -523,9 +523,8 @@ function quizView() {
     return el('article', { class: 'quiz' },
         sheetNode(sheet, { size: 'page', tag: 'div' }),
         el('div', {},
-            el('p', { class: 'small' }, plain(t().position10, quiz.at + 1, quiz.questions.length)),
             el('h1', { tabindex: '-1' }, say('question', sheet)),
-            latin(sheet),
+            el('div', { class: 'asked' }, latin(sheet), el('p', { class: 'small' }, plain(t().position10, quiz.at + 1, quiz.questions.length))),
             el('ol', { class: 'answers', 'aria-label': t().answers }, options.map(option =>
                 el('li', {}, el('button', {
                     type: 'button',
