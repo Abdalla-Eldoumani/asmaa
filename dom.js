@@ -1,7 +1,7 @@
 // Small helpers that build the page.
 
 // "al-Khattabi" isn't broken after its hyphen
-const whole = text => text.split(/((?<![\p{L}'])(?:a[a-z]{1,2})-[^\s,.;:)]+)/iu).map((part, i) => (i % 2 ? el('span', { class: 'whole' }, part) : part));
+const whole = text => text.split(/((?<![\p{L}'])(?:w?a[a-z]{1,2})-[^\s,.;:)]+)/iu).map((part, i) => (i % 2 ? el('span', { class: 'whole' }, part) : part));
 
 export function el(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -10,7 +10,7 @@ export function el(tag, props = {}, ...children) {
         else if (value !== false && value != null) node.setAttribute(key, value === true ? '' : value);
     }
     const inside = children.flat(Infinity).filter(child => child != null && child !== false && child !== '');
-    node.append(...(tag === 'p' ? inside.flatMap(child => (typeof child === 'string' ? whole(child) : child)) : inside));
+    node.append(...(tag === 'p' || tag === 'a' ? inside.flatMap(child => (typeof child === 'string' ? whole(child) : child)) : inside));
     return node;
 }
 
