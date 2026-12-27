@@ -918,7 +918,7 @@ mark {
 
 @container (max-width: 64rem) {
     .all {
-        --across: 8;
+        --across: 7;
     }
 }
 
@@ -1025,7 +1025,7 @@ mark {
 .strip {
     display: block;
     height: 11rem;
-    background: var(--paper);
+    background: color-mix(in srgb, var(--paper) var(--plain), var(--wall));
 }
 
 .strip img {
