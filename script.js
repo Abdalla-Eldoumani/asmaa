@@ -154,29 +154,15 @@ function sheetNode(sheet, { size = 'wall', onPhone = size === 'page' ? 'tall' : 
     return node;
 }
 
-// On a phone a sheet whose neighbour is a double one has a row to itself, and then it needs a wider picture.
-const wideOnPhone = new Set();
-{
-    let place = 0;
-    sheets.forEach((sheet, i) => {
-        place += sheet.double ? 2 : 1;
-        if (place % 2 && sheets[i + 1]?.double) {
-            wideOnPhone.add(sheet.id);
-            place++;
-        }
-    });
-}
-
-function wall(list, { whole = false } = {}) {
-    return el('ul', { class: 'wall' }, list.map(sheet => {
-        return el('li', { class: sheet.double && 'double' },
-            el('a', { href: `#study/${sheet.id}`, 'data-sheet': sheet.id },
-                sheetNode(sheet, { onPhone: whole && wideOnPhone.has(sheet.id) ? 'page' : 'wall' }),
-                el('span', { class: 'label' },
-                    el('span', {}, called(sheet)),
-                    meanings(sheet),
-                    isKnown(sheet) && el('span', { class: 'hidden' }, say('known', sheet)))));
-    }));
+function wall(list) {
+    const whole = list === sheets;
+    return el('ul', { class: 'wall' }, list.map(sheet => el('li', { class: sheet.double && 'double' },
+        el('a', { href: `#study/${sheet.id}`, 'data-sheet': sheet.id },
+            sheetNode(sheet, { onPhone: whole && sheet.wide ? 'wide' : 'wall' }),
+            el('span', { class: 'label' },
+                el('span', {}, called(sheet)),
+                meanings(sheet),
+                isKnown(sheet) && el('span', { class: 'hidden' }, say('known', sheet)))))));
 }
 
 /* ============================================================
@@ -246,7 +232,7 @@ function namesView() {
     const place = el('div');
     const show = () => {
         const list = matching(state.search);
-        place.replaceChildren(list.length ? wall(list, { whole: list === sheets }) : el('div', { class: 'nothing' },
+        place.replaceChildren(list.length ? wall(list) : el('div', { class: 'nothing' },
             el('p', {}, t().noMatch),
             el('button', {
                 class: 'quiet',
