@@ -1,7 +1,7 @@
 import { books, namesData, whereLabels } from './names.js?v=6';
 import { el, fill, link, plain } from './dom.js';
 import { making } from './making.js';
-import { groups, papers, sheetOf, sheets } from './papers.js';
+import { groupOf, groups, papers, sheetOf, sheets } from './papers.js';
 import { hadiths, surahs, verses } from './texts.js';
 import { HIDDEN, PHONE, hiddenToday, idOfTheDay } from './today.js';
 import { words } from './words.js';
@@ -363,6 +363,13 @@ function closeTo(sheet) {
     return [...new Set([...compared, ...beside])].slice(0, 4);
 }
 
+// where a name stands in al-Bayhaqi's book: [number, volume and page, page on Shamela]
+const placeOf = number => groupOf(number).names.find(([n]) => n === number);
+function leafOf(number) {
+    const [, page, leaf] = placeOf(number);
+    return link(`https://shamela.ws/book/9270/${leaf}`, state.lang === 'ar' ? `البيهقي، الأسماء والصفات ${page}` : `al-Bayhaqi, al-Asma' was-Sifat ${page}`);
+}
+
 function box(label, checked, change) {
     const input = el('input', { type: 'checkbox', change: () => change(input.checked) });
     input.checked = checked;
@@ -375,7 +382,8 @@ function nameView() {
     const pair = listed[0].pairedWith;
     const at = sheets.indexOf(sheet);
     const big = sheetNode(sheet, { size: 'page', tag: 'div' });
-    const [, page, leaf] = sheet.group.names.find(([number]) => number === sheet.id);
+    const [, page] = placeOf(sheet.id);
+    const other = sheet.numbers.find(number => groupOf(number) !== sheet.group);
     const about = link('#about', t().aboutPage);
     const paperText = fill(t().paperText, t().patterns[sheet.group.pattern], t().papers[sheet.paper], list(sheet.mix.map(ink => t().inks[ink])));
 
@@ -438,10 +446,8 @@ function nameView() {
             el('section', {},
                 el('h2', {}, t().paper),
                 el('p', {}, paperText),
-                el('p', {}, fill(page ? t().paperWhy : t().paperWhyLoose, t().beliefs[sheet.group.id], {
-                    about,
-                    leaf: link(`https://shamela.ws/book/9270/${leaf}`, state.lang === 'ar' ? `البيهقي، الأسماء والصفات ${page}` : `al-Bayhaqi, al-Asma' was-Sifat ${page}`)
-                })))));
+                el('p', {}, fill(page ? t().paperWhy : t().paperWhyLoose, t().beliefs[sheet.group.id], { about, leaf: leafOf(sheet.id) })),
+                other && el('p', {}, fill(t().paperOther, spoken(nameOf(other)), t().beliefs[groupOf(other).id], { other: leafOf(other) })))));
     article.style.setProperty('--paper', papers[sheet.paper]);
     return article;
 }
