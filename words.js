@@ -128,7 +128,7 @@ export const words = {
             ],
             papers: 'How the papers are made',
             papersText: [
-                'Calligraphers mount a line of writing on plain paper and put marbled paper around it. The marbled paper is called ebru, and the oldest sheet with a date on it is from 1496.',
+                'Calligraphers mount a line of writing on plain paper and put marbled paper around it. The marbled paper is called ebru, and the oldest date on a sheet of it is 1496.',
                 "Ink is dropped on thickened water, where it floats and spreads and pushes the ink that's already there. Then a needle or a comb goes through it, and a sheet of paper laid on top takes the ink off the water. The papers on this site are worked out with the same steps. The number of the name decides where every drop falls, so a name always has the same paper, and no other name has it."
             ],
             pattern: 'Pattern',
@@ -292,7 +292,7 @@ export const words = {
             ],
             papers: 'كيف تُصنع الأوراق',
             papersText: [
-                'يضع الخطاطون السطر على ورق سادة ويحيطونه بورق مجزّع يسمى الإبرو، وأقدم ورقة منه عليها تاريخ من سنة 1496.',
+                'يضع الخطاطون السطر على ورق سادة ويحيطونه بورق مجزّع يسمى الإبرو، وأقدم تاريخ على ورقة منه هو سنة 1496.',
                 'يُقطر الحبر على ماء مكثّف فيطفو وينتشر ويدفع ما سبقه من الحبر. ثم تمر فيه إبرة أو مشط، وتوضع عليه ورقة فتأخذ الحبر من الماء. والأوراق في هذا الموقع محسوبة بالخطوات نفسها. ورقم الاسم هو الذي يحدد موضع كل قطرة، فللاسم دائمًا الورقة نفسها، وليست لاسم غيره.'
             ],
             pattern: 'النقش',
@@ -451,7 +451,7 @@ export const words = {
             ],
             papers: 'Comment les papiers sont faits',
             papersText: [
-                "Les calligraphes montent une ligne d'écriture sur un papier uni et l'entourent de papier marbré. Ce papier s'appelle ebru, et la plus ancienne feuille datée est de 1496.",
+                "Les calligraphes montent une ligne d'écriture sur un papier uni et l'entourent de papier marbré. Ce papier s'appelle ebru, et la plus ancienne date sur une feuille est 1496.",
                 "On laisse tomber l'encre sur une eau épaissie, où elle flotte, s'étale et pousse l'encre déjà présente. Puis une aiguille ou un peigne passe dedans, et une feuille posée dessus prend l'encre de l'eau. Les papiers de ce site sont calculés avec les mêmes étapes. Le numéro du nom décide où tombe chaque goutte\u00a0: un nom a donc toujours le même papier, et aucun autre nom ne l'a."
             ],
             pattern: 'Motif',
