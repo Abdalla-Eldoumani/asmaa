@@ -198,6 +198,12 @@ h1:focus {
     white-space: nowrap;
 }
 
+/* in a title it can still break when it's wider than the page */
+h1 .whole {
+    display: inline-block;
+    white-space: normal;
+}
+
 .skip {
     position: absolute;
     inset-block-start: 0.75rem;
@@ -941,6 +947,12 @@ mark {
         --across: 3;
         --gap: 0.625rem;
         row-gap: 1rem;
+    }
+}
+
+@container (max-width: 12rem) {
+    .all {
+        --across: 1;
     }
 }
 
