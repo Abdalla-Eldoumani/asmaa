@@ -365,7 +365,7 @@ export const words = {
         together: 'Dits ensemble',
         togetherText: 'Ces deux noms se disent ensemble. Les savants qui en parlent\u00a0:',
         alone: '{0} se dit aussi seul.',
-        partner: "{0} n'est pas dans la liste des 99. Il est sur cette feuille parce que {1} ne se dit qu'avec lui.",
+        partner: "{0} n'est pas dans la liste des 99. Il est sur cette feuille parce qu'{1} ne se dit qu'avec lui.",
         near: ['Des noms proches', 'Des noms proches'],
         nearText: ["D'abord les noms auxquels son texte le compare, puis ses voisins dans le livre d'al-Bayhaqi.", "D'abord les noms auxquels leur texte les compare, puis leurs voisins dans le livre d'al-Bayhaqi."],
         verse: '{link:verse}, {0}',
