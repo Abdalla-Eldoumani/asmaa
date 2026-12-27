@@ -120,7 +120,7 @@ export const words = {
                 form: "are in the Qur'an joined to another word or in another form",
                 list: 'are only in the list'
             },
-            kindsText: 'The first two lines follow Ibn Uthaymin, and the other two follow Ibn Hajar. Where they differ about a name, its page says who holds what.',
+            kindsText: 'The first two lines follow Ibn Uthaymin, and the other two follow Ibn Hajar and Ibn Uthaymin together. The page of every name says who counts it that way.',
             meanings: 'Where the meanings come from',
             meaningsText: [
                 "Every meaning comes from a scholar who is named in the text, most often al-Khattabi in Sha'n ad-Du'a'. The English is my wording of what he says, so read it as a summary and not as a quotation. The book and the page are linked under each name.",
@@ -284,7 +284,7 @@ export const words = {
                 form: 'في القرآن مضافًا أو بصيغة أخرى',
                 list: 'في القائمة وحدها'
             },
-            kindsText: 'السطران الأولان على ما جمعه ابن عثيمين، والآخران على ما ذكره ابن حجر. وإذا اختلفا في اسم ففي صفحته قول كل منهما.',
+            kindsText: 'السطران الأولان على ما جمعه ابن عثيمين، والآخران على ما ذكره ابن حجر وابن عثيمين معًا. وفي صفحة كل اسم من عدّه كذلك.',
             meanings: 'من أين المعاني',
             meaningsText: [
                 'كل معنى مأخوذ من عالم مذكور في النص، وأكثرها من كتاب شأن الدعاء للخطابي. وما بين «» منقول من الصفحة نفسها، وتحت كل اسم رابط الكتاب والصفحة.',
@@ -443,7 +443,7 @@ export const words = {
                 form: 'sont dans le Coran, joints à un autre mot ou sous une autre forme',
                 list: 'sont seulement dans la liste'
             },
-            kindsText: "Les deux premières lignes suivent Ibn Uthaymin, et les deux autres Ibn Hajar. S'ils diffèrent sur un nom, sa page dit qui pense quoi.",
+            kindsText: 'Les deux premières lignes suivent Ibn Uthaymin, et les deux autres Ibn Hajar et Ibn Uthaymin ensemble. La page de chaque nom dit qui le compte ainsi.',
             meanings: "D'où viennent les sens",
             meaningsText: [
                 "Chaque sens vient d'un savant nommé dans le texte, le plus souvent al-Khattabi dans Sha'n ad-Du'a'. Le français dit avec mes mots ce qu'il dit\u00a0: lisez-le comme un résumé et non comme une citation. Le livre et la page sont en lien sous chaque nom.",
