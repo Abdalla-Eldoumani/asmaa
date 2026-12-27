@@ -308,6 +308,8 @@ h1:focus {
 
 main {
     container-type: inline-size;
+    /* the foot is out of sight before the page is drawn, so nothing jumps */
+    min-height: calc(100svh - 5rem);
     padding-inline: var(--side);
 }
 
