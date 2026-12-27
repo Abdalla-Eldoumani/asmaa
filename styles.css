@@ -1089,23 +1089,53 @@ mark {
 /* ---------- paper ---------- */
 
 @media print {
-    .head nav,
+    :root,
+    :root[data-theme] {
+        color-scheme: light;
+        --shade: none;
+        --plain: 100%;
+        --marked: 100%;
+    }
+
+    .sections,
     .settings,
     .doing,
     .find,
     .actions,
     .making,
-    .skip {
+    .skip,
+    #footerCredit,
+    .one > .columns ~ .columns {
         display: none;
     }
 
-    /* a name fits on a page with what is said about it */
-    .one > .sheet {
-        height: 9cm;
-        print-color-adjust: exact;
+    main {
+        min-height: 0;
     }
 
-    .sheet {
+    /* a name, what is said about it and where it's found */
+    .one > .sheet {
+        height: 9cm;
+    }
+
+    .title,
+    .foot {
+        margin-block: 1rem;
+    }
+
+    .verse,
+    .arabic {
+        font-size: 1.5rem;
+    }
+
+    .columns {
+        gap: 1.5rem;
+        margin-block-start: 1.5rem;
+    }
+
+    .sheet,
+    .panel,
+    mark {
         print-color-adjust: exact;
     }
 
