@@ -35,12 +35,22 @@ const plain = html => html.replace(/<sup[^>]*>.*?<\/sup>/g, '').trim();
 // a pause mark stands alone in one text and on the word before it in the other
 const words = text => text.replace(/[\u06d6-\u06db\u06de\u06e9]/g, ' ').split(/\s+/).filter(Boolean);
 
+// Only the letters, without harakat, marks and alifs. A ya at the end can be left out, as in al-Muta'âl.
+const letters = word => word.normalize('NFD').replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u0627\u0671]/g, '').replace(/[\u0649\u064a]$/, '');
+
+// Where a name stands in the words that are quoted for it. A word can have "and" or "by" in front of it, and
+// can be without the article.
+function itself(name, quoted) {
+    const wanted = letters(name).replace(/^\u0644/, '');
+    return quoted.findIndex(word => new RegExp(`^[\u0648\u0641\u0628\u0644]?\u0644?${wanted}$`).test(letters(word)));
+}
+
 const verses = {};
 const surahs = {};
 const { chapters } = await get(`${QURAN}/chapters`);
-const texts = namesData.flatMap(({ number, where }) => [where, where.near].filter(place => place?.text).map(place => ({ number, ...place })));
+const texts = namesData.flatMap(({ number, arabic, where }) => [where, where.near].filter(place => place?.text).map(place => ({ number, arabic, ...place })));
 
-for (const { number, ref, text } of texts) {
+for (const { number, arabic, kind, ref, text } of texts) {
     if (ref in HADITHS) continue;
     if (!verses[ref]) {
         const { verse } = await get(`${QURAN}/verses/by_key/${ref}?fields=text_qpc_hafs,text_uthmani&translations=${SAHEEH},${HAMIDULLAH}`);
@@ -50,14 +60,16 @@ for (const { number, ref, text } of texts) {
         const chapter = chapters.find(({ id }) => id === Number(ref.split(':')[0]));
         surahs[chapter.id] = [chapter.name_simple, chapter.name_arabic];
     }
-    // which words of the verse names.js quotes, from the first one to the last one
+    // Which words of the verse names.js quotes, from the first one to the last one. When the verse has it as a name,
+    // the name is enough.
     const all = verses[ref].uthmani;
     const quoted = words(text);
     const start = all.findIndex((_, i) => quoted.every((word, j) => all[i + j] === word));
     // the sign of a quarter counts as a word when the page splits the verse, and the number at the end isn't one
     const places = verses[ref].ar.split(/\s+/).flatMap((word, i) => (words(word).length && !/^[\u0660-\u0669]+$/.test(word) ? [i] : []));
     if (start < 0 || places.length !== all.length) throw new Error(`the words of name ${number} aren't in ${ref}`);
-    verses[ref].about[number] = [places[start], places[start + quoted.length - 1]];
+    const at = kind === 'quran' ? itself(arabic, quoted) : -1;
+    verses[ref].about[number] = at < 0 ? [places[start], places[start + quoted.length - 1]] : [places[start + at], places[start + at]];
 }
 
 const hadiths = {};
@@ -75,7 +87,7 @@ for (const [ref, { book, number, by }] of Object.entries(HADITHS)) {
 
 writeFileSync(new URL('../texts.js', import.meta.url), `// Every verse and hadith that names.js points to, in full. Written by tools/make-texts.mjs, so don't change it by hand.
 // Verses: the King Fahd Complex's Hafs text, Saheeh International and Muhammad Hamidullah, from api.quran.com.
-// \`about\` holds the words that a name's entry quotes, counted from 0.
+// \`about\` says where a name stands, counted in words from 0, or the words that its entry quotes.
 // Hadith: github.com/fawazahmed0/hadith-api, version 1.
 export const verses = ${JSON.stringify(verses, null, 4)};
 
