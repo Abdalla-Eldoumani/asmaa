@@ -291,6 +291,8 @@ h1:focus {
 }
 
 .settings select {
+    /* as wide as the language that is chosen */
+    field-sizing: content;
     max-width: 100%;
     min-height: 2.75rem;
     padding: 0;
@@ -532,9 +534,10 @@ a .sheet {
     margin-block-end: 4rem;
 }
 
+/* as high as the text beside it, when that is the higher one */
 .today .sheet {
     grid-row: 1 / 3;
-    height: clamp(20rem, 38cqw, 34rem);
+    min-height: clamp(20rem, 38cqw, 34rem);
 }
 
 .today a.sheet {
@@ -627,6 +630,7 @@ a .sheet {
     .today .sheet {
         grid-row: auto;
         height: min(118cqw, 62svh);
+        min-height: 0;
     }
 
     .wall-head {
