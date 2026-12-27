@@ -12,24 +12,27 @@ export function idOfTheDay(date = new Date()) {
     return ids[day % ids.length];
 }
 
-export const HIDDEN = 'asmaaDailyDismissed';
-export function hiddenToday() {
+// localStorage can be off
+export function read(key) {
     try {
-        return localStorage.getItem(HIDDEN) === new Date().toDateString();
+        return localStorage.getItem(key);
     } catch {
-        return false;
+        return null;
     }
 }
 
+export const HIDDEN = 'asmaaDailyDismissed';
+export const hiddenToday = () => read(HIDDEN) === new Date().toDateString();
+
 if ('document' in globalThis) {
+    const preload = props => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', ...props }));
     const [view, number] = location.hash.slice(1).split('/');
     const elsewhere = ['quiz', 'progress', 'about'].includes(view) || hiddenToday();
     const first = view === 'study' ? ids.findLast(id => id <= number) : elsewhere ? null : idOfTheDay();
     if (first) {
         for (const [size, media] of [['tall', PHONE], ['page', `not all and ${PHONE}`]]) {
-            const link = document.createElement('link');
-            Object.assign(link, { rel: 'preload', as: 'image', type: 'image/avif', media, href: `papers/${first}-${size}.avif`, fetchPriority: 'high' });
-            document.head.append(link);
+            preload({ as: 'image', type: 'image/avif', media, href: `papers/${first}-${size}.avif`, fetchPriority: 'high' });
         }
     }
+    if (read('asmaaLanguage') === 'ar') preload({ as: 'font', type: 'font/woff2', crossOrigin: '', href: 'fonts/scheherazade-new-arabic.woff2' });
 }
