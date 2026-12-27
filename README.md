@@ -29,7 +29,7 @@ The hadith that Allah has ninety-nine names, without a list, is in Sahih al-Bukh
 | `form` | 8 | In the Qur'an joined to another word or in another form, like the Light of the heavens and the earth (24:35) |
 | `list` | 22 | In the list, but Ibn Hajar doesn't find it in the Qur'an as a name, and Ibn Uthaymin leaves it out of the names he gathered from the Qur'an and the Sunnah |
 
-The first two follow Ibn Uthaymin, who gathered 81 names from the Qur'an and 18 from the Sunnah (al-Qawa'id al-Muthla, pp. 15-16). The rest follows Ibn Hajar (Fath al-Bari 11/218-219). Scholars differ over some of them, and then the entry says who holds what.
+The first two follow Ibn Uthaymin, who gathered 81 names from the Qur'an and 18 from the Sunnah (al-Qawa'id al-Muthla, pp. 15-16). The other two follow Ibn Hajar (Fath al-Bari 11/218-219). Only Mâlikul-Mulk and Dhul-Jalâli wal-Ikrâm follow Ibn Uthaymin there too, who gives them as names that come joined to another word (p. 16). The `sources` of a `where` say who counts the name that way.
 
 **Meanings and reflections.** Each one comes from a scholar who is named in the text, mostly al-Khattabi in Sha'n ad-Du'a', and after him as-Sa'di, al-Ghazali, az-Zajjaj, Ibn Kathir and Ibn al-Qayyim. The `sources` of a name give the book, the page and a link to that page on [Shamela](https://shamela.ws). The English and French are my wording of what the scholar says, so read them as a summary and not as a quotation. Arabic between «» is quoted from the page.
 
@@ -93,7 +93,8 @@ It's plain HTML, CSS and JavaScript:
 - `script.js` keeps the state and draws the pages, and `styles.css` has the look in both themes and both directions
 - `words.js` has everything the site says itself, in the three languages
 - `papers.js` says which sheet a name has
-- `today.js` picks today's sheet and asks for its picture before anything else
+- `first.js` sets the saved colours and the direction before the page is drawn
+- `today.js` picks today's sheet and asks for its picture early
 - `making.js` and `tray.js` are the tray on the About page
 - `sw.js` keeps the site for when there is no connection
 - `vercel.json` sets the security headers
