@@ -2,7 +2,7 @@
 
 A site for learning the 99 names of Allah. Every name is written on its own sheet of marbled paper, and its page says what the scholars say it means and where it's found. It's in English, Arabic and French, it works offline, and it has no accounts.
 
-![The names on a white wall, each one on its own sheet of marbled paper, with today's name large at the top](docs/screenshots/names-1440.png)
+![The names on a white wall, each one on its own sheet of marbled paper, with today's name large at the top](docs/screenshots/names-1440.jpg)
 
 Open it at https://asmaa-alpha.vercel.app
 
