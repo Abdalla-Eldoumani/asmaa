@@ -980,7 +980,7 @@ mark {
 .tray canvas {
     display: block;
     width: 100%;
-    height: min(64svh, 36rem);
+    height: min(64svh, 36rem, 100cqw);
     filter: var(--shade);
 }
 
