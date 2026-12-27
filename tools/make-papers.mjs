@@ -15,12 +15,16 @@ mkdirSync(out, { recursive: true });
 // With less effort the encoder leaves ripples in the drops.
 // `wall` hangs on the wall, and `wide` is there for a sheet that has a whole row on a phone.
 // `page` fills the page of a name, and `tall` is the middle of it for a phone.
-const sizes = ({ double, wide }) => ({
-    wall: double ? [50.8, 30, 840, 38, 4] : [24, 30, 400, 38, 4],
-    page: [51, 30, 1920, 41, 5],
-    tall: [24, 30, 900, 41, 5],
-    ...(wide && { wide: [50.8, 30, 840, 38, 4] })
-});
+const sizes = ({ double, wide, group }) => {
+    // the combed patterns are so dense that a loss doesn't show, and they need more room than the drops
+    const loss = group.pattern === 'battal' ? 0 : 4;
+    return {
+        wall: double ? [50.8, 30, 840, 38 + loss, 4] : [24, 30, 400, 38 + loss, 4],
+        page: [51, 30, 1920, 41 + loss, 5],
+        tall: [24, 30, 900, 41 + loss, 5],
+        ...(wide && { wide: [50.8, 30, 840, 38 + loss, 4] })
+    };
+};
 
 const only = process.argv.slice(2).map(Number);
 
