@@ -3,13 +3,16 @@
 import { DRIFT, LAND, OPEN, PULL, SPRAY, STROKE, marble, move } from './marbling.js';
 
 const TALL = 9;             // the tray is this many centimetres high
-const LONGEST = 0.16;       // and two points on an edge are never further apart than this
-const BUDGET = 14;          // milliseconds of work in a frame. A slow phone takes longer for the whole sheet.
-const MOST = 1 << 17;       // points
+const LONGEST = 0.18;       // and two points on an edge are never further apart than this, where ink moves,
+const STRAIGHT = 1;      // or than this, where it doesn't
+const BUDGET = 14;          // milliseconds of work in a frame, or half of what the last frame took
+const MOST = 1 << 19;       // points
 
 // Seconds for all the steps of one kind in a stage, and centimetres that the needle goes in a second.
 const SECONDS = { [LAND]: 1.4, [OPEN]: 1.6, [SPRAY]: 0.4, [DRIFT]: 0.01, comb: 2, shawl: 5, nest: 8 };
 const SPEED = { along: 42, across: 42, comb1: 9 };
+// how far beside the tray, in both directions, there is ink that can still come into it
+const COMES = { across: [1, 3], comb1: [1.6, 0.4], shawl: [2, 2] };
 
 let canvas;
 let brush;
@@ -33,6 +36,7 @@ let spareY = new Float64Array(MOST);
 let points = 0;
 let drops = [];
 let moved = false;          // since the drops were measured
+let dropping = true;        // or is a needle at work
 
 // The moment at which every step starts.
 function plan({ steps, stages }) {
@@ -72,7 +76,7 @@ function land([kind, x, y, area, colour, tone, squash, angle]) {
     // a throw that opened wider is a little paler all over
     const full = Math.max(0.9, Math.min(1, 0.95 + 0.012 * tone));
     const mix = sheet.inks[colour].map((c, i) => Math.round(c * full + sheet.paper[i] * (1 - full)));
-    drops.push({ from, to: points, colour: `rgb(${mix})`, left: 0, right: 0, top: 0, bottom: 0 });
+    drops.push({ from, to: points, colour: `rgb(${mix})`, left: 0, right: 0, top: 0, bottom: 0, pulled: true });
 }
 
 function measure(drop) {
@@ -100,7 +104,7 @@ function measured() {
 
 // One short pull of a needle, or of a comb with a needle every `pitch` centimetres. Ink that is far away stays.
 function pull(x, y, cos, sin, length, reach, pitch = 0) {
-    needle = { x, y, pitch };
+    needle = { x, y, reach, pitch };
     const far = 5 * reach;
     const teeth = pitch ? 1 : 0;
     for (const drop of measured()) {
@@ -123,6 +127,7 @@ function pull(x, y, cos, sin, length, reach, pitch = 0) {
             }
         }
         measure(drop);
+        drop.pulled = true;
     }
 }
 
@@ -139,22 +144,40 @@ function stroke([, cos, sin, offset, force, reach, pitch, sway, waves], from, to
         const x = cos * along - sin * across;
         const y = sin * along + cos * across;
         pull(x, y, way * cos - sin * turn, way * sin + cos * turn, bit, reach, pitch);
-        if (++count % 12 === 0) refine();
+        if (++count % 4 === 0) refine();
     }
+    if (to === 1) thin();
+}
+
+// Is the edge between two points too long? Drops move everything, a needle only what is near it.
+function apart(i, j) {
+    const [besideX, besideY] = COMES[sheet.stages[sheet.at].what] ?? [Infinity, Infinity];
+    if (Math.abs(xs[i] + xs[j]) / 2 > wide + besideX || Math.abs(ys[i] + ys[j]) / 2 > high + besideY) return false;
+    let most = STRAIGHT;
+    if (dropping) {
+        if (Math.abs(xs[i]) < wide + 1 && Math.abs(ys[i]) < high + 1) most = LONGEST;
+    } else if (needle) {
+        const near = 2.6 * needle.reach;
+        if (Math.abs(xs[i] - needle.x) < near && (needle.pitch || Math.abs(ys[i] - needle.y) < near)) most = LONGEST;
+    }
+    return (xs[i] - xs[j]) ** 2 + (ys[i] - ys[j]) ** 2 > most * most;
 }
 
 // Puts points between the ones that were pulled apart, on the curve that runs through their neighbours.
+// It only looks at the drops that moved since the last time.
 function refine() {
-    const apart = (i, j) => (xs[i] - xs[j]) ** 2 + (ys[i] - ys[j]) ** 2 > LONGEST * LONGEST;
     let needed = false;
-    for (const { from, to } of drops) {
-        for (let i = from, j = to - 1; i < to && !needed; j = i++) needed = apart(i, j);
+    for (const drop of drops) {
+        if (!drop.pulled && !moved) continue;
+        drop.pulled = false;
+        for (let i = drop.from, j = drop.to - 1; i < drop.to && !needed; j = i++) needed = apart(i, j);
+        if (needed) break;
     }
     if (!needed) return;
     let n = 0;
     for (const drop of drops) {
-        const { from } = drop;
-        const count = drop.to - from;
+        const { from, to } = drop;
+        const count = to - from;
         drop.from = n;
         for (let i = 0; i < count; i++) {
             const b = from + i;
@@ -169,6 +192,39 @@ function refine() {
             spareY[n++] = (9 * (ys[b] + ys[c]) - ys[a] - ys[d]) / 16;
         }
         drop.to = n;
+        drop.pulled = false;
+    }
+    [xs, spareX, ys, spareY, points] = [spareX, xs, spareY, ys, n];
+}
+
+// Leaves out the points on straight pieces, because a needle makes a lot of those behind it, and the ones
+// that go along beside the tray and won't come back.
+function thin() {
+    const [besideX, besideY] = COMES[sheet.stages[sheet.at].what] ?? [Infinity, Infinity];
+    const side = (x, y) => (x > wide + besideX ? 1 : x < -wide - besideX ? 2 : y > high + besideY ? 3 : y < -high - besideY ? 4 : 0);
+    let n = 0;
+    for (const drop of drops) {
+        const { from, to } = drop;
+        drop.from = n;
+        for (let i = from; i < to; i++) {
+            const next = i + 1 < to ? i + 1 : from;
+            if (n > drop.from) {
+                // the last point that stayed, and the way from there to the next one
+                const x = spareX[n - 1];
+                const y = spareY[n - 1];
+                const dx = xs[next] - x;
+                const dy = ys[next] - y;
+                const length = dx * dx + dy * dy;
+                const along = dx * (xs[i] - x) + dy * (ys[i] - y);
+                const off = dx * (ys[i] - y) - dy * (xs[i] - x);
+                if (length < STRAIGHT * STRAIGHT && along > 0 && along < length && off * off < 2.5e-5 * length) continue;
+                const here = side(xs[i], ys[i]);
+                if (here && here === side(x, y) && here === side(xs[next], ys[next])) continue;
+            }
+            spareX[n] = xs[i];
+            spareY[n++] = ys[i];
+        }
+        drop.to = n;
     }
     [xs, spareX, ys, spareY, points] = [spareX, xs, spareY, ys, n];
 }
@@ -181,7 +237,8 @@ function take(step, from, to) {
     if (kind === DRIFT) return;
     if (kind === PULL) {
         pull(...values);
-        if (next % 12 === 0) refine();
+        if (next % 4 === 0) refine();
+        if (next % 100 === 0) thin();
     } else if (kind === STROKE && what !== 'comb' && sheet.starts[next + 1] > sheet.starts[next]) {
         // the comb's needles are a little thicker than in the big sheets, so that it can go slowly
         stroke(what === 'comb1' ? step.with(5, 0.32) : step, from, to);
@@ -199,7 +256,10 @@ function goTo(moment, budget = Infinity) {
     const began = performance.now();
     needle = null;
     while (next < steps.length && starts[next] < moment) {
-        if (next === stages[sheet.at + 1]?.from) postMessage(stages[++sheet.at]);
+        if (next === stages[sheet.at + 1]?.from) {
+            postMessage(stages[++sheet.at]);
+            dropping = ['ink', 'comb'].includes(stages[sheet.at].what);
+        }
         const all = starts[next + 1] - starts[next];
         const to = steps[next][0] === STROKE && all ? Math.min(1, (moment - starts[next]) / all) : 1;
         take(steps[next], part, to);
@@ -246,7 +306,9 @@ function draw() {
 
 function frame(now) {
     if (!playing) return;
-    goTo(clock + Math.min(Math.max(now - last, 0), 50) / 1000, BUDGET);
+    // a slow device shows fewer pictures, and only a very slow one takes longer for the sheet
+    const since = Math.min(Math.max(now - last, 0), 250);
+    goTo(clock + since / 1000, Math.max(BUDGET, since / 2));
     last = now;
     if (next === sheet.steps.length) finish();
     else requestAnimationFrame(frame);
@@ -277,7 +339,7 @@ const orders = {
     size,
     // a new sheet, with some of its stages already done
     sheet({ pattern, seed, paper, inks, stages = 0 }) {
-        sheet = { ...marble({ pattern, seed, width: 2 * wide, height: TALL }), paper, inks, at: -1 };
+        sheet = { ...marble({ pattern, seed, width: 2 * wide, height: TALL, margin: pattern === 'battal' ? 1.5 : 3 }), paper, inks, at: -1 };
         sheet.starts = plan(sheet);
         [next, part, clock, points, drops] = [0, 0, 0, 0, []];
         if (stages) goTo(sheet.starts[sheet.stages[stages].from]);
