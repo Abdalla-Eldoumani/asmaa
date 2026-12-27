@@ -274,8 +274,9 @@ h1:focus {
 
 .settings {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 1.5rem;
+    gap: 0 1.5rem;
     margin-inline-start: auto;
 }
 
@@ -289,6 +290,7 @@ h1:focus {
 }
 
 .settings select {
+    max-width: 100%;
     min-height: 2.75rem;
     padding: 0;
     background: var(--wall);
@@ -364,6 +366,11 @@ a .sheet {
     line-height: 1.75;
     text-align: center;
     white-space: nowrap;
+}
+
+/* drawn with the font's own sign for a sukoon, so it would be copied with another letter than the source has */
+.name[data-drawn] {
+    user-select: none;
 }
 
 /* the two names that are more than one word */
@@ -499,6 +506,17 @@ a .sheet {
         --across: 2;
         --gap: 0.875rem;
         row-gap: 1.75rem;
+    }
+}
+
+/* a phone with very large letters */
+@container (max-width: 12rem) {
+    .wall {
+        --across: 1;
+    }
+
+    .wall li.double {
+        flex-basis: 100%;
     }
 }
 
@@ -653,6 +671,7 @@ a .sheet {
 
 .doing {
     display: grid;
+    grid-template-columns: minmax(0, auto);
     align-content: start;
 }
 
@@ -695,8 +714,9 @@ a .sheet {
 
 .turn {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1.25rem;
+    gap: 0 1.25rem;
 }
 
 .turn a {
@@ -954,7 +974,7 @@ mark {
 }
 
 .choose .button {
-    min-width: 9.5rem;
+    min-width: min(9.5rem, 100%);
 }
 
 .choose fieldset {
