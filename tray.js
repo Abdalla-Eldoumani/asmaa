@@ -279,6 +279,8 @@ function draw() {
     brush.fillStyle = `rgb(${sheet.paper})`;
     brush.fillRect(0, 0, canvas.width, canvas.height);
     brush.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height / 2);
+    // with very many points nobody sees the corners, and curves would take too long
+    const smooth = points < 120000 || !playing;
     let colour = null;
     for (const drop of measured()) {
         if (drop.right < -wide || drop.left > wide || drop.bottom < -high || drop.top > high) continue;
@@ -287,8 +289,13 @@ function draw() {
             brush.beginPath();
             brush.fillStyle = colour = drop.colour;
         }
-        brush.moveTo(xs[drop.from], ys[drop.from]);
-        for (let i = drop.from + 1; i < drop.to; i++) brush.lineTo(xs[i], ys[i]);
+        const end = drop.to - 1;
+        brush.moveTo((xs[end] + xs[drop.from]) / 2, (ys[end] + ys[drop.from]) / 2);
+        for (let i = drop.from, next = i + 1; i <= end; i++, next = i < end ? i + 1 : drop.from) {
+            // a curve from the middle of an edge to the middle of the next one, so that no corner shows
+            if (smooth) brush.quadraticCurveTo(xs[i], ys[i], (xs[i] + xs[next]) / 2, (ys[i] + ys[next]) / 2);
+            else brush.lineTo(xs[i], ys[i]);
+        }
         brush.closePath();
     }
     if (colour) brush.fill();
