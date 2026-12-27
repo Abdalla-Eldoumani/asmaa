@@ -21,12 +21,15 @@ export function hiddenToday() {
     }
 }
 
-const [view, number] = location.hash.slice(1).split('/');
-const first = view === 'study' ? ids.findLast(id => id <= number) : ['quiz', 'progress', 'about'].includes(view) || hiddenToday() ? null : idOfTheDay();
-if (first) {
-    for (const [size, media] of [['tall', PHONE], ['page', `not all and ${PHONE}`]]) {
-        const link = document.createElement('link');
-        Object.assign(link, { rel: 'preload', as: 'image', type: 'image/avif', media, href: `papers/${first}-${size}.avif`, fetchPriority: 'high' });
-        document.head.append(link);
+if ('document' in globalThis) {
+    const [view, number] = location.hash.slice(1).split('/');
+    const elsewhere = ['quiz', 'progress', 'about'].includes(view) || hiddenToday();
+    const first = view === 'study' ? ids.findLast(id => id <= number) : elsewhere ? null : idOfTheDay();
+    if (first) {
+        for (const [size, media] of [['tall', PHONE], ['page', `not all and ${PHONE}`]]) {
+            const link = document.createElement('link');
+            Object.assign(link, { rel: 'preload', as: 'image', type: 'image/avif', media, href: `papers/${first}-${size}.avif`, fetchPriority: 'high' });
+            document.head.append(link);
+        }
     }
 }
