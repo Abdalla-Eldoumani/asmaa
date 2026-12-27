@@ -1,6 +1,6 @@
 // Every verse and hadith that names.js points to, in full. Written by tools/make-texts.mjs, so don't change it by hand.
 // Verses: the King Fahd Complex's Hafs text, Saheeh International and Muhammad Hamidullah, from api.quran.com.
-// `about` holds the words that a name's entry quotes, counted from 0.
+// `about` says where a name stands, counted in words from 0, or the words that its entry quotes.
 // Hadith: github.com/fawazahmed0/hadith-api, version 1.
 export const verses = {
     "59:22": {
@@ -8,8 +8,8 @@ export const verses = {
         "en": "He is Allāh, other than whom there is no deity, Knower of the unseen and the witnessed. He is the Entirely Merciful, the Especially Merciful.",
         "fr": "C’est Lui Allah. Nulle divinité autre que Lui, le Connaisseur de l’Invisible tout comme du visible. C’est Lui, le Tout Miséricordieux, le Très Miséricordieux.",
         "about": {
-            "1": [10, 12],
-            "2": [10, 12]
+            "1": [11, 11],
+            "2": [12, 12]
         }
     },
     "59:23": {
@@ -17,14 +17,14 @@ export const verses = {
         "en": "He is Allāh, other than whom there is no deity, the Sovereign, the Pure, the Perfection, the Grantor of Security, the Overseer, the Exalted in Might, the Compeller, the Superior. Exalted is Allāh above whatever they associate with Him.",
         "fr": "C’est Lui, Allah. Nulle divinité que Lui ; Le Souverain, le Pur, L’Apaisant, Le Rassurant, le Prédominant, Le Tout Puissant, Le Contraignant, L’Orgueilleux. Gloire à Allah! Il transcende ce qu’ils Lui associent.",
         "about": {
-            "3": [7, 14],
-            "4": [7, 14],
-            "5": [7, 14],
-            "6": [7, 14],
-            "7": [7, 14],
-            "8": [7, 14],
-            "9": [7, 14],
-            "10": [7, 14]
+            "3": [7, 7],
+            "4": [8, 8],
+            "5": [9, 9],
+            "6": [10, 10],
+            "7": [11, 11],
+            "8": [12, 12],
+            "9": [13, 13],
+            "10": [14, 14]
         }
     },
     "59:24": {
@@ -32,10 +32,10 @@ export const verses = {
         "en": "He is Allāh, the Creator, the Producer, the Fashioner; to Him belong the best names. Whatever is in the heavens and earth is exalting Him. And He is the Exalted in Might, the Wise.",
         "fr": "C’est Lui Allah, le Créateur, Celui qui donne un commencement à toute chose, le Formateur. A Lui les plus beaux noms. Tout ce qui est dans les cieux et la Terre Le glorifie. Et c’est Lui le Puissant, le Sage.",
         "about": {
-            "11": [0, 4],
-            "12": [0, 4],
-            "13": [0, 4],
-            "46": [14, 16]
+            "11": [2, 2],
+            "12": [3, 3],
+            "13": [4, 4],
+            "46": [16, 16]
         }
     },
     "38:66": {
@@ -43,7 +43,7 @@ export const verses = {
         "en": "Lord of the heavens and the earth and whatever is between them, the Exalted in Might, the Perpetual Forgiver.\"",
         "fr": "Seigneur des cieux et de la terre et de ce qui existe entre eux, le Puissant, le Grand Pardonneur\".",
         "about": {
-            "14": [5, 6]
+            "14": [6, 6]
         }
     },
     "39:4": {
@@ -51,8 +51,8 @@ export const verses = {
         "en": "If Allāh had intended to take a son, He could have chosen from what He creates whatever He willed. Exalted is He; He is Allāh, the One, the Prevailing.",
         "fr": "Si Allah avait voulu S’attribuer un enfant, Il aurait certes choisi ce qu’Il eût voulu parmi ce qu’Il crée. Gloire à Lui ! C’est Lui Allah, l’Unique, le Dominateur Suprême.",
         "about": {
-            "15": [12, 15],
-            "66": [12, 15]
+            "15": [15, 15],
+            "66": [14, 14]
         }
     },
     "3:8": {
@@ -60,7 +60,7 @@ export const verses = {
         "en": "[Who say], \"Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy. Indeed, You are the Bestower.",
         "fr": "\"Seigneur ! Ne laisse pas dévier nos cœurs après que Tu nous aies guidés; et accorde-nous Ta miséricorde. C’est Toi, certes, le Grand Donateur !",
         "about": {
-            "16": [12, 14]
+            "16": [14, 14]
         }
     },
     "51:58": {
@@ -68,8 +68,8 @@ export const verses = {
         "en": "Indeed, it is Allāh who is the [continual] Provider, the firm possessor of strength.",
         "fr": "En vérité, c’est Allah qui est le Grand Pourvoyeur, Le Détenteur de la force, l’Inébranlable.",
         "about": {
-            "17": [0, 6],
-            "54": [0, 6]
+            "17": [3, 3],
+            "54": [6, 6]
         }
     },
     "34:26": {
@@ -77,7 +77,7 @@ export const verses = {
         "en": "Say, \"Our Lord will bring us together; then He will judge between us in truth. And He is the Knowing Judge.\"",
         "fr": "Dis : \"Notre Seigneur nous réunira, puis Il tranchera entre nous, avec la vérité, car c’est Lui le Grand Juge, l’Omniscient.\"",
         "about": {
-            "18": [8, 10]
+            "18": [9, 9]
         }
     },
     "2:32": {
@@ -85,7 +85,7 @@ export const verses = {
         "en": "They said, \"Exalted are You; we have no knowledge except what You have taught us. Indeed, it is You who is the Knowing, the Wise.\"",
         "fr": "Ils dirent: \"Gloire à Toi! Nous n’avons de savoir que ce que Tu nous a appris. Certes c’est Toi l’Omniscient, le Sage.\"",
         "about": {
-            "19": [8, 11]
+            "19": [10, 10]
         }
     },
     "2:245": {
@@ -120,8 +120,8 @@ export const verses = {
         "en": "[He is] Creator of the heavens and the earth. He has made for you from yourselves, mates, and among the cattle, mates; He multiplies you thereby. There is nothing like unto Him, and He is the Hearing, the Seeing.",
         "fr": "...Créateur des cieux et de la terre. Il vous a donné des épouses [issues] de vous-même et des bestiaux par couples; par ce moyen Il vous multiplie. Il n’y a rien qui Lui ressemble; et c’est Lui l’Audient, le Clairvoyant.",
         "about": {
-            "26": [16, 18],
-            "27": [16, 18]
+            "26": [17, 17],
+            "27": [18, 18]
         }
     },
     "6:114": {
@@ -145,8 +145,8 @@ export const verses = {
         "en": "Vision perceives Him not, but He perceives [all] vision; and He is the Subtle, the Aware.",
         "fr": "Les regards ne peuvent l’atteindre, tandis que Lui saisit tous les regards. Et Il est le Doux, le Parfaitement Informé.",
         "about": {
-            "30": [6, 8],
-            "31": [6, 8]
+            "30": [7, 7],
+            "31": [8, 8]
         }
     },
     "2:225": {
@@ -154,7 +154,7 @@ export const verses = {
         "en": "Allāh does not impose blame upon you for what is unintentional in your oaths, but He imposes blame upon you for what your hearts have earned. And Allāh is Forgiving and Forbearing.",
         "fr": "Ce n’est pas pour les expressions gratuites dans vos serments qu’Allah vous tient rigueur. Mais, Il vous tient rigueur pour ce que vos cœurs ont acquis. Et Allah est Pardonneur et Patient.",
         "about": {
-            "32": [11, 13]
+            "32": [13, 13]
         }
     },
     "2:255": {
@@ -162,10 +162,10 @@ export const verses = {
         "en": "Allāh - there is no deity except Him, the Ever-Living, the Self-Sustaining. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
         "fr": "Allah! Point de divinité à part Lui, le Vivant, Celui qui subsiste par Lui-même (Al Qayyum). Ni somnolence ni sommeil ne Le saisissent. A Lui appartient tout ce qui est dans les cieux et sur la terre. Qui peut intercéder auprès de Lui sans Sa permission? Il connaît leur passé et leur futur. Et, de Sa science, ils n’embrassent que ce qu’Il veut. Son Trône « Kursîy » déborde les cieux et la terre, dont la garde ne Lui coûte aucune peine. Et Il est le Très-Haut, le Très-Grand .",
         "about": {
-            "33": [47, 49],
-            "36": [47, 49],
-            "62": [0, 6],
-            "63": [0, 6]
+            "33": [49, 49],
+            "36": [48, 48],
+            "62": [5, 5],
+            "63": [6, 6]
         }
     },
     "39:53": {
@@ -173,7 +173,7 @@ export const verses = {
         "en": "Say, \"O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allāh. Indeed, Allāh forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.\"",
         "fr": "Dis : \"Ô Mes serviteurs qui avez commis des excès à votre propre détriment, ne désespérez pas de la miséricorde d’Allah. Car Allah pardonne tous les péchés. Oui, c’est Lui le Pardonneur, le Très Miséricordieux.\"",
         "about": {
-            "34": [17, 20]
+            "34": [19, 19]
         }
     },
     "35:30": {
@@ -181,7 +181,7 @@ export const verses = {
         "en": "That He may give them in full their rewards and increase for them of His bounty. Indeed, He is Forgiving and Appreciative.",
         "fr": "afin [qu’Allah] les récompensent pleinement et leur ajoute Sa grâce. Il est Pardonneur et Reconnaissant.",
         "about": {
-            "35": [5, 7]
+            "35": [7, 7]
         }
     },
     "13:9": {
@@ -189,8 +189,8 @@ export const verses = {
         "en": "[He is] Knower of the unseen and the witnessed, the Grand, the Exalted.",
         "fr": "Le Connaisseur de ce qui est caché et de ce qui est apparent, Le Grand, Le Sublime.",
         "about": {
-            "37": [0, 4],
-            "78": [0, 4]
+            "37": [3, 3],
+            "78": [4, 4]
         }
     },
     "11:57": {
@@ -198,7 +198,7 @@ export const verses = {
         "en": "But if you turn away, then I have already conveyed that with which I was sent to you. My Lord will give succession to a people other than you, and you will not harm Him at all. Indeed my Lord is, over all things, Guardian.\"",
         "fr": "Si vous vous détournez... voilà que je vous ai transmis [le message] que j’étais chargé de vous faire parvenir. Et mon Seigneur vous remplacera par un autre peuple, sans que vous ne Lui nuisiez en rien, car mon Seigneur, est gardien par excellence sur toute chose.\"",
         "about": {
-            "38": [15, 20]
+            "38": [20, 20]
         }
     },
     "4:85": {
@@ -206,7 +206,7 @@ export const verses = {
         "en": "Whoever intercedes for a good cause will have a share [i.e., reward] therefrom; and whoever intercedes for an evil cause will have a portion [i.e., burden] therefrom. And ever is Allāh, over all things, a Keeper.",
         "fr": "Quiconque intercède d’une bonne intercession, en aura une part; et quiconque intercède d’une mauvaise intercession portera une part de responsabilité. Et Allah veille sur toute chose.",
         "about": {
-            "39": [16, 21]
+            "39": [21, 21]
         }
     },
     "4:86": {
@@ -214,7 +214,7 @@ export const verses = {
         "en": "And when you are greeted with a greeting, greet [in return] with one better than it or [at least] return it [in a like manner]. Indeed Allāh is ever, over all things, an Accountant.",
         "fr": "Et si on vous fait une salutation, alors rendez-la d’une façon meilleure; ou bien rendez-la (simplement) . Certes, Allah tient compte de tout.",
         "about": {
-            "40": [8, 14]
+            "40": [14, 14]
         }
     },
     "55:27": {
@@ -232,7 +232,7 @@ export const verses = {
         "en": "O mankind, what has deceived you concerning your Lord, the Generous,",
         "fr": "Ô homme ! Qu’est-ce qui t’a trompé au sujet de ton Seigneur, le Noble,",
         "about": {
-            "42": [2, 5]
+            "42": [5, 5]
         }
     },
     "5:117": {
@@ -240,7 +240,7 @@ export const verses = {
         "en": "I said not to them except what You commanded me - to worship Allāh, my Lord and your Lord. And I was a witness over them as long as I was among them; but when You took me up, You were the Observer over them, and You are, over all things, Witness.",
         "fr": "Je ne leur ai dit que ce Tu m’avais commandé, (à savoir) : \"Adorez Allah, mon Seigneur et votre Seigneur !\" Et je fus témoin contre eux aussi longtemps que je fus parmi eux. Puis quand Tu m’as rappelé, c’est Toi qui fus leur observateur attentif. Et Tu es témoin de toute chose.",
         "about": {
-            "43": [20, 23]
+            "43": [22, 22]
         }
     },
     "11:61": {
@@ -248,7 +248,7 @@ export const verses = {
         "en": "And to Thamūd [We sent] their brother Ṣāliḥ. He said, \"O my people, worship Allāh; you have no deity other than Him. He has produced you from the earth and settled you in it, so ask forgiveness of Him and then repent to Him. Indeed, my Lord is near and responsive.\"",
         "fr": "Et (Nous avons envoyé) au Thamûd, leur frère Sâlih, qui dit : \"Ô mon peuple ! Adorez Allah. Vous n’avez point de divinité en dehors de Lui. De la terre Il vous a créé, et Il vous l’a fait peupler (et exploiter). Implorez donc Son pardon, puis repentez-vous à Lui ! Mon Seigneur est bien proche et Il répond toujours (aux appels).\"",
         "about": {
-            "44": [24, 27]
+            "44": [27, 27]
         }
     },
     "2:115": {
@@ -256,7 +256,7 @@ export const verses = {
         "en": "And to Allāh belongs the east and the west. So wherever you [might] turn, there is the Face of Allāh. Indeed, Allāh is all-Encompassing and Knowing.",
         "fr": "A Allah seul appartiennent l’Est et l’Ouest. Où que vous vous tourniez, la Face d’Allah est donc là, car Allah a la grâce immense; Il est Omniscient.",
         "about": {
-            "45": [8, 11]
+            "45": [10, 10]
         }
     },
     "85:14": {
@@ -264,7 +264,7 @@ export const verses = {
         "en": "And He is the Forgiving, the Affectionate,",
         "fr": "Et c’est Lui le Pardonneur, le Tout Affectueux,",
         "about": {
-            "47": [0, 2]
+            "47": [2, 2]
         }
     },
     "11:73": {
@@ -272,7 +272,7 @@ export const verses = {
         "en": "They said, \"Are you amazed at the decree of Allāh? May the mercy of Allāh and His blessings be upon you, people of the house. Indeed, He is Praiseworthy and Honorable.\"",
         "fr": "Ils dirent : \"T’étonnes-tu de l’ordre  d’Allah ? Que la miséricorde d’Allah et Ses bénédictions soient sur vous, gens de cette maison! Il est vraiment digne de louange et de glorification !\"",
         "about": {
-            "48": [11, 13]
+            "48": [13, 13]
         }
     },
     "22:7": {
@@ -288,7 +288,7 @@ export const verses = {
         "en": "Indeed, those who have believed and those who were Jews and the Sabeans and the Christians and the Magians and those who associated with Allāh - Allāh will judge between them on the Day of Resurrection. Indeed Allāh is, over all things, Witness.",
         "fr": "Certes, ceux qui ont cru, les Juifs, les Sabéens [les adorateurs des étoiles], les Nazaréens, les Mages et ceux qui donnent à Allah des associés, Allah tranchera entre eux le Jour de la Résurrection, car Allah est certes témoin de toute chose.",
         "about": {
-            "50": [16, 21]
+            "50": [21, 21]
         }
     },
     "22:62": {
@@ -296,7 +296,7 @@ export const verses = {
         "en": "That is because Allāh is the True Reality, and that which they call upon other than Him is falsehood, and because Allāh is the Most High, the Grand.",
         "fr": "C’est ainsi qu’Allah est Lui le Vrai, alors que ce qu’ils invoquent en dehors de Lui est le Faux ; et c’est Allah qui est le Sublime, le Grand.",
         "about": {
-            "51": [0, 4]
+            "51": [4, 4]
         }
     },
     "3:173": {
@@ -304,7 +304,7 @@ export const verses = {
         "en": "Those to whom people [i.e., hypocrites] said, \"Indeed, the people have gathered against you, so fear them.\" But it [merely] increased them in faith, and they said, \"Sufficient for us is Allāh, and [He is] the best Disposer of affairs.\"",
         "fr": "Certes, ceux auxquels l’on disait : \"Les gens se sont rassemblés contre vous; craignez-les !\" - Cela accrut leur foi - et ils dirent : \"Allah nous suffit; et Il est notre meilleur garant !\"",
         "about": {
-            "52": [13, 16]
+            "52": [16, 16]
         }
     },
     "11:66": {
@@ -312,7 +312,7 @@ export const verses = {
         "en": "So when Our command came, We saved Ṣāliḥ and those who believed with him, by mercy from Us, and [saved them] from the disgrace of that day. Indeed, it is your Lord who is the Powerful, the Exalted in Might.",
         "fr": "Puis, lorsque Notre ordre vint, Nous sauvâmes Sâlih et ceux qui avaient cru avec lui, - par une miséricorde venant de Nous - de l’ignominie de ce jour-là. En vérité, c’est ton Seigneur qui est le Fort, le Puissant.",
         "about": {
-            "53": [13, 17]
+            "53": [16, 16]
         }
     },
     "42:28": {
@@ -320,7 +320,7 @@ export const verses = {
         "en": "And it is He who sends down the rain after they had despaired and spreads His mercy. And He is the Protector, the Praiseworthy.",
         "fr": "Et c’est Lui qui fait descendre la pluie après qu’on en a désespéré, et répand Sa miséricorde. Et c’est Lui le Maître, le Digne de louange.",
         "about": {
-            "55": [10, 12]
+            "55": [11, 11]
         }
     },
     "35:15": {
@@ -328,8 +328,8 @@ export const verses = {
         "en": "O mankind, you are those in need of Allāh, while Allāh is the Free of need, the Praiseworthy.",
         "fr": "Ô hommes, vous êtes les indigents ayant besoin d’Allah, et c’est Allah, Lui qui se dispense de tout et Il est Le Digne de louange.",
         "about": {
-            "56": [7, 10],
-            "88": [7, 10]
+            "56": [10, 10],
+            "88": [9, 9]
         }
     },
     "72:28": {
@@ -370,7 +370,7 @@ export const verses = {
         "en": "Say, \"He is Allāh, [who is] One,",
         "fr": "Dis : \"Il est Allah, Unique.",
         "about": {
-            "67": [0, 3]
+            "67": [3, 3]
         }
     },
     "112:2": {
@@ -378,7 +378,7 @@ export const verses = {
         "en": "Allāh, the Eternal Refuge.",
         "fr": "Allah, Le Seul à être imploré pour ce que nous désirons.",
         "about": {
-            "68": [0, 1]
+            "68": [1, 1]
         }
     },
     "6:65": {
@@ -386,7 +386,7 @@ export const verses = {
         "en": "Say, \"He is the [one] Able to send upon you affliction from above you or from beneath your feet or to confuse you [so you become] sects and make you taste the violence of one another.\" Look how We diversify the signs that they might understand.",
         "fr": "Dis : “Il est capable, Lui, de susciter contre vous, d’en haut, ou de dessous vos pieds, un châtiment, ou de vous confondre dans le sectarisme. Et Il vous fait goûter l’ardeur [au combat] les uns aux autres.” Regarde comment Nous exposons Nos signes. Peut-être comprendront-ils ?",
         "about": {
-            "69": [0, 2]
+            "69": [2, 2]
         }
     },
     "54:55": {
@@ -394,7 +394,7 @@ export const verses = {
         "en": "In a seat of honor near a Sovereign, Perfect in Ability.",
         "fr": "dans un séjour de vérité, auprès d’un Souverain Omnipotent.",
         "about": {
-            "70": [3, 5]
+            "70": [5, 5]
         }
     },
     "57:3": {
@@ -402,10 +402,10 @@ export const verses = {
         "en": "He is the First and the Last, the Ascendant and the Intimate, and He is, of all things, Knowing.",
         "fr": "C’est Lui le Premier et le Dernier, l’Apparent et le Caché et Il est Omniscient.",
         "about": {
-            "73": [0, 4],
-            "74": [0, 4],
-            "75": [0, 4],
-            "76": [0, 4]
+            "73": [1, 1],
+            "74": [2, 2],
+            "75": [3, 3],
+            "76": [4, 4]
         }
     },
     "13:11": {
@@ -421,7 +421,7 @@ export const verses = {
         "en": "Indeed, we used to supplicate Him before. Indeed, it is He who is the Beneficent, the Merciful.\"",
         "fr": "Antérieurement, nous L’invoquions. C’est Lui certes, le Charitable, le Très Miséricordieux.\"",
         "about": {
-            "79": [5, 8]
+            "79": [7, 7]
         }
     },
     "2:37": {
@@ -429,7 +429,7 @@ export const verses = {
         "en": "Then Adam received from his Lord [some] words, and He accepted his repentance. Indeed, it is He who is the Accepting of Repentance, the Merciful.",
         "fr": "Puis, Adam reçut de son Seigneur des paroles, et Allah agréa son repentir car c’est Lui, certes, l’Accueillant au repentir, le Miséricordieux.",
         "about": {
-            "80": [7, 10]
+            "80": [9, 9]
         }
     },
     "32:22": {
@@ -445,7 +445,7 @@ export const verses = {
         "en": "That [is so]. And whoever responds [to injustice] with the equivalent of that with which he was harmed and then is tyrannized - Allāh will surely aid him. Indeed, Allāh is Pardoning and Forgiving.",
         "fr": "Ainsi en est-il. Et quiconque châtie de la même façon dont il a été châtié, et qu’ensuite il est victime d’un nouvel outrage, Allah l’aidera, car Allah est certainement Absoluteur et Pardonneur.",
         "about": {
-            "82": [13, 16]
+            "82": [15, 15]
         }
     },
     "59:10": {
@@ -453,7 +453,7 @@ export const verses = {
         "en": "And [there is a share for] those who come after them, saying, \"Our Lord, forgive us and our brothers who preceded us in faith and put not in our hearts [any] resentment toward those who have believed. Our Lord, indeed You are Kind and Merciful.\"",
         "fr": "Et [il appartient également] à ceux qui sont venus après eux en disant : \"Seigneur, pardonne-nous, ainsi qu’à nos frères qui nous ont précédés dans la foi; et ne mets dans nos cœurs aucune rancœur pour ceux qui ont cru. Seigneur, Tu es Compatissant et Très Miséricordieux.\"",
         "about": {
-            "83": [19, 22]
+            "83": [21, 21]
         }
     },
     "21:47": {
