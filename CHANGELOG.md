@@ -6,6 +6,14 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 
 ### Added
 
+- 89 sheets of marbled paper, one for every name and a double one for two names that are said together. `marbling.js` works them out from the number of the name, and `tools/marble.c` draws them
+- An About page with the sources of the list and the meanings, how the papers are made, and a tray in which a sheet is made in front of you
+- A name's page shows the verse or the hadith in full with a translation, the book and the page of every meaning, the names close to it, and what its paper is made of. `texts.js` has the verses and hadith
+- Pairs are always on one sheet: on the wall, on their page, as today's names and in the quiz, which asks for both meanings
+- The arrow keys and a swipe turn to the next name, and the keys 1 to 4 answer the quiz
+- The names, texts and fonts are kept in the browser, so the site opens without a connection
+- An icon, a share picture and a manifest
+- `check-names.mjs` also checks that every name has a sheet with its pictures, that pairs share one, and that every verse and hadith is there in full
 - Each view has an address (`#study/14`, `#quiz`, `#progress`), so Back, reload and a shared link work
 - A footer in the three languages that names the list's source, its grading, the author and the code
 - A search with no match says so and offers to clear itself
@@ -15,6 +23,12 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 
 ### Changed
 
+- The site is redesigned as a white wall with the names on sheets of marbled paper. This replaces the look of a calligraphy copybook that is described further down
+- The names and the verses are set in the Hafs font of the King Fahd Complex, other Arabic in Scheherazade New and Latin text in Gentium Book Plus. The fonts are part of the site now, so no request goes to Google
+- A name you know has a gold frame, and Progress shows its paper in colour between the plain ones
+- A favourite is marked on the page of its name, and no longer on the wall
+- Going back from a name returns to its sheet on the wall
+- The security policy no longer allows inline styles or other hosts
 - The room above the name of the day and the quiz name grows with the letters, so no vowel mark reaches the heading
 - On a phone Browse shows one row per name instead of one plate per screen
 - Text at 200% no longer pushes the page wider than a phone screen
@@ -36,6 +50,7 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 
 ### Removed
 
+- The grid of 99 stars, the drawn icons and the fonts from Google
 - The play button and the speech synthesis behind it. Device voices vary, and the pronunciation of a Name cannot be checked against a recitation there, so the button could teach a wrong pronunciation
 
 ## [2.1.0] - 2026-10-09
