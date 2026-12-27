@@ -3,7 +3,7 @@ import { el, fill, link, plain } from './dom.js';
 import { making } from './making.js';
 import { groupOf, groups, papers, sheetOf, sheets } from './papers.js';
 import { hadiths, surahs, verses } from './texts.js';
-import { HIDDEN, PHONE, hiddenToday, idOfTheDay } from './today.js';
+import { HIDDEN, PHONE, hiddenToday, idOfTheDay, read } from './today.js';
 import { words } from './words.js';
 
 const KEYS = Object.freeze({
@@ -44,14 +44,6 @@ const say = (key, sheet) => (Array.isArray(t()[key]) ? t()[key][sheet?.double ? 
    localStorage can be off, full or hold anything at all
    ============================================================ */
 
-function readStorage(key) {
-    try {
-        return localStorage.getItem(key);
-    } catch {
-        return null;
-    }
-}
-
 function writeStorage(key, value) {
     try {
         localStorage.setItem(key, value);
@@ -63,7 +55,7 @@ function writeStorage(key, value) {
 function readProgress() {
     let saved;
     try {
-        saved = JSON.parse(readStorage(KEYS.progress));
+        saved = JSON.parse(read(KEYS.progress));
     } catch {
         saved = null;
     }
@@ -792,8 +784,8 @@ addEventListener('keydown', event => {
    start
    ============================================================ */
 
-const savedTheme = readStorage(KEYS.theme);
-const savedLanguage = readStorage(KEYS.language);
+const savedTheme = read(KEYS.theme);
+const savedLanguage = read(KEYS.language);
 state.theme = ['light', 'dark'].includes(savedTheme) ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 state.lang = savedLanguage in words ? savedLanguage : 'en';
 state.progress = readProgress();
