@@ -9,7 +9,9 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 - Each view has an address (`#study/14`, `#quiz`, `#progress`), so Back, reload and a shared link work
 - A footer in the three languages that names the list's source, its grading, the author and the code
 - A search with no match says so and offers to clear itself
-- `check-names.mjs`, which stops an accidental edit to `names.js`
+- Every name has `sources` (the scholar, the book, the page and a link to it) and a `where` (the verse or the hadith it stands in, or that it's only in the list)
+- The names that scholars say in pairs, like Al-Qâbid and Al-Bâsit, have a `pairedWith`
+- `check-names.mjs`, which stops an accidental edit to `names.js` and fails when a name has no source, no `where`, a hadith without a grading, or the same meaning as another name
 
 ### Changed
 
@@ -23,14 +25,14 @@ All notable changes to Asmaa are recorded here. The format follows [Keep a Chang
 - Study shows the number of the name on its plate
 - Progress shows four figures as a description list beside a squared grid of 99 stars, in seven columns on phones, nine on tablets and eleven on desktop
 - A wrong quiz answer is marked with a dashed border and a cross instead of red
-- The asset query strings move to `v=4`, so browsers that kept the old markup and stylesheet fetch the new ones
-- The reflection on Ar-Raheem now records the scholarly difference over ar-Rahman and ar-Rahim, citing al-Qurtubi and Abu Ali al-Farisi
-- The reflection on Adh-Dhahir follows the Prophet's ﷺ du'a in Sahih Muslim 2713a
-- The reflection on Al-Batin records the readings of 6:103 that Ibn Kathir lists and the vision of the believers in the Hereafter (75:22-23, Sahih al-Bukhari 7437)
-- The Arabic of six names follows the Uthmani spelling of the verses where each occurs: As-Salam, Al-Khaliq, Al-Ghaffar, Al-Wahid, Adh-Dhahir and Malik-ul-Mulk
-- The English and French of Al-Bari' read "The Producer" and "Le Producteur" instead of "The Evolver" and "L'Évoluteur"
-- Search drops alif letters, so a plain-spelling query such as the one for As-Salam still finds the Uthmani spelling of the name
-- The French reflection on Ad-Darr reads "ce qui nuit" for harm, matching the English
+- The asset query strings go up, so browsers that kept the old files fetch the new ones
+- The meanings and the reflections of all 99 names are written again from the books of al-Khattabi, as-Sa'di, al-Ghazali, az-Zajjaj, Ibn Kathir and Ibn al-Qayyim. Each reflection says who it comes from
+- Names that sounded alike now say how they differ, such as Ar-Rahmân and Ar-Rahîm, or Al-Ghaffâr, Al-Ghafûr and Al-'Afuww
+- The reflections on Al-Awwal, Al-Âkhir, Az-Zâhir and Al-Bâtin start from the Prophet's ﷺ du'a in Sahih Muslim 2713a. The one on Al-Bâtin keeps that the believers will see their Lord in the Hereafter (75:22-23, Sahih al-Bukhari 7437)
+- The transliteration follows one system, with a circumflex on the long vowels
+- The Arabic of nine names follows the spelling of the mushaf: As-Salâm, Al-Khâliq, Al-Ghaffâr, Al-Wâsi', Al-Wâhid, Az-Zâhir, Ar-Ra'ûf, Mâlikul-Mulk and Al-Wârith
+- Search drops alif letters, so a plain-spelling query such as the one for As-Salâm still finds the Uthmani spelling of the name
+- Search finds a name in the spellings people know, such as Ar-Raheem and Adh-Dhahir
 
 ### Removed
 
