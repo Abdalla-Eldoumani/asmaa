@@ -97,6 +97,11 @@ body {
     --huge: 2.5rem;
 }
 
+/* two names on a sheet have two meanings, one under the other */
+.means {
+    display: block;
+}
+
 /* only where the language begins: a marked word inside a verse keeps the font of the verse */
 [lang="ar"] {
     font-family: var(--arabic);
@@ -357,7 +362,6 @@ a .sheet {
     height: 2.49em;
     background: color-mix(in srgb, var(--paper) var(--plain), var(--wall));
     font-size: min(28.9cqh, 22.5cqw);
-    direction: rtl;
 }
 
 .double .panel {
@@ -670,7 +674,6 @@ a .sheet {
 }
 
 .title .means {
-    display: block;
     color: var(--ink-2);
     font-size: var(--large);
     line-height: 1.3;
@@ -843,8 +846,15 @@ mark {
     height: clamp(20rem, 100svh - 9rem, 46rem);
 }
 
+.asked {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+}
+
 .answers {
-    margin-block: 1.25rem;
+    margin-block: 1rem 1.25rem;
     border-block-start: 1px solid var(--line);
 }
 
