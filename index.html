@@ -2,149 +2,56 @@
 <html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0d100f" media="(prefers-color-scheme: dark)">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Asmaa, the 99 names of Allah</title>
+    <meta name="description" content="Learn the 99 names of Allah. Every name is written on its own sheet of marbled paper, with what the scholars say it means and where it's found, in English, Arabic and French.">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-    <title>Asmaa - Learn the 99 Beautiful Names of Allah</title>
-    <meta name="description" content="Learn and memorize the 99 Beautiful Names of Allah with meanings in Arabic, English, and French.">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%230e7a57' stroke-width='2'%3E%3Crect x='8' y='8' width='16' height='16'/%3E%3Crect x='8' y='8' width='16' height='16' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=5">
+    <meta name="theme-color" content="#191918" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="Asmaa, the 99 names of Allah">
+    <meta property="og:description" content="Every name on its own sheet of marbled paper, with what it means and where it's found.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://asmaa-alpha.vercel.app/">
+    <meta property="og:image" content="https://asmaa-alpha.vercel.app/share.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preload" href="fonts/hafs.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/gentium-book-plus-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=6">
+    <script src="script.js?v=7" type="module"></script>
 </head>
 <body>
-    <svg class="icon-sprite" aria-hidden="true">
-        <symbol id="icon-star" viewBox="0 0 20 20"><path d="M10 2.2l2.3 2.3h3.2v3.2l2.3 2.3-2.3 2.3v3.2h-3.2L10 17.8l-2.3-2.3H4.5v-3.2L2.2 10l2.3-2.3V4.5h3.2z"/></symbol>
-        <symbol id="icon-moon" viewBox="0 0 20 20"><path d="M8.52 3.16A7 7 0 1 0 16.84 11.48 6 6 0 0 1 8.52 3.16z"/></symbol>
-        <symbol id="icon-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.25"/><path d="M10 2.25v1.5M10 16.25v1.5M2.25 10h1.5M16.25 10h1.5M4.52 4.52l1.06 1.06M14.42 14.42l1.06 1.06M4.52 15.48l1.06-1.06M14.42 5.58l1.06-1.06"/></symbol>
-        <symbol id="icon-check" viewBox="0 0 20 20"><path d="M4.75 10.25l3.25 3.25 7.25-7.5"/></symbol>
-        <symbol id="icon-cross" viewBox="0 0 20 20"><path d="M5.75 5.75l8.5 8.5M14.25 5.75l-8.5 8.5"/></symbol>
-    </svg>
+    <a class="skip" id="skip" href="#main">Skip to content</a>
 
-    <a class="skip-link" id="skipLink" href="#main-content">Skip to content</a>
-
-    <header class="header" role="banner">
-        <div class="header-content">
-            <h1 class="app-title">
-                <span>Asmaa</span>
-                <span class="arabic-title arabic-text" lang="ar" dir="rtl" aria-hidden="true">أسماء</span>
-            </h1>
-            <div class="controls">
-                <label class="visually-hidden" id="languageLabel" for="languageSelector">Language</label>
-                <select class="language-selector" id="languageSelector">
-                    <option value="en">English</option>
-                    <option value="ar" lang="ar">العربية</option>
-                    <option value="fr">Français</option>
-                </select>
-                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
-                </button>
-            </div>
+    <header class="head">
+        <a class="mark" href="#">Asmaa</a>
+        <nav class="sections" id="sections" aria-label="Sections">
+            <a href="#" data-view="names">Names</a>
+            <a href="#study" data-view="study">Study</a>
+            <a href="#quiz" data-view="quiz">Quiz</a>
+            <a href="#progress" data-view="progress">Progress</a>
+            <a href="#about" data-view="about">About</a>
+        </nav>
+        <div class="settings">
+            <label class="hidden" id="languageLabel" for="language">Language</label>
+            <select id="language">
+                <option value="en">English</option>
+                <option value="ar" lang="ar">العربية</option>
+                <option value="fr" lang="fr">Français</option>
+            </select>
+            <button class="quiet" id="theme" type="button">Dark</button>
         </div>
     </header>
 
-    <nav class="nav-tabs" id="sectionsNav" aria-label="Sections">
-        <button class="nav-tab" type="button" data-view="browse" aria-current="page">Browse</button>
-        <button class="nav-tab" type="button" data-view="study">Study</button>
-        <button class="nav-tab" type="button" data-view="quiz">Quiz</button>
-        <button class="nav-tab" type="button" data-view="progress">Progress</button>
-    </nav>
-
-    <main class="container" id="main-content" tabindex="-1">
-        <section class="browse-view view-content" data-view="browse" aria-label="Browse">
-            <section class="daily-name" id="dailyName" aria-labelledby="dailyNameTitle" hidden>
-                <h2 class="daily-name-title" id="dailyNameTitle">Today's name</h2>
-                <div class="daily-name-arabic arabic-text" id="dailyArabic" lang="ar" dir="rtl"></div>
-                <p class="daily-name-text">
-                    <span class="daily-name-transliteration" id="dailyTransliteration" dir="ltr"></span>
-                    <span class="daily-name-meaning" id="dailyMeaning"></span>
-                </p>
-                <div class="daily-name-actions">
-                    <button class="btn-nav" id="dailyStudy" type="button">Study this name</button>
-                    <button class="btn-text" id="dailyDismiss" type="button">Hide until tomorrow</button>
-                </div>
-            </section>
-
-            <div class="search-container">
-                <label class="visually-hidden" id="searchLabel" for="searchBar">Search names</label>
-                <input type="search" class="search-bar" id="searchBar" placeholder="Search by name, meaning, or number">
-            </div>
-            <div class="names-grid" id="namesGrid"></div>
-            <div class="no-matches" id="noMatches" aria-live="polite"></div>
-        </section>
-
-        <section class="study-view view-content" data-view="study" aria-label="Study">
-            <article class="study-card">
-                <div class="study-bar">
-                    <p class="study-number" id="studyNumber" dir="ltr"></p>
-                    <button class="study-favorite-btn" id="studyFavorite" type="button" aria-pressed="false">
-                        <svg class="icon icon-star" aria-hidden="true"><use href="#icon-star"></use></svg>
-                    </button>
-                </div>
-                <div class="study-arabic arabic-text" id="studyArabic" lang="ar" dir="rtl"></div>
-                <div class="study-transliteration" id="studyTransliteration" dir="ltr"></div>
-                <div class="study-meaning" id="studyMeaning"></div>
-                <p class="study-reflection" id="studyReflection"></p>
-                <label class="learned-toggle">
-                    <input type="checkbox" id="studyLearned">
-                    <span id="studyLearnedLabel">I have learned this name</span>
-                </label>
-                <div class="study-nav">
-                    <button class="btn-nav" id="prevName" type="button">Previous</button>
-                    <button class="btn-nav" id="nextName" type="button">Next</button>
-                </div>
-            </article>
-        </section>
-
-        <section class="quiz-view view-content" data-view="quiz" aria-label="Quiz">
-            <article class="quiz-card">
-                <div id="quizPlay">
-                    <div class="progress-bar" id="quizProgressBar" role="progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1">
-                        <div class="progress-fill" id="quizProgress"></div>
-                    </div>
-                    <div class="quiz-prompt" id="quizPrompt" tabindex="-1">
-                        <div class="question-counter" id="questionCounter"></div>
-                        <div class="quiz-question" id="quizQuestion"></div>
-                        <div class="quiz-name-arabic arabic-text" id="quizArabic" lang="ar" dir="rtl"></div>
-                        <div class="quiz-name-transliteration" id="quizTransliteration" dir="ltr"></div>
-                    </div>
-                    <div class="quiz-options" id="quizOptions" role="group" aria-label="Answer options"></div>
-                    <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
-                    <button class="btn-nav" id="nextQuestion" type="button" hidden>Next question</button>
-                </div>
-                <div class="quiz-results" id="quizResults" hidden>
-                    <h2 class="quiz-results-title" id="quizResultsTitle" tabindex="-1">Quiz complete</h2>
-                    <p class="quiz-results-score" id="quizScore"></p>
-                    <p class="quiz-percentage" id="quizPercentage"></p>
-                    <p class="quiz-results-message" id="quizMessage"></p>
-                    <button class="btn-nav" id="restartQuiz" type="button">Start a new quiz</button>
-                </div>
-            </article>
-        </section>
-
-        <section class="progress-view view-content" data-view="progress" aria-label="Progress">
-            <div class="progress-overview">
-                <dl class="progress-stats" id="progressSummary"></dl>
-                <div class="star-panel">
-                    <div class="star-grid" id="starGrid" role="group" aria-label="All 99 names"></div>
-                    <p class="star-caption" id="starCaption" aria-hidden="true"></p>
-                </div>
-            </div>
-
-            <h2 class="progress-heading" id="favoritesHeading" tabindex="-1">Favorite names</h2>
-            <p class="progress-empty" id="favoritesEmpty">No favorite names yet</p>
-            <div class="names-grid" id="progressGrid"></div>
-
-            <button class="btn-nav clear-progress-btn" id="clearProgress" type="button">Clear all progress</button>
-        </section>
+    <main id="main" tabindex="-1">
+        <noscript><p class="notice">This page needs JavaScript to show the names.</p></noscript>
     </main>
 
-    <footer class="footer">
-        <p id="footerSources">The list follows <a href="https://sunnah.com/tirmidhi:3507">Jami' at-Tirmidhi 3507</a>, graded da'if at sunnah.com, with al-Ahad added at 67. Each reflection names the scholar it comes from, and <a href="https://github.com/Abdalla-Eldoumani/asmaa/blob/master/names.js">names.js</a> gives the book and the page.</p>
-        <p id="footerCredit">Made by <a href="https://abdallaeldoumani.com">Abdalla Eldoumani</a>. <a href="https://github.com/Abdalla-Eldoumani/asmaa">Source on GitHub</a>.</p>
+    <footer class="foot">
+        <p id="footerSources"></p>
+        <p id="footerCredit"></p>
     </footer>
-
-    <script src="script.js?v=6" type="module"></script>
+    <p class="hidden" id="live" role="status"></p>
 </body>
 </html>
