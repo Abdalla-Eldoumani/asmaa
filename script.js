@@ -526,10 +526,10 @@ function quizView() {
             el('ol', { class: 'answers', 'aria-label': t().answers }, options.map(option =>
                 el('li', {}, el('button', {
                     type: 'button',
-                    class: [picked && option === sheet && 'correct', picked === option && option !== sheet && 'missed'].filter(Boolean).join(' '),
+                    class: picked && option === sheet && 'correct',
                     'aria-disabled': picked && 'true',
                     click: () => answer(option)
-                }, meanings(option))))),
+                }, el('span', {}, meanings(option)), picked === option && option !== sheet && el('span', { class: 'small picked' }, t().picked))))),
             picked && el('p', { class: 'verdict' }, picked === sheet ? t().right : t().wrong),
             picked && el('button', {
                 type: 'button',
