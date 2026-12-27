@@ -55,6 +55,8 @@ node tools/make-papers.mjs 14
 
 Without a number it draws the pictures that are missing. It needs a C compiler and an ffmpeg with libaom, and one sheet took between 15 seconds and 2 minutes here. `node tools/make-icons.mjs` draws the icons from the paper of name 1.
 
+Browsers keep the papers for when there is no connection. If you change one, raise the number of `asmaa-1` in `sw.js`, or visitors keep the old one.
+
 ## Changing names.js
 
 `names.js` holds the names, the meanings, the reflections and their sources. It only changes with a verified source, meaning the scholar, the work and the page, written in the pull request. This checks that the 99 names are there in order with every field filled in, that each has a source, a place where it's found and a sheet, that pairs are on one sheet, and that nobody has changed the file by accident:
