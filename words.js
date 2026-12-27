@@ -128,7 +128,7 @@ export const words = {
             ],
             papers: 'How the papers are made',
             papersText: [
-                'Calligraphers mount a line of writing on plain paper and put marbled paper around it. The marbled paper is called ebru, and the oldest date on a sheet of it is 1496.',
+                'Calligraphers mount a line of writing on plain paper and put marbled paper around it. That paper is called ebru, and the oldest date on a sheet is 1496.',
                 "Ink is dropped on thickened water, where it floats and spreads and pushes the ink that's already there. Then a needle or a comb goes through it, and a sheet of paper laid on top takes the ink off the water. The papers on this site are worked out with the same steps. The number of the name decides where every drop falls, so a name always has the same paper, and no other name has it."
             ],
             pattern: 'Pattern',
