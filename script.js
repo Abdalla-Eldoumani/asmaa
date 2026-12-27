@@ -1,13 +1,18 @@
-import { namesData } from './names.js?v=5';
+import { books, namesData, whereLabels } from './names.js?v=6';
+import { el, fill, link, plain } from './dom.js';
+import { making } from './making.js';
+import { groups, papers, sheetOf, sheets } from './papers.js';
+import { hadiths, surahs, verses } from './texts.js';
+import { words } from './words.js';
 
-const STORAGE_KEYS = Object.freeze({
+const KEYS = Object.freeze({
     theme: 'asmaaTheme',
     language: 'asmaaLanguage',
     progress: 'asmaaProgress',
-    dailyDismissed: 'asmaaDailyDismissed'
+    hidden: 'asmaaDailyDismissed'
 });
 
-const DEFAULT_PROGRESS = Object.freeze({
+const EMPTY = Object.freeze({
     learned: [],
     dailyStreak: 0,
     lastVisit: null,
@@ -17,242 +22,32 @@ const DEFAULT_PROGRESS = Object.freeze({
     favorites: []
 });
 
-const namesByNumber = new Map(namesData.map(n => [n.number, n]));
-
-let favoritesSet = new Set();
-let learnedSet = new Set();
-
-/* call after any change to progress.favorites or progress.learned */
-function rebuildLookupSets() {
-    favoritesSet = new Set(appState.progress.favorites);
-    learnedSet = new Set(appState.progress.learned);
-}
-
-function debounce(fn, delay) {
-    let timer;
-    return (...args) => {
-        clearTimeout(timer);
-        timer = setTimeout(() => fn(...args), delay);
-    };
-}
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
-function icon(name) {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('class', `icon icon-${name}`);
-    svg.setAttribute('aria-hidden', 'true');
-    const use = document.createElementNS(SVG_NS, 'use');
-    use.setAttribute('href', `#icon-${name}`);
-    svg.appendChild(use);
-    return svg;
-}
-
-function labelName(name) {
-    return appState.currentLang === 'ar' ? name.arabic : name.transliteration;
-}
-
-function visuallyHidden(text) {
-    const span = document.createElement('span');
-    span.className = 'visually-hidden';
-    span.textContent = text;
-    return span;
-}
-
-function shuffleArray(array) {
-    for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
-    }
-    return array;
-}
-
-let appState = {
-    currentLang: 'en',
-    currentView: 'browse',
-    currentTheme: 'light',
-    currentStudyIndex: 0,
-    searchTerm: '',
+const state = {
+    lang: 'en',
+    theme: 'light',
+    view: 'names',
+    sheet: null,
+    search: '',
     quiz: null,
-    progress: { ...DEFAULT_PROGRESS, learned: [], favorites: [] }
+    progress: { ...EMPTY }
 };
 
-const translations = {
-    en: {
-        browse: 'Browse',
-        study: 'Study',
-        quiz: 'Quiz',
-        progress: 'Progress',
-        search: 'Search by name, meaning, or number',
-        skipToContent: 'Skip to content',
-        language: 'Language',
-        sections: 'Sections',
-        searchLabel: 'Search names',
-        themeToDark: 'Switch to dark mode',
-        themeToLight: 'Switch to light mode',
-        favoriteName: 'Favorite: {name}',
-        previous: 'Previous',
-        next: 'Next',
-        learnedMark: 'Learned',
-        learnedToggle: 'I have learned this name',
-        learned: 'Names learned',
-        streak: 'Day streak',
-        accuracy: 'Quiz accuracy',
-        quizzesTaken: 'Quizzes completed',
-        allNames: 'All 99 names',
-        starLabel: '{number}, {name}, {state}',
-        starLearned: 'learned',
-        starNotLearned: 'not learned yet',
-        todaysName: "Today's name",
-        studyThisName: 'Study this name',
-        hideUntilTomorrow: 'Hide until tomorrow',
-        whatIsTheMeaning: 'What is the meaning of this name?',
-        nextQuestion: 'Next question',
-        quizComplete: 'Quiz complete',
-        correctAnswer: 'Correct',
-        correctAnswerWas: 'The correct answer: {answer}',
-        quizProgress: 'Quiz progress',
-        answerOptions: 'Answer options',
-        clearProgress: 'Clear all progress',
-        confirmClear: 'Are you sure you want to clear all your progress? This cannot be undone.',
-        progressCleared: 'All progress has been cleared',
-        studyButton: 'Study',
-        favorites: 'Favorite names',
-        noFavorites: 'No favorite names yet',
-        noMatches: 'No name matches that.',
-        clearSearch: 'Clear the search',
-        footerSources: "The list follows {hadith}, graded da'if at sunnah.com, with al-Ahad added at 67. Each reflection names the scholar it comes from, and {file} gives the book and the page.",
-        footerHadith: "Jami' at-Tirmidhi 3507",
-        footerCredit: 'Made by {author}. {source}.',
-        footerSource: 'Source on GitHub',
-        startNewQuiz: 'Start a new quiz',
-        questionsFormat: 'Question {current} of {total}',
-        perfectScore: "Perfect. Ma sha'a Allah",
-        excellentScore: 'Excellent work',
-        goodScore: 'Good job. Keep learning',
-        keepPracticing: "Keep practicing, you'll improve"
-    },
-    ar: {
-        browse: 'تصفح',
-        study: 'دراسة',
-        quiz: 'اختبار',
-        progress: 'التقدم',
-        search: 'ابحث بالاسم أو المعنى أو الرقم',
-        skipToContent: 'انتقل إلى المحتوى',
-        language: 'اللغة',
-        sections: 'الأقسام',
-        searchLabel: 'ابحث في الأسماء',
-        themeToDark: 'التبديل إلى الوضع الداكن',
-        themeToLight: 'التبديل إلى الوضع الفاتح',
-        favoriteName: 'المفضلة: {name}',
-        previous: 'السابق',
-        next: 'التالي',
-        learnedMark: 'محفوظ',
-        learnedToggle: 'حفظت هذا الاسم',
-        learned: 'الأسماء المحفوظة',
-        streak: 'الأيام المتتالية',
-        accuracy: 'دقة الاختبار',
-        quizzesTaken: 'الاختبارات المكتملة',
-        allNames: 'جميع الأسماء',
-        starLabel: '{number}، {name}، {state}',
-        starLearned: 'محفوظ',
-        starNotLearned: 'لم يُحفظ بعد',
-        todaysName: 'اسم اليوم',
-        studyThisName: 'ادرس هذا الاسم',
-        hideUntilTomorrow: 'إخفاء حتى الغد',
-        whatIsTheMeaning: 'ما معنى هذا الاسم؟',
-        nextQuestion: 'السؤال التالي',
-        quizComplete: 'اكتمل الاختبار',
-        correctAnswer: 'إجابة صحيحة',
-        correctAnswerWas: 'الإجابة الصحيحة: {answer}',
-        quizProgress: 'تقدم الاختبار',
-        answerOptions: 'خيارات الإجابة',
-        clearProgress: 'مسح كل التقدم',
-        confirmClear: 'هل أنت متأكد من أنك تريد مسح كل تقدمك؟ لا يمكن التراجع عن هذا.',
-        progressCleared: 'تم مسح جميع التقدم',
-        studyButton: 'ادرس',
-        favorites: 'الأسماء المفضلة',
-        noFavorites: 'لا توجد أسماء مفضلة بعد',
-        noMatches: 'لا يوجد اسم يطابق بحثك.',
-        clearSearch: 'امسح البحث',
-        footerSources: 'تتبع القائمة {hadith}، وهو مصنّف ضعيفًا في sunnah.com، وأُضيف إليها الأحد برقم 67. وكل تأمل يذكر العالم الذي أُخذ منه، وفي {file} الكتاب والصفحة.',
-        footerHadith: 'حديث جامع الترمذي 3507',
-        footerCredit: 'من إعداد {author}. {source}.',
-        footerSource: 'الشيفرة المصدرية',
-        startNewQuiz: 'ابدأ اختبارًا جديدًا',
-        questionsFormat: 'السؤال {current} من {total}',
-        perfectScore: 'ممتاز. ما شاء الله',
-        excellentScore: 'عمل ممتاز',
-        goodScore: 'عمل جيد. استمر في التعلم',
-        keepPracticing: 'استمر في الممارسة، ستتحسن'
-    },
-    fr: {
-        browse: 'Parcourir',
-        study: 'Étudier',
-        quiz: 'Quiz',
-        progress: 'Progrès',
-        search: 'Rechercher par nom, signification ou numéro',
-        skipToContent: 'Aller au contenu',
-        language: 'Langue',
-        sections: 'Sections',
-        searchLabel: 'Rechercher un nom',
-        themeToDark: 'Passer au mode sombre',
-        themeToLight: 'Passer au mode clair',
-        favoriteName: 'Favori\u00a0: {name}',
-        previous: 'Précédent',
-        next: 'Suivant',
-        learnedMark: 'Appris',
-        learnedToggle: "J'ai appris ce nom",
-        learned: 'Noms appris',
-        streak: 'Série de jours',
-        accuracy: 'Précision du quiz',
-        quizzesTaken: 'Quiz terminés',
-        allNames: 'Les 99 noms',
-        starLabel: '{number}, {name}, {state}',
-        starLearned: 'appris',
-        starNotLearned: 'pas encore appris',
-        todaysName: 'Le nom du jour',
-        studyThisName: 'Étudier ce nom',
-        hideUntilTomorrow: "Masquer jusqu'à demain",
-        whatIsTheMeaning: 'Quelle est la signification de ce nom\u00a0?',
-        nextQuestion: 'Question suivante',
-        quizComplete: 'Quiz terminé',
-        correctAnswer: 'Bonne réponse',
-        correctAnswerWas: 'La bonne réponse\u00a0: {answer}',
-        quizProgress: 'Progression du quiz',
-        answerOptions: 'Choix de réponse',
-        clearProgress: 'Effacer tous les progrès',
-        confirmClear: 'Êtes-vous sûr de vouloir effacer tous vos progrès\u00a0? Cela ne peut pas être annulé.',
-        progressCleared: 'Tous les progrès ont été effacés',
-        studyButton: 'Étudier',
-        favorites: 'Noms favoris',
-        noFavorites: 'Pas encore de noms favoris',
-        noMatches: 'Aucun nom ne correspond.',
-        clearSearch: 'Effacer la recherche',
-        footerSources: "La liste suit {hadith}, classé da'if sur sunnah.com, avec al-Ahad ajouté au numéro 67. Chaque réflexion nomme le savant dont elle vient, et {file} donne le livre et la page.",
-        footerHadith: "le hadith 3507 de Jami' at-Tirmidhi",
-        footerCredit: 'Fait par {author}. {source}.',
-        footerSource: 'Code source sur GitHub',
-        startNewQuiz: 'Commencer un nouveau quiz',
-        questionsFormat: 'Question {current} sur {total}',
-        perfectScore: "Parfait. Ma sha'a Allah",
-        excellentScore: 'Excellent travail',
-        goodScore: 'Bon travail. Continuez à apprendre',
-        keepPracticing: 'Continuez à pratiquer, vous vous améliorerez'
-    }
-};
+const $ = id => document.getElementById(id);
+const main = $('main');
+
+const t = () => words[state.lang];
+// some texts come twice, for one name and for two on a sheet
+const say = (key, sheet) => (Array.isArray(t()[key]) ? t()[key][sheet?.double ? 1 : 0] : t()[key]);
 
 /* ============================================================
-   storage helpers
-   localStorage may be unavailable (private mode, disabled, full)
-   or contain tampered/stale data; every read defends both shape
-   and parse failures
+   saved settings and progress
+   localStorage can be off, full or hold anything at all
    ============================================================ */
 
 function readStorage(key) {
     try {
         return localStorage.getItem(key);
-    } catch (err) {
+    } catch {
         return null;
     }
 }
@@ -260,454 +55,181 @@ function readStorage(key) {
 function writeStorage(key, value) {
     try {
         localStorage.setItem(key, value);
-    } catch (err) {
-        /* private mode or quota exceeded; persistence is best-effort */
+    } catch {
+        /* the page works without it */
     }
 }
 
 function readProgress() {
-    const raw = readStorage(STORAGE_KEYS.progress);
-    if (!raw) return { ...DEFAULT_PROGRESS, learned: [], favorites: [] };
-
-    let parsed;
+    let saved;
     try {
-        parsed = JSON.parse(raw);
-    } catch (err) {
-        return { ...DEFAULT_PROGRESS, learned: [], favorites: [] };
+        saved = JSON.parse(readStorage(KEYS.progress));
+    } catch {
+        saved = null;
     }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return { ...DEFAULT_PROGRESS, learned: [], favorites: [] };
-    }
-
-    const onlyIntegers = arr => arr.filter(n => Number.isInteger(n) && n >= 1 && n <= 99);
-
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
+    const numbers = list => (Array.isArray(list) ? list.filter(n => Number.isInteger(n) && n >= 1 && n <= 99) : []);
+    const count = value => (Number.isFinite(value) && value >= 0 ? value : 0);
     return {
-        learned: Array.isArray(parsed.learned) ? onlyIntegers(parsed.learned) : [],
-        dailyStreak: Number.isFinite(parsed.dailyStreak) && parsed.dailyStreak >= 0
-            ? parsed.dailyStreak
-            : 0,
-        lastVisit: typeof parsed.lastVisit === 'string' ? parsed.lastVisit : null,
-        quizzesTaken: Number.isFinite(parsed.quizzesTaken) && parsed.quizzesTaken >= 0
-            ? parsed.quizzesTaken
-            : 0,
-        totalCorrect: Number.isFinite(parsed.totalCorrect) && parsed.totalCorrect >= 0
-            ? parsed.totalCorrect
-            : 0,
-        totalQuestions: Number.isFinite(parsed.totalQuestions) && parsed.totalQuestions >= 0
-            ? parsed.totalQuestions
-            : 0,
-        favorites: Array.isArray(parsed.favorites) ? onlyIntegers(parsed.favorites) : []
+        learned: numbers(saved.learned),
+        dailyStreak: count(saved.dailyStreak),
+        lastVisit: typeof saved.lastVisit === 'string' ? saved.lastVisit : null,
+        quizzesTaken: count(saved.quizzesTaken),
+        totalCorrect: count(saved.totalCorrect),
+        totalQuestions: count(saved.totalQuestions),
+        favorites: numbers(saved.favorites)
     };
 }
 
-function readTheme() {
-    const raw = readStorage(STORAGE_KEYS.theme);
-    return raw === 'light' || raw === 'dark' ? raw : null;
-}
+const saveProgress = () => writeStorage(KEYS.progress, JSON.stringify(state.progress));
 
-function readLanguage() {
-    const raw = readStorage(STORAGE_KEYS.language);
-    return raw === 'en' || raw === 'ar' || raw === 'fr' ? raw : null;
-}
-
-/* ============================================================
-   bootstrap
-   ============================================================ */
-
-document.addEventListener('DOMContentLoaded', () => {
-    loadSettings();
-    loadProgress();
-    rebuildLookupSets();
-    initializeEventListeners();
-    applyTheme();
-    applyDirection();
-    window.addEventListener('hashchange', readAddress);
-    readAddress();
-});
-
-/* where the list was when it was left, to come back to with Back */
-let browseScroll = 0;
-
-/* the address names the view (#study/14, #quiz, #progress), so Back, reload and
-   a shared link work; anything else is Browse */
-function readAddress() {
-    const from = appState.currentView;
-    if (from === 'browse') browseScroll = window.scrollY;
-
-    const [view, number] = location.hash.slice(1).split('/');
-    appState.currentView = ['study', 'quiz', 'progress'].includes(view) ? view : 'browse';
-    if (view === 'study' && namesByNumber.has(Number(number))) {
-        appState.currentStudyIndex = Number(number) - 1;
-    }
-    setActiveTab(appState.currentView);
-    renderView();
-    if (appState.currentView !== from) {
-        window.scrollTo(0, appState.currentView === 'browse' ? browseScroll : 0);
-    }
-}
-
-function loadSettings() {
-    const savedTheme = readTheme();
-    const savedLang = readLanguage();
-    const prefersDark = window.matchMedia
-        && window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    appState.currentTheme = savedTheme ?? (prefersDark ? 'dark' : 'light');
-    appState.currentLang = savedLang ?? 'en';
-}
-
-function saveSettings() {
-    writeStorage(STORAGE_KEYS.theme, appState.currentTheme);
-    writeStorage(STORAGE_KEYS.language, appState.currentLang);
-}
-
-function applyTheme() {
-    document.documentElement.dataset.theme = appState.currentTheme;
-    updateThemeToggle();
-}
-
-function updateThemeToggle() {
-    const t = translations[appState.currentLang];
-    const toggle = document.getElementById('themeToggle');
-    const isLight = appState.currentTheme === 'light';
-    toggle.querySelector('use').setAttribute('href', isLight ? '#icon-moon' : '#icon-sun');
-    toggle.setAttribute('aria-label', isLight ? t.themeToDark : t.themeToLight);
-}
-
-function applyDirection() {
-    document.documentElement.dir = appState.currentLang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = appState.currentLang;
-}
-
-/**
- * Hydrate progress and update the daily-streak. A streak increments only when
- * the previous visit was the calendar day immediately before today; otherwise
- * it resets to 1.
- */
-function loadProgress() {
-    appState.progress = readProgress();
-
-    const today = new Date().toDateString();
-    const lastVisit = appState.progress.lastVisit;
-
-    if (lastVisit) {
-        const lastDate = new Date(lastVisit).toDateString();
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-
-        if (lastDate === yesterday.toDateString()) {
-            appState.progress.dailyStreak++;
-        } else if (lastDate !== today) {
-            appState.progress.dailyStreak = 1;
-        }
-    } else {
-        appState.progress.dailyStreak = 1;
-    }
-
-    appState.progress.lastVisit = new Date().toISOString();
+// The days in a row go up when the last visit was yesterday, and start again after a gap.
+function countVisit() {
+    const { progress } = state;
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const last = progress.lastVisit && new Date(progress.lastVisit).toDateString();
+    if (last === yesterday.toDateString()) progress.dailyStreak++;
+    else if (last !== new Date().toDateString()) progress.dailyStreak = 1;
+    progress.lastVisit = new Date().toISOString();
     saveProgress();
 }
 
-function saveProgress() {
-    writeStorage(STORAGE_KEYS.progress, JSON.stringify(appState.progress));
-}
+const has = (list, sheet) => sheet.numbers.every(n => state.progress[list].includes(n));
+const isKnown = sheet => has('learned', sheet);
 
-function clearAllProgress() {
-    const t = translations[appState.currentLang];
-    if (confirm(t.confirmClear)) {
-        appState.progress = {
-            ...DEFAULT_PROGRESS,
-            learned: [],
-            favorites: [],
-            lastVisit: new Date().toISOString()
-        };
-        rebuildLookupSets();
-        saveProgress();
-        renderProgress();
-        showNotification(t.progressCleared);
-    }
-}
-
-function showNotification(message) {
-    const notification = document.createElement('div');
-    notification.className = 'notification';
-    notification.setAttribute('role', 'status');
-    notification.textContent = message;
-    document.body.appendChild(notification);
-
-    requestAnimationFrame(() => notification.classList.add('show'));
-
-    setTimeout(() => {
-        notification.classList.remove('show');
-        setTimeout(() => notification.remove(), 300);
-    }, 3000);
-}
-
-function toggleFavorite(nameNumber) {
-    const index = appState.progress.favorites.indexOf(nameNumber);
-    if (index > -1) {
-        appState.progress.favorites.splice(index, 1);
-    } else {
-        appState.progress.favorites.push(nameNumber);
-    }
-    rebuildLookupSets();
+function mark(list, sheet, on) {
+    const others = state.progress[list].filter(n => !sheet.numbers.includes(n));
+    state.progress[list] = on ? [...others, ...sheet.numbers] : others;
     saveProgress();
-    document.querySelectorAll(`.name-card[data-number="${nameNumber}"]`)
-        .forEach(updateCardState);
-    if (appState.currentView === 'study') renderStudyView();
-    if (appState.currentView === 'progress') {
-        renderProgress();
-        /* unfavouriting here removes the card that held focus */
-        if (document.activeElement === document.body) {
-            document.getElementById('favoritesHeading').focus();
+}
+
+/* ============================================================
+   names and sheets
+   ============================================================ */
+
+const nameOf = number => namesData[number - 1];
+
+// what is written on a sheet: one name, or two that are said together
+function writtenOn(sheet) {
+    const names = sheet.numbers.map(nameOf);
+    const partner = names[0].pairedWith;
+    return sheet.double && names.length === 1 ? [names[0], { ...partner, arabicPronunciation: partner.arabic }] : names;
+}
+
+const spoken = name => (state.lang === 'ar' ? name.arabicPronunciation : name.transliteration);
+const together = (texts, joined = t().and) => (texts.length > 1 ? plain(joined, ...texts) : texts[0]);
+const called = sheet => together(writtenOn(sheet).map(spoken));
+
+const meanings = sheet => writtenOn(sheet).map(name => el('span', { class: 'means' }, name.meaning[state.lang]));
+
+// The Hafs font draws U+0652 as the circle over letters that aren't said, so a sukoon is U+06E1 here.
+// It only concerns al-Mu'tî, whose Arabic is from al-Bukhari. That's also why it can't be copied from a sheet.
+const drawn = name => name.arabic.replaceAll('\u0652', '\u06e1');
+
+function sheetNode(sheet, { size = 'wall', lazy = true, bare = false, tag = 'span', ...props } = {}) {
+    const node = el(tag, { ...props, class: ['sheet', sheet.double && 'double', !bare && isKnown(sheet) && 'known'].filter(Boolean).join(' ') },
+        !bare && el('img', {
+            class: 'paper',
+            src: `papers/${sheet.id}-${size}.avif`,
+            alt: '',
+            decoding: 'async',
+            loading: lazy && 'lazy',
+            draggable: 'false',
+            // without its picture a sheet is plain dyed paper
+            error: event => event.target.remove()
+        }),
+        el('span', { class: 'panel' }, writtenOn(sheet).map(name =>
+            el('span', { class: 'name', lang: 'ar', 'data-words': name.arabic.split(' ').length, 'data-drawn': drawn(name) !== name.arabic }, drawn(name)))));
+    node.style.setProperty('--paper', papers[sheet.paper]);
+    return node;
+}
+
+// On a phone a sheet whose neighbour is a double one has a row to itself, and then it needs a wider picture.
+const wideOnPhone = new Set();
+{
+    let place = 0;
+    sheets.forEach((sheet, i) => {
+        place += sheet.double ? 2 : 1;
+        if (place % 2 && sheets[i + 1]?.double) {
+            wideOnPhone.add(sheet.id);
+            place++;
         }
-    }
-}
-
-/* ============================================================
-   event wiring
-   ============================================================ */
-
-function initializeEventListeners() {
-    document.getElementById('languageSelector').addEventListener('change', (e) => {
-        appState.currentLang = e.target.value;
-        applyDirection();
-        saveSettings();
-        renderView();
-    });
-
-    document.getElementById('themeToggle').addEventListener('click', () => {
-        appState.currentTheme = appState.currentTheme === 'light' ? 'dark' : 'light';
-        applyTheme();
-        saveSettings();
-    });
-
-    document.getElementById('sectionsNav').addEventListener('click', (e) => {
-        const tab = e.target.closest('.nav-tab');
-        if (!tab) return;
-        if (tab.dataset.view === 'study') studyName(appState.currentStudyIndex);
-        else location.hash = tab.dataset.view;
-    });
-
-    /* following the link would put its own fragment where the view is named */
-    document.getElementById('skipLink').addEventListener('click', (e) => {
-        e.preventDefault();
-        document.getElementById('main-content').focus();
-    });
-
-    const debouncedRender = debounce(renderNamesGrid, 180);
-    document.getElementById('searchBar').addEventListener('input', (e) => {
-        appState.searchTerm = e.target.value;
-        debouncedRender();
-    });
-
-    document.getElementById('namesGrid').addEventListener('click', handleGridClick);
-    document.getElementById('progressGrid').addEventListener('click', handleGridClick);
-
-    const prevBtn = document.getElementById('prevName');
-    const nextBtn = document.getElementById('nextName');
-
-    /* reaching the first or last name disables the button that holds focus,
-       so focus moves to its partner instead of dropping to the page */
-    prevBtn.addEventListener('click', () => {
-        if (appState.currentStudyIndex > 0) showName(appState.currentStudyIndex - 1);
-        if (prevBtn.disabled) nextBtn.focus();
-    });
-
-    nextBtn.addEventListener('click', () => {
-        if (appState.currentStudyIndex < namesData.length - 1) showName(appState.currentStudyIndex + 1);
-        if (nextBtn.disabled) prevBtn.focus();
-    });
-
-    document.getElementById('dailyStudy').addEventListener('click', () => {
-        studyName(dailyNameIndex());
-    });
-
-    document.getElementById('dailyDismiss').addEventListener('click', () => {
-        writeStorage(STORAGE_KEYS.dailyDismissed, new Date().toDateString());
-        document.getElementById('dailyName').hidden = true;
-        document.getElementById('searchBar').focus();
-    });
-
-    document.getElementById('nextQuestion').addEventListener('click', nextQuestion);
-
-    document.getElementById('restartQuiz').addEventListener('click', () => {
-        startQuiz();
-        renderQuiz();
-        document.getElementById('quizPrompt').focus();
-    });
-
-    document.getElementById('quizOptions').addEventListener('click', (e) => {
-        const option = e.target.closest('.quiz-option');
-        if (option) answerQuestion(Number(option.dataset.number));
-    });
-
-    const starGrid = document.getElementById('starGrid');
-    starGrid.addEventListener('click', (e) => {
-        const cell = e.target.closest('.star-cell');
-        if (cell) studyName(Number(cell.dataset.index));
-    });
-    starGrid.addEventListener('mouseover', (e) => showStarCaption(e.target.closest('.star-cell')));
-    starGrid.addEventListener('focusin', (e) => showStarCaption(e.target.closest('.star-cell')));
-    starGrid.addEventListener('mouseleave', () => showStarCaption(null));
-    starGrid.addEventListener('focusout', (e) => {
-        if (!starGrid.contains(e.relatedTarget)) showStarCaption(null);
-    });
-
-    document.getElementById('clearProgress').addEventListener('click', clearAllProgress);
-
-    document.getElementById('studyFavorite').addEventListener('click', () => {
-        toggleFavorite(namesData[appState.currentStudyIndex].number);
-    });
-
-    document.getElementById('studyLearned').addEventListener('change', (e) => {
-        setLearned(namesData[appState.currentStudyIndex].number, e.target.checked);
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (appState.currentView !== 'study') return;
-        if (e.altKey || e.ctrlKey || e.metaKey) return;
-        if (e.target.closest('input, select, textarea')) return;
-
-        /* in Arabic the next name sits to the left, so the arrows swap */
-        const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-        if (!step) return;
-        const index = appState.currentStudyIndex + (appState.currentLang === 'ar' ? -step : step);
-        if (index >= 0 && index < namesData.length) showName(index);
     });
 }
 
-function handleGridClick(e) {
-    const studyBtn = e.target.closest('.btn-study');
-    if (studyBtn) {
-        e.stopPropagation();
-        studyName(parseInt(studyBtn.dataset.index, 10));
-        return;
-    }
-    const favBtn = e.target.closest('.btn-favorite');
-    if (favBtn) {
-        e.stopPropagation();
-        toggleFavorite(parseInt(favBtn.dataset.number, 10));
-        return;
-    }
-    const card = e.target.closest('.name-card');
-    if (card) {
-        const btn = card.querySelector('.btn-study');
-        if (btn) studyName(parseInt(btn.dataset.index, 10));
-    }
-}
-
-function setActiveTab(viewName) {
-    document.querySelectorAll('.nav-tab').forEach(tab => {
-        if (tab.dataset.view === viewName) tab.setAttribute('aria-current', 'page');
-        else tab.removeAttribute('aria-current');
-    });
-}
-
-/* ============================================================
-   view rendering
-   ============================================================ */
-
-function renderView() {
-    document.querySelectorAll('.view-content').forEach(view => {
-        view.classList.remove('is-active');
-    });
-
-    const viewMap = {
-        browse: { selector: '.browse-view', render: renderBrowse },
-        study: { selector: '.study-view', render: renderStudyView },
-        quiz: { selector: '.quiz-view', render: renderQuiz },
-        progress: { selector: '.progress-view', render: renderProgress }
-    };
-
-    const target = viewMap[appState.currentView];
-    if (target) {
-        const el = document.querySelector(target.selector);
-        if (el) el.classList.add('is-active');
-        target.render();
-    }
-
-    updateUIText();
-}
-
-function updateUIText() {
-    const t = translations[appState.currentLang];
-
-    document.getElementById('skipLink').textContent = t.skipToContent;
-    document.getElementById('languageLabel').textContent = t.language;
-    document.getElementById('languageSelector').value = appState.currentLang;
-    updateThemeToggle();
-
-    document.getElementById('sectionsNav').setAttribute('aria-label', t.sections);
-    document.querySelectorAll('.nav-tab').forEach(tab => {
-        tab.textContent = t[tab.dataset.view];
-    });
-    document.querySelectorAll('.view-content').forEach(section => {
-        section.setAttribute('aria-label', t[section.dataset.view]);
-    });
-
-    document.getElementById('searchLabel').textContent = t.searchLabel;
-    document.getElementById('searchBar').placeholder = t.search;
-
-    document.getElementById('prevName').textContent = t.previous;
-    document.getElementById('nextName').textContent = t.next;
-    document.getElementById('studyLearnedLabel').textContent = t.learnedToggle;
-
-    document.getElementById('dailyNameTitle').textContent = t.todaysName;
-    document.getElementById('dailyStudy').textContent = t.studyThisName;
-    document.getElementById('dailyDismiss').textContent = t.hideUntilTomorrow;
-
-    document.getElementById('nextQuestion').textContent = t.nextQuestion;
-    document.getElementById('restartQuiz').textContent = t.startNewQuiz;
-    document.getElementById('quizResultsTitle').textContent = t.quizComplete;
-    document.getElementById('quizProgressBar').setAttribute('aria-label', t.quizProgress);
-    document.getElementById('quizOptions').setAttribute('aria-label', t.answerOptions);
-
-    setSentence('footerSources', t.footerSources, {
-        hadith: { text: t.footerHadith, href: 'https://sunnah.com/tirmidhi:3507' },
-        file: { text: 'names.js', href: 'https://github.com/Abdalla-Eldoumani/asmaa/blob/master/names.js', lang: 'en' }
-    });
-    setSentence('footerCredit', t.footerCredit, {
-        author: { text: 'Abdalla Eldoumani', href: 'https://abdallaeldoumani.com', lang: 'en' },
-        source: { text: t.footerSource, href: 'https://github.com/Abdalla-Eldoumani/asmaa' }
-    });
-}
-
-/* fills each {name} in a sentence with its link */
-function setSentence(id, sentence, links) {
-    const parts = sentence.split(/\{(\w+)\}/).map((part, index) => {
-        if (index % 2 === 0) return part;
-        const { text, href, lang } = links[part];
-        const link = document.createElement('a');
-        link.textContent = text;
-        link.href = href;
-        if (lang) {
-            link.lang = lang;
-            link.dir = 'ltr';
+function wall(list, { whole = false } = {}) {
+    return el('ul', { class: 'wall' }, list.map(sheet => {
+        const node = sheetNode(sheet);
+        const picture = node.querySelector('img');
+        if (whole && wideOnPhone.has(sheet.id)) {
+            const wrap = el('picture', {}, el('source', { media: '(max-width: 42rem)', srcset: `papers/${sheet.id}-page.avif` }));
+            picture.replaceWith(wrap);
+            wrap.append(picture);
         }
-        return link;
-    });
-    document.getElementById(id).replaceChildren(...parts);
+        return el('li', { class: sheet.double && 'double' },
+            el('a', { href: `#study/${sheet.id}`, 'data-sheet': sheet.id },
+                node,
+                el('span', { class: 'label' },
+                    el('span', {}, called(sheet)),
+                    meanings(sheet),
+                    isKnown(sheet) && el('span', { class: 'hidden' }, say('known', sheet)))));
+    }));
 }
 
 /* ============================================================
-   browse view
+   the names
    ============================================================ */
 
-function renderBrowse() {
-    renderDailyName();
-    renderNamesGrid();
+// Counts calendar days from a fixed date, so a new year or a clock change never repeats or skips a sheet.
+function sheetOfTheDay(date = new Date()) {
+    const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+    return sheets[day % sheets.length];
 }
 
-/* drops case, accents, harakat, Quranic marks and alif letters, folds
-   Arabic-Indic digits, and ignores spaces, hyphens and apostrophes, so a
-   query typed without harakat, or as "al aleem", still finds its name.
-   Alif goes because Uthmani spelling writes a long a as a dagger alif
-   (a Quranic mark) where plain spelling writes an alif, and a query in
-   either spelling has to match both. A lone hamza counts as a waw for the
-   same reason, which only matters in ar-Ra'uf. In Latin letters ee, oo and
-   dh are other people's spellings of the î, û and z used here */
-function foldForSearch(text) {
+// "Sahih Muslim 179a" in the reader's language
+function hadithName(ref) {
+    const [, book, number] = ref.match(/^(.+) (\d+)/);
+    return state.lang === 'ar' ? `${t().collections[book]} ${number}` : ref;
+}
+
+const HADITH = 'Sahih al-Bukhari 7392';
+// the words of the Prophet ﷺ in it, without the chain and the notes around them
+const saying = text => text.match(/["\u201c]([^"\u201d]+)["\u201d]/)[1].replace(/^[\s\u200f]+|[\s\u200f]+$/g, '');
+
+function today() {
+    if (readStorage(KEYS.hidden) === new Date().toDateString()) return null;
+    const sheet = sheetOfTheDay();
+    const section = el('section', { class: 'today', 'aria-labelledby': 'todayTitle' },
+        sheetNode(sheet, { size: 'page', lazy: false, tag: 'a', href: `#study/${sheet.id}`, 'data-sheet': sheet.id, 'aria-label': called(sheet) }),
+        el('div', {},
+            el('h1', { id: 'todayTitle' }, plain(say('today', sheet), called(sheet))),
+            el('p', {}, meanings(sheet)),
+            el('p', { class: 'actions' },
+                el('a', { href: `#study/${sheet.id}`, 'data-sheet': sheet.id }, say('read', sheet)),
+                el('button', {
+                    class: 'quiet',
+                    type: 'button',
+                    click: () => {
+                        writeStorage(KEYS.hidden, new Date().toDateString());
+                        section.remove();
+                        $('find').focus();
+                    }
+                }, t().hide))),
+        el('figure', { class: 'promise' },
+            el('blockquote', { class: 'arabic', lang: 'ar', dir: 'rtl' }, saying(hadiths[HADITH].ar)),
+            state.lang === 'en' && el('blockquote', {}, saying(hadiths[HADITH].en)),
+            el('figcaption', { class: 'small' }, fill(t().hadithBy, { hadith: link('https://sunnah.com/bukhari:7392', hadithName(HADITH)) }))));
+    return section;
+}
+
+/* Drops case, accents, harakat, Quranic marks and alif letters, folds Arabic-Indic digits, and ignores
+   spaces, hyphens and apostrophes, so a query typed without harakat, or as "al aleem", still finds its name.
+   Alif goes because Uthmani spelling writes a long a as a dagger alif (a Quranic mark) where plain spelling
+   writes an alif, and a query in either spelling has to match both. A lone hamza counts as a waw for the
+   same reason, which only matters in ar-Ra'uf. In Latin letters ee, oo and dh are other people's spellings
+   of the î, û and z used here. */
+function fold(text) {
     return text.normalize('NFD')
         .replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u0627\u0671]/g, '')
         .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660))
@@ -717,389 +239,594 @@ function foldForSearch(text) {
         .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/dh/g, 'z');
 }
 
-function renderNamesGrid() {
-    const grid = document.getElementById('namesGrid');
-    const term = foldForSearch(appState.searchTerm);
-    const filtered = term
-        ? namesData.filter(name =>
-            [name.arabic, name.transliteration, name.meaning[appState.currentLang], String(name.number)]
-                .some(field => foldForSearch(field).includes(term)))
-        : namesData;
-
-    const fragment = document.createDocumentFragment();
-    filtered.forEach(name => fragment.appendChild(createNameCard(name)));
-    grid.replaceChildren(fragment);
-    grid.hidden = filtered.length === 0;
-    renderNoMatches(grid.hidden);
+function matching(query) {
+    const term = fold(query);
+    if (!term) return sheets;
+    return sheets.filter(sheet => writtenOn(sheet).some(name =>
+        [name.arabic, name.transliteration, name.meaning[state.lang], String(name.number ?? '')].some(field => fold(field).includes(term))));
 }
 
-function renderNoMatches(show) {
-    const region = document.getElementById('noMatches');
-    if (!show) {
-        region.replaceChildren();
-        return;
-    }
-    const t = translations[appState.currentLang];
-    const message = document.createElement('p');
-    message.textContent = t.noMatches;
-    const clear = document.createElement('button');
-    clear.type = 'button';
-    clear.className = 'btn-text';
-    clear.textContent = t.clearSearch;
-    clear.addEventListener('click', () => {
-        const searchBar = document.getElementById('searchBar');
-        searchBar.value = '';
-        appState.searchTerm = '';
-        renderNamesGrid();
-        searchBar.focus();
+function namesView() {
+    const place = el('div');
+    const show = () => {
+        const list = matching(state.search);
+        place.replaceChildren(list.length ? wall(list, { whole: list === sheets }) : el('div', { class: 'nothing' },
+            el('p', {}, t().noMatch),
+            el('button', {
+                class: 'quiet',
+                type: 'button',
+                click: () => {
+                    input.value = state.search = '';
+                    show();
+                    input.focus();
+                }
+            }, t().clearSearch)));
+        if (!list.length) announce(t().noMatch);
+    };
+    let wait;
+    const input = el('input', {
+        id: 'find',
+        type: 'search',
+        placeholder: t().findHint,
+        autocomplete: 'off',
+        input: () => {
+            state.search = input.value;
+            clearTimeout(wait);
+            wait = setTimeout(show, 150);
+        }
     });
-    region.replaceChildren(message, clear);
-}
-
-function createNameCard(name) {
-    const t = translations[appState.currentLang];
-
-    const card = document.createElement('article');
-    card.className = 'name-card';
-    card.dataset.number = String(name.number);
-
-    const number = document.createElement('span');
-    number.className = 'name-number';
-    number.textContent = name.number;
-
-    const mark = document.createElement('span');
-    mark.className = 'learned-mark';
-    mark.append(icon('check'), visuallyHidden(t.learnedMark));
-
-    const arabic = document.createElement('div');
-    arabic.className = 'name-arabic arabic-text';
-    arabic.textContent = name.arabic;
-    arabic.setAttribute('lang', 'ar');
-    arabic.setAttribute('dir', 'rtl');
-
-    const trans = document.createElement('div');
-    trans.className = 'name-transliteration';
-    trans.textContent = name.transliteration;
-    trans.setAttribute('dir', 'ltr');
-
-    const meaning = document.createElement('div');
-    meaning.className = 'name-meaning';
-    meaning.textContent = name.meaning[appState.currentLang];
-
-    const studyBtn = document.createElement('button');
-    studyBtn.type = 'button';
-    studyBtn.className = 'btn-action btn-study';
-    studyBtn.dataset.index = String(name.number - 1);
-    studyBtn.textContent = t.studyButton;
-
-    const favBtn = document.createElement('button');
-    favBtn.type = 'button';
-    favBtn.className = 'btn-action btn-favorite';
-    favBtn.dataset.number = String(name.number);
-    favBtn.appendChild(icon('star'));
-
-    card.append(number, mark, favBtn, arabic, trans, meaning, studyBtn);
-    updateCardState(card);
-    return card;
-}
-
-function updateCardState(card) {
-    const number = Number(card.dataset.number);
-    const isFavorite = favoritesSet.has(number);
-    const isLearned = learnedSet.has(number);
-
-    card.querySelector('.learned-mark').hidden = !isLearned;
-
-    const favBtn = card.querySelector('.btn-favorite');
-    favBtn.setAttribute('aria-pressed', String(isFavorite));
-    favBtn.setAttribute('aria-label', translations[appState.currentLang].favoriteName
-        .replace('{name}', labelName(namesByNumber.get(number))));
+    input.value = state.search;
+    show();
+    const first = today();
+    return [
+        first,
+        el('section', { 'aria-labelledby': 'wallTitle' },
+            el('div', { class: 'wall-head' },
+                el('div', {},
+                    el(first ? 'h2' : 'h1', { id: 'wallTitle' }, t().wall),
+                    el('p', {}, t().wallText, sheets.some(isKnown) && ` ${t().framed}`)),
+                el('div', { class: 'find' }, el('label', { for: 'find' }, t().find), input)),
+            place)
+    ];
 }
 
 /* ============================================================
-   study view
+   one name
    ============================================================ */
 
-function studyName(index) {
-    location.hash = `study/${index + 1}`;
+const list = items => new Intl.ListFormat(state.lang, { type: 'conjunction' }).format(items);
+
+// "Al-Khattabi, Sha'n ad-Du'a' 57, 58", with a link on every page number
+function cite(sources) {
+    const cited = new Map();
+    for (const source of sources) {
+        const key = source.scholar + source.work;
+        cited.set(key, [...(cited.get(key) ?? []), source]);
+    }
+    return [...cited.values()].map((pages, i) => {
+        const [{ scholar, work }] = pages;
+        const book = books.find(entry => entry.scholar === scholar && entry.work === work);
+        const title = state.lang !== 'ar' ? (book ? `${scholar}, ${work}` : work) : book ? `${book.scholarAr}، ${book.workAr}` : t().collections[work];
+        return [i > 0 && (state.lang === 'ar' ? '؛ ' : '; '), `${title} `, pages.map(({ ref, url }, j) => [j > 0 && (state.lang === 'ar' ? '، ' : ', '), link(url, el('bdi', {}, ref))])];
+    });
 }
 
-/* replaces the address, so Back leaves Study in one step however far you went */
-function showName(index) {
-    appState.currentStudyIndex = index;
-    history.replaceState(null, '', `#study/${index + 1}`);
-    renderStudyView();
+// Words from `first` to `last` stand on the colour of the sheet's paper. The spaces of the verse stay as they are:
+// the one before its number doesn't break.
+function marked(text, ranges) {
+    const pieces = [];
+    let open = null;
+    text.split(/(\s+)/).forEach((part, i) => {
+        const word = i / 2;
+        const inside = ranges.some(([first, last]) => word >= first && word <= last);
+        if (inside && !open) pieces.push(open = el('mark'));
+        if (!inside) open = null;
+        (open ?? pieces)[open ? 'append' : 'push'](part);
+    });
+    return pieces;
 }
 
-function renderStudyView() {
-    const name = namesData[appState.currentStudyIndex];
-    const isFavorite = favoritesSet.has(name.number);
-
-    document.getElementById('studyNumber').textContent = `${name.number} / ${namesData.length}`;
-    document.getElementById('studyArabic').textContent = name.arabic;
-    document.getElementById('studyTransliteration').textContent = name.transliteration;
-    document.getElementById('studyMeaning').textContent = name.meaning[appState.currentLang];
-    document.getElementById('studyReflection').textContent = name.reflection[appState.currentLang];
-
-    const favoriteBtn = document.getElementById('studyFavorite');
-    favoriteBtn.setAttribute('aria-pressed', String(isFavorite));
-    favoriteBtn.setAttribute('aria-label', translations[appState.currentLang].favoriteName
-        .replace('{name}', labelName(name)));
-    document.getElementById('studyLearned').checked = learnedSet.has(name.number);
-
-    document.getElementById('prevName').disabled = appState.currentStudyIndex === 0;
-    document.getElementById('nextName').disabled
-        = appState.currentStudyIndex === namesData.length - 1;
+function verseFigure(ref, numbers) {
+    const [surah, ayah] = ref.split(':');
+    const verse = verses[ref];
+    const address = link(`https://quran.com/${surah}/${ayah}`, state.lang === 'ar' ? `${surahs[surah][1]} ${ayah}` : `${surahs[surah][0]} ${ref}`);
+    return el('figure', {},
+        el('blockquote', { class: 'verse', lang: 'ar', dir: 'rtl' }, marked(verse.ar, numbers.map(n => verse.about[n]).filter(Boolean))),
+        state.lang !== 'ar' && el('blockquote', {}, verse[state.lang]),
+        el('figcaption', { class: 'small' }, fill(t().verse, t().translator, { verse: address })));
 }
 
-function setLearned(nameNumber, isLearned) {
-    const learned = appState.progress.learned.filter(n => n !== nameNumber);
-    if (isLearned) learned.push(nameNumber);
-    appState.progress.learned = learned;
-    rebuildLookupSets();
-    saveProgress();
-    document.querySelectorAll(`.name-card[data-number="${nameNumber}"]`)
-        .forEach(updateCardState);
+function hadithFigure({ ref, text, url, grade }) {
+    const { ar, en, by } = hadiths[ref];
+    const from = ar.indexOf(text);
+    const translated = state.lang === 'en' && en;
+    const notes = [
+        grade && plain(t().graded, t().grades?.[grade] ?? grade),
+        translated ? plain(t().translatedBy, by) : t().elsewhere
+    ].filter(Boolean);
+    return el('figure', {},
+        el('blockquote', { class: 'arabic', lang: 'ar', dir: 'rtl' }, ar.slice(0, from), el('mark', {}, text), ar.slice(from + text.length)),
+        translated && el('blockquote', {}, en),
+        el('figcaption', { class: 'small' }, link(url, hadithName(ref)), notes.map(note => `${state.lang === 'ar' ? '، ' : ', '}${note}`)));
+}
+
+// Where the names are found. Two names with the same words and the same verse say it once.
+function whereFound(names) {
+    const same = new Map();
+    for (const name of names) {
+        const { kind, note, near, sources } = name.where;
+        const text = [whereLabels[kind][state.lang], note?.[state.lang]].filter(Boolean).join(' ');
+        const places = [name.where, near].filter(place => place?.text);
+        const key = text + places.map(place => place.ref + place.text);
+        if (!same.has(key)) same.set(key, { text, places, sources, names: [] });
+        same.get(key).names.push(name);
+    }
+    return [...same.values()].map(({ text, places, sources, names: group }) => [
+        same.size > 1 && el('h3', {}, group.map(spoken).join(', ')),
+        el('p', {}, text),
+        el('p', { class: 'small' }, cite(sources)),
+        places.map(place => (place.ref in verses ? verseFigure(place.ref, group.map(name => name.number)) : hadithFigure(place)))
+    ]);
+}
+
+// First the names whose texts speak of each other, then the neighbours in al-Bayhaqi's chapter.
+function closeTo(sheet) {
+    const says = (name, other) => new RegExp(`(^|[^a-z'])${other.transliteration}(?![a-z'])`, 'i')
+        .test(`${name.reflection.en} ${name.where.note?.en ?? ''}`);
+    const compared = sheets.filter(other => other !== sheet && other.numbers.some(b => sheet.numbers.some(a =>
+        says(nameOf(a), nameOf(b)) || says(nameOf(b), nameOf(a)))));
+    const row = [...new Set(sheet.group.names.map(([number]) => sheetOf(number)))];
+    const at = row.indexOf(sheet);
+    const beside = [1, -1, 2, -2, 3, -3, 4, -4].map(step => row[at + step]).filter(Boolean);
+    return [...new Set([...compared, ...beside])].slice(0, 4);
+}
+
+function box(label, checked, change) {
+    const input = el('input', { type: 'checkbox', change: () => change(input.checked) });
+    input.checked = checked;
+    return el('label', { class: 'box' }, input, el('span', {}, label));
+}
+
+function nameView() {
+    const { sheet } = state;
+    const names = writtenOn(sheet);
+    const listed = sheet.numbers.map(nameOf);
+    const pair = listed[0].pairedWith;
+    const at = sheets.indexOf(sheet);
+    const big = sheetNode(sheet, { size: 'page', lazy: false, tag: 'div' });
+    const [, page, leaf] = sheet.group.names.find(([number]) => number === sheet.id);
+    const about = link('#about', t().aboutPage);
+    const paperText = fill(t().paperText, t().patterns[sheet.group.pattern], t().papers[sheet.paper], list(sheet.mix.map(ink => t().inks[ink])));
+
+    // the neighbours are ready when somebody goes on
+    for (const near of [sheets[at + 1], sheets[at - 1]]) if (near) new Image().src = `papers/${near.id}-page.avif`;
+    letSwipe(big);
+
+    const turn = (step, key) => sheets[at + step] && el('a', {
+        href: `#study/${sheets[at + step].id}`,
+        rel: key === 'next' ? 'next' : 'prev',
+        'data-turn': step,
+        click: event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            turnTo(step, true);
+        }
+    }, t()[key]);
+
+    const article = el('article', { class: 'one' },
+        big,
+        el('div', { class: 'title' },
+            el('div', {},
+                el('h1', { tabindex: '-1' }, called(sheet)),
+                state.lang === 'ar' && el('p', { class: 'small', lang: 'en', dir: 'ltr' }, together(names.map(name => name.transliteration), words.en.and)),
+                el('p', {}, meanings(sheet))),
+            el('div', { class: 'doing' },
+                box(say('know', sheet), isKnown(sheet), on => {
+                    mark('learned', sheet, on);
+                    big.classList.toggle('known', on);
+                    big.classList.toggle('ruling', on);
+                }),
+                box(t().favourite, has('favorites', sheet), on => mark('favorites', sheet, on)),
+                el('nav', { class: 'turn', 'aria-label': plain(t().position, list(sheet.numbers.map(String))) },
+                    turn(-1, 'previous'),
+                    el('span', { class: 'small' }, plain(t().position, list(sheet.numbers.map(String)))),
+                    turn(1, 'next')))),
+        el('div', { class: 'columns' },
+            el('section', {},
+                el('h2', {}, t().scholars),
+                listed.map(name => [
+                    listed.length > 1 && el('h3', {}, spoken(name)),
+                    el('p', {}, name.reflection[state.lang]),
+                    el('p', { class: 'small' }, cite(name.sources))
+                ]),
+                pair && el('section', {},
+                    el('h2', {}, t().together),
+                    pair.number === null && el('p', {}, plain(t().partner, ...[pair, listed[0]].map(name => (state.lang === 'ar' ? name.arabicPronunciation ?? name.arabic : name.transliteration)))),
+                    el('p', {}, t().togetherText, ' ', cite(uniqueSources(listed.flatMap(name => name.pairedWith.sources)))),
+                    listed.filter(name => name.pairedWith.alone).map(name => el('p', {}, plain(t().alone, spoken(name)))))),
+            el('section', {}, el('h2', {}, say('found', sheet)), whereFound(listed))),
+        el('div', { class: 'columns' },
+            el('section', {},
+                el('h2', {}, say('near', sheet)),
+                el('p', {}, say('nearText', sheet)),
+                wall(closeTo(sheet))),
+            el('section', {},
+                el('h2', {}, t().paper),
+                el('p', {}, paperText),
+                el('p', {}, fill(page ? t().paperWhy : t().paperWhyLoose, t().beliefs[sheet.group.id], {
+                    about,
+                    leaf: link(`https://shamela.ws/book/9270/${leaf}`, state.lang === 'ar' ? `البيهقي، الأسماء والصفات ${page}` : `al-Bayhaqi, al-Asma' was-Sifat ${page}`)
+                })))));
+    article.style.setProperty('--paper', papers[sheet.paper]);
+    return article;
+}
+
+const uniqueSources = sources => [...new Map(sources.map(source => [source.url, source])).values()];
+
+// Replaces the address, so that Back leaves the name in one step however far you went.
+function turnTo(step, focus = false) {
+    const next = sheets[sheets.indexOf(state.sheet) + step];
+    if (!next) return;
+    state.sheet = next;
+    history.replaceState(history.state, '', `#study/${next.id}`);
+    draw();
+    // the link that was pressed is gone, so the same one on the new page takes its place, or the other at an end
+    if (focus) (main.querySelector(`[data-turn="${step}"]`) ?? main.querySelector('[data-turn]')).focus({ preventScroll: true });
+    else announce(called(next));
+}
+
+// In Arabic the next name is on the left.
+const forward = step => (state.lang === 'ar' ? -step : step);
+
+function letSwipe(node) {
+    let start = null;
+    node.addEventListener('pointerdown', event => {
+        start = event.pointerType === 'mouse' ? null : event;
+    });
+    node.addEventListener('pointerup', event => {
+        if (!start) return;
+        const dx = event.clientX - start.clientX;
+        const dy = event.clientY - start.clientY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) turnTo(forward(dx < 0 ? 1 : -1));
+        start = null;
+    });
 }
 
 /* ============================================================
    quiz
    ============================================================ */
 
-const QUIZ_LENGTH = 10;
+const QUESTIONS = 10;
 
-/* check-names.mjs keeps the meanings apart, and this keeps a question fair if
-   two of them ever match in one language */
-function meaningsClash(a, b) {
-    return ['en', 'ar', 'fr'].some(lang => a.meaning[lang] === b.meaning[lang]);
-}
-
-function buildQuestion(name) {
-    const picks = [name];
-    while (picks.length < 4) {
-        const candidate = namesData[Math.floor(Math.random() * namesData.length)];
-        if (!picks.some(pick => pick === candidate || meaningsClash(pick, candidate))) {
-            picks.push(candidate);
-        }
+function shuffle(items) {
+    for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
     }
-    return { number: name.number, options: shuffleArray(picks.map(pick => pick.number)) };
+    return items;
 }
 
-function startQuiz() {
-    const names = shuffleArray([...namesData]).slice(0, QUIZ_LENGTH);
-    appState.quiz = {
-        questions: names.map(buildQuestion),
-        index: 0,
-        score: 0,
-        selected: null,
-        finished: false
+// A double sheet is asked with other double ones, so that the number of meanings gives nothing away.
+function newQuiz() {
+    return {
+        at: 0,
+        questions: shuffle([...sheets]).slice(0, QUESTIONS).map(sheet => {
+            const others = sheets.filter(other => other !== sheet && other.double === sheet.double);
+            return { sheet, options: shuffle([sheet, ...shuffle(others).slice(0, 3)]), picked: null };
+        })
     };
 }
 
-function renderQuiz() {
-    if (!appState.quiz) startQuiz();
-    const quiz = appState.quiz;
-    const t = translations[appState.currentLang];
-
-    document.getElementById('quizPlay').hidden = quiz.finished;
-    document.getElementById('quizResults').hidden = !quiz.finished;
-    if (quiz.finished) {
-        renderQuizResults();
-        return;
-    }
-
-    const question = quiz.questions[quiz.index];
-    const name = namesByNumber.get(question.number);
-    const position = quiz.index + 1;
-    const answered = quiz.selected !== null;
-
-    document.getElementById('questionCounter').textContent = t.questionsFormat
-        .replace('{current}', position)
-        .replace('{total}', quiz.questions.length);
-    document.getElementById('quizProgress').style.width =
-        `${(position / quiz.questions.length) * 100}%`;
-    const bar = document.getElementById('quizProgressBar');
-    bar.setAttribute('aria-valuemax', String(quiz.questions.length));
-    bar.setAttribute('aria-valuenow', String(position));
-
-    document.getElementById('quizQuestion').textContent = t.whatIsTheMeaning;
-    document.getElementById('quizArabic').textContent = name.arabic;
-    document.getElementById('quizTransliteration').textContent = name.transliteration;
-
-    const buttons = question.options.map(number => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'quiz-option';
-        btn.dataset.number = String(number);
-        btn.textContent = namesByNumber.get(number).meaning[appState.currentLang];
-        if (answered) {
-            btn.disabled = true;
-            if (number === question.number) {
-                btn.classList.add('correct');
-                btn.appendChild(icon('check'));
-            } else if (number === quiz.selected) {
-                btn.classList.add('incorrect');
-                btn.appendChild(icon('cross'));
-            }
-        }
-        return btn;
-    });
-    document.getElementById('quizOptions').replaceChildren(...buttons);
-
-    let feedback = '';
-    if (answered) {
-        feedback = quiz.selected === question.number
-            ? t.correctAnswer
-            : t.correctAnswerWas.replace('{answer}', name.meaning[appState.currentLang]);
-    }
-    document.getElementById('quizFeedback').textContent = feedback;
-    document.getElementById('nextQuestion').hidden = !answered;
-}
-
-function answerQuestion(number) {
-    const quiz = appState.quiz;
-    if (quiz.selected !== null) return;
-
-    quiz.selected = number;
-    appState.progress.totalQuestions++;
-    if (number === quiz.questions[quiz.index].number) {
-        quiz.score++;
-        appState.progress.totalCorrect++;
-    }
+function answer(option) {
+    const { quiz, progress } = state;
+    const question = quiz.questions[quiz.at];
+    if (question.picked) return;
+    question.picked = option;
+    progress.totalQuestions++;
+    if (option === question.sheet) progress.totalCorrect++;
     saveProgress();
-    renderQuiz();
-    document.getElementById('nextQuestion').focus();
+    draw();
+    announce(option === question.sheet ? t().right : `${t().wrong} ${together(writtenOn(question.sheet).map(name => name.meaning[state.lang]))}`);
+    main.querySelector('.goOn').focus();
 }
 
-function nextQuestion() {
-    const quiz = appState.quiz;
-    quiz.index++;
-    quiz.selected = null;
-    if (quiz.index === quiz.questions.length) {
-        quiz.finished = true;
-        appState.progress.quizzesTaken++;
-        saveProgress();
-    }
-    renderQuiz();
-    document.getElementById(quiz.finished ? 'quizResultsTitle' : 'quizPrompt').focus();
+function quizView() {
+    state.quiz ??= newQuiz();
+    const { quiz } = state;
+    if (quiz.at === quiz.questions.length) return quizResult(quiz);
+    const { sheet, options, picked } = quiz.questions[quiz.at];
+    return el('article', { class: 'quiz' },
+        sheetNode(sheet, { size: 'page', lazy: false, tag: 'div' }),
+        el('div', {},
+            el('p', { class: 'small' }, plain(t().position10, quiz.at + 1, quiz.questions.length)),
+            el('h1', { tabindex: '-1' }, say('question', sheet)),
+            el('p', { class: 'small', lang: state.lang === 'ar' && 'en', dir: 'ltr' }, together(writtenOn(sheet).map(name => name.transliteration), state.lang === 'ar' ? words.en.and : t().and)),
+            el('ol', { class: 'answers', 'aria-label': t().answers }, options.map(option =>
+                el('li', {}, el('button', {
+                    type: 'button',
+                    class: [picked && option === sheet && 'correct', picked === option && option !== sheet && 'missed'].filter(Boolean).join(' '),
+                    'aria-disabled': picked && 'true',
+                    click: () => answer(option)
+                }, meanings(option))))),
+            picked && el('p', { class: 'verdict' }, picked === sheet ? t().right : t().wrong),
+            picked && el('button', {
+                type: 'button',
+                class: 'button goOn',
+                click: () => {
+                    quiz.at++;
+                    if (quiz.at === quiz.questions.length) {
+                        state.progress.quizzesTaken++;
+                        saveProgress();
+                    }
+                    draw();
+                    main.querySelector('h1').focus({ preventScroll: true });
+                    scrollTo(0, 0);
+                }
+            }, quiz.at + 1 < quiz.questions.length ? t().nextQuestion : t().seeResult)));
 }
 
-function renderQuizResults() {
-    const quiz = appState.quiz;
-    const t = translations[appState.currentLang];
-    const total = quiz.questions.length;
-    const percentage = Math.round((quiz.score / total) * 100);
-
-    let message = t.keepPracticing;
-    if (percentage === 100) message = t.perfectScore;
-    else if (percentage >= 80) message = t.excellentScore;
-    else if (percentage >= 60) message = t.goodScore;
-
-    document.getElementById('quizScore').textContent = `${quiz.score}/${total}`;
-    document.getElementById('quizPercentage').textContent = `${percentage}%`;
-    document.getElementById('quizMessage').textContent = message;
+function quizResult({ questions }) {
+    const missed = questions.filter(({ sheet, picked }) => picked !== sheet).map(({ sheet }) => sheet);
+    const right = questions.length - missed.length;
+    const share = right / questions.length;
+    return el('article', {},
+        el('h1', { tabindex: '-1' }, plain(t().result, right, questions.length)),
+        el('p', {}, plain(t().percent, Math.round(share * 100)), ' ', share === 1 ? t().all : share >= 0.8 ? t().most : share >= 0.6 ? t().some : t().few),
+        el('p', { class: 'actions' }, el('button', {
+            type: 'button',
+            class: 'button',
+            click: () => {
+                state.quiz = newQuiz();
+                draw();
+                main.querySelector('h1').focus({ preventScroll: true });
+            }
+        }, t().again)),
+        missed.length > 0 && el('section', { class: 'after' }, el('h2', {}, t().missed), wall(missed)));
 }
 
 /* ============================================================
-   progress view
+   progress
    ============================================================ */
 
-function renderProgress() {
-    const t = translations[appState.currentLang];
-    const progress = appState.progress;
-    const accuracy = progress.totalQuestions > 0
-        ? Math.round((progress.totalCorrect / progress.totalQuestions) * 100)
-        : 0;
+function progressView() {
+    const { progress } = state;
+    const known = new Set(progress.learned).size;
+    const favourites = sheets.filter(sheet => has('favorites', sheet));
+    const { quizzesTaken, totalCorrect, totalQuestions, dailyStreak } = progress;
+    const quizzes = t().quizzes[quizzesTaken === 1 ? 0 : 1];
+    return el('article', {},
+        el('h1', { tabindex: '-1' }, known ? plain(t().youKnow, known) : t().youKnowNone),
+        el('div', { class: 'facts' },
+            !known && el('p', {}, t().howToMark),
+            el('p', {}, dailyStreak > 1 ? plain(t().days, dailyStreak) : t().oneDay),
+            el('p', {},
+                quizzesTaken ? plain(quizzes, quizzesTaken) : t().noQuiz,
+                totalQuestions > 0 && ` ${plain(t().answered, totalCorrect, totalQuestions, Math.round(totalCorrect / totalQuestions * 100))}`)),
+        el('ul', { class: 'wall all', 'aria-label': t().allSheets }, sheets.map(sheet => el('li', { class: sheet.double && 'double' },
+            el('a', { href: `#study/${sheet.id}`, 'data-sheet': sheet.id },
+                sheetNode(sheet, { bare: !isKnown(sheet) }),
+                el('span', { class: 'label' },
+                    el('span', {}, called(sheet)),
+                    el('span', { class: 'hidden' }, isKnown(sheet) ? say('known', sheet) : t().notKnown)))))),
+        el('section', { class: 'after' },
+            el('h2', {}, t().favourites),
+            favourites.length ? wall(favourites) : el('p', {}, t().noFavourites)),
+        el('p', { class: 'after' }, el('button', {
+            type: 'button',
+            class: 'button',
+            click: () => {
+                if (!confirm(t().confirm)) return;
+                state.progress = { ...EMPTY, learned: [], favorites: [], lastVisit: new Date().toISOString() };
+                saveProgress();
+                draw();
+                scrollTo(0, 0);
+                main.querySelector('h1').focus();
+                announce(t().cleared);
+            }
+        }, t().clear)));
+}
 
-    const stats = [
-        [t.learned, `${progress.learned.length}/${namesData.length}`],
-        [t.streak, String(progress.dailyStreak)],
-        [t.accuracy, `${accuracy}%`],
-        [t.quizzesTaken, String(progress.quizzesTaken)]
-    ];
-    document.getElementById('progressSummary').replaceChildren(...stats.map(([label, value]) => {
-        const group = document.createElement('div');
-        const term = document.createElement('dt');
-        term.textContent = label;
-        const figure = document.createElement('dd');
-        figure.textContent = value;
-        group.append(term, figure);
-        return group;
+/* ============================================================
+   about
+   ============================================================ */
+
+function aboutView() {
+    const text = t().aboutText;
+    const arabic = state.lang === 'ar';
+    const links = {
+        hadith: link('https://sunnah.com/bukhari:7392', hadithName(HADITH)),
+        muslim: link('https://sunnah.com/muslim:2677a', arabic ? 'صحيح مسلم 2677' : 'Sahih Muslim 2677a'),
+        list: link('https://sunnah.com/tirmidhi:3507', arabic ? 'جامع الترمذي 3507' : "Jami' at-Tirmidhi 3507"),
+        fath: link('https://shamela.ws/book/1673/6589', arabic ? 'فتح الباري 11/217' : 'Fath al-Bari 11/217'),
+        muthla: link('https://shamela.ws/book/8874/18', arabic ? 'القواعد المثلى 14' : "al-Qawa'id al-Muthla 14"),
+        badai: link('https://shamela.ws/book/145410/393', arabic ? 'بدائع الفوائد 1/295' : "Bada'i' al-Fawa'id 1/295"),
+        bayhaqi: link('https://shamela.ws/book/9270/17', arabic ? 'الأسماء والصفات 1/35' : "al-Asma' was-Sifat 1/35"),
+        jaffer: link('https://people.csail.mit.edu/jaffer/Marbling/Mathematics', text.jaffer),
+        ebru: el('a', { href: 'https://tymm.meb.gov.tr/assets/pdf/ebru-i-ders-kitabi_20261002_115647_184.pdf', lang: 'tr', dir: 'ltr' }, text.ebru)
+    };
+    const paragraphs = texts => texts.map(paragraph => el('p', {}, fill(paragraph, links)));
+    const tray = making(t());
+    leave = tray.end;
+    const count = kind => namesData.filter(name => name.where.kind === kind).length;
+    return el('article', { class: 'about' },
+        el('h1', { class: 'hidden', tabindex: '-1' }, t().about),
+        el('div', { class: 'columns' },
+            el('section', {},
+                el('h2', {}, text.list),
+                paragraphs(text.listText),
+                el('ul', { class: 'kinds' }, Object.entries(text.kinds).map(([kind, says]) => el('li', {}, el('span', {}, count(kind)), ' ', el('span', {}, says)))),
+                el('p', {}, text.kindsText)),
+            el('section', {}, el('h2', {}, text.meanings), paragraphs(text.meaningsText))),
+        el('section', { class: 'after' }, el('h2', {}, text.papers), el('div', { class: 'columns' }, text.papersText.map(paragraph => el('p', {}, paragraph))), tray.node),
+        el('section', { class: 'after' },
+            el('p', {}, fill(text.groups, links)),
+            el('ul', { class: 'patterns' }, [...groups].reverse().map(group => {
+                const sheet = sheets.find(entry => entry.group === group && !entry.double);
+                const strip = el('a', { class: 'strip', href: `#study/${sheet.id}`, 'aria-label': called(sheet) },
+                    el('img', { src: `papers/${sheet.id}-page.avif`, alt: '', loading: 'lazy', decoding: 'async', error: event => event.target.remove() }));
+                strip.style.setProperty('--paper', papers[sheet.paper]);
+                return el('li', {}, strip, el('div', {},
+                    el('h3', {}, t().patterns[group.pattern]),
+                    el('p', {}, text.patterns[group.pattern]),
+                    el('p', { class: 'small' }, plain(text.groupLine, t().beliefs[group.id], group.names.length))));
+            })),
+            el('p', {}, fill(text.thanks, links))));
+}
+
+/* ============================================================
+   putting a view on the page
+   ============================================================ */
+
+const VIEWS = { names: namesView, study: nameView, quiz: quizView, progress: progressView, about: aboutView };
+
+function announce(text) {
+    $('live').textContent = text;
+}
+
+function drawFrame() {
+    const { lang, theme, view } = state;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dataset.theme = theme;
+    $('skip').textContent = t().skip;
+    $('languageLabel').textContent = t().language;
+    $('language').value = lang;
+    $('theme').textContent = theme === 'light' ? t().dark : t().light;
+    $('theme').setAttribute('aria-label', theme === 'light' ? t().toDark : t().toLight);
+    $('sections').setAttribute('aria-label', t().sections);
+    for (const item of $('sections').children) {
+        item.textContent = t()[item.dataset.view];
+        if (item.dataset.view === view) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+    }
+    const about = link('#about', t().aboutPage);
+    $('footerSources').replaceChildren(...fill(t().footerSources, { list: link('https://sunnah.com/tirmidhi:3507', t().list), about }));
+    $('footerCredit').replaceChildren(...fill(t().footerCredit, {
+        author: el('a', { href: 'https://abdallaeldoumani.com', lang: 'en', dir: 'ltr' }, 'Abdalla Eldoumani'),
+        code: link('https://github.com/Abdalla-Eldoumani/asmaa', t().code)
     }));
-
-    renderStarGrid();
-
-    document.getElementById('favoritesHeading').textContent = t.favorites;
-    const favorites = progress.favorites.map(n => namesByNumber.get(n)).filter(Boolean);
-    const empty = document.getElementById('favoritesEmpty');
-    empty.textContent = t.noFavorites;
-    empty.hidden = favorites.length > 0;
-    document.getElementById('progressGrid').replaceChildren(...favorites.map(createNameCard));
-    document.getElementById('clearProgress').textContent = t.clearProgress;
 }
 
-function renderStarGrid() {
-    const grid = document.getElementById('starGrid');
-    const t = translations[appState.currentLang];
-    if (!grid.children.length) {
-        grid.append(...namesData.map(name => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'star-cell';
-            btn.dataset.index = String(name.number - 1);
-            btn.appendChild(icon('star'));
-            return btn;
-        }));
-    }
-    grid.setAttribute('aria-label', t.allNames);
-    for (const btn of grid.children) {
-        const name = namesData[Number(btn.dataset.index)];
-        const isLearned = learnedSet.has(name.number);
-        btn.classList.toggle('is-learned', isLearned);
-        btn.setAttribute('aria-label', t.starLabel
-            .replace('{number}', name.number)
-            .replace('{name}', labelName(name))
-            .replace('{state}', isLearned ? t.starLearned : t.starNotLearned));
-    }
+// what the open view still has running
+let leave = null;
+
+function draw() {
+    leave?.();
+    leave = null;
+    drawFrame();
+    main.replaceChildren(...[VIEWS[state.view]()].flat().filter(Boolean));
+    const place = state.view === 'study' ? called(state.sheet) : state.view === 'names' ? '' : t()[state.view];
+    document.title = place ? `${place}, Asmaa` : t().title;
 }
 
-function showStarCaption(cell) {
-    const caption = document.getElementById('starCaption');
-    if (!cell) {
-        caption.replaceChildren();
-        return;
-    }
-    const name = namesData[Number(cell.dataset.index)];
-    const arabic = document.createElement('span');
-    arabic.className = 'arabic-text';
-    arabic.lang = 'ar';
-    arabic.dir = 'rtl';
-    arabic.textContent = name.arabic;
-    const trans = document.createElement('span');
-    trans.className = 'star-caption-transliteration';
-    trans.dir = 'ltr';
-    trans.textContent = name.transliteration;
-    caption.replaceChildren(`${name.number}  `, arabic, '  ', trans);
+/* The part of the address after # says which view is open: #study/14 is the sheet of name 14.
+   Where every page in the browser's history was scrolled to is kept, so Back returns to the same place on the wall. */
+history.scrollRestoration = 'manual';
+const places = new Map();
+let entry = 0;
+
+function readAddress() {
+    const [view, number] = location.hash.slice(1).split('/');
+    state.view = Object.hasOwn(VIEWS, view) ? view : 'names';
+    if (state.view !== 'study') return;
+    const asked = Number(number);
+    state.sheet = Number.isInteger(asked) && asked >= 1 && asked <= 99
+        ? sheetOf(asked)
+        : state.sheet ?? sheets.find(sheet => !isKnown(sheet)) ?? sheets[0];
+    if (number !== String(state.sheet.id)) history.replaceState(history.state, '', `#study/${state.sheet.id}`);
 }
+
+// The paper and the name on it grow out of the wall, and go back to it.
+function hold(sheet) {
+    const node = [...main.querySelectorAll('[data-sheet] .sheet, a.sheet, .one > .sheet')]
+        .filter(found => found.matches('.one > .sheet') || found.closest('[data-sheet]').dataset.sheet === String(sheet.id))
+        .find(found => {
+            const { top, bottom } = found.getBoundingClientRect();
+            return bottom > 0 && top < innerHeight;
+        });
+    node?.querySelector('.paper')?.style.setProperty('view-transition-name', 'paper');
+    node?.querySelector('.panel').style.setProperty('view-transition-name', 'panel');
+    return node;
+}
+const letGo = () => main.querySelectorAll('[style*="view-transition-name"]').forEach(node => node.style.removeProperty('view-transition-name'));
+
+function follow() {
+    const from = state.view;
+    const scrolled = scrollY;
+    const left = state.sheet;
+    places.set(entry, scrolled);
+    readAddress();
+    const back = history.state?.entry != null;
+    entry = history.state?.entry ?? Math.max(entry, ...places.keys()) + 1;
+    history.replaceState({ entry }, '');
+
+    const show = () => {
+        draw();
+        scrollTo({ top: places.get(entry) ?? 0, behavior: 'instant' });
+        const beside = back && from === 'study' && main.querySelector(`.wall [data-sheet="${left.id}"]`);
+        if (beside) {
+            // Previous and Next can have led far away from the sheet that was pressed
+            const { top, bottom } = beside.getBoundingClientRect();
+            if (top < 0 || bottom > innerHeight) beside.scrollIntoView({ block: 'center' });
+        }
+        const target = beside || main.querySelector('h1');
+        if (!beside) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+    };
+
+    const opened = state.view === 'study' && from !== 'study';
+    const closed = from === 'study' && state.view !== 'study';
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || !(opened || closed)) return show();
+    const sheet = opened ? state.sheet : left;
+    hold(sheet);
+    document.startViewTransition(() => {
+        show();
+        hold(sheet);
+    }).finished.finally(letGo);
+}
+
+// The arrow keys turn to the neighbour, unless they're needed for something else.
+addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (state.view === 'study' && ['ArrowLeft', 'ArrowRight'].includes(event.key) && !event.target.closest('select, input[type="search"]')) {
+        turnTo(forward(event.key === 'ArrowRight' ? 1 : -1));
+    }
+    if (state.view === 'quiz' && /^[1-4]$/.test(event.key) && !event.target.closest('select')) {
+        main.querySelectorAll('.answers button')[event.key - 1]?.click();
+    }
+});
 
 /* ============================================================
-   daily name
+   start
    ============================================================ */
 
-/* counts local calendar days from a fixed date, so the cycle runs on across
-   the new year and a daylight-saving change never repeats or skips a name */
-function dailyNameIndex(date = new Date()) {
-    const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
-    return day % namesData.length;
-}
+const savedTheme = readStorage(KEYS.theme);
+const savedLanguage = readStorage(KEYS.language);
+state.theme = ['light', 'dark'].includes(savedTheme) ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+state.lang = savedLanguage in words ? savedLanguage : 'en';
+state.progress = readProgress();
+countVisit();
 
-function renderDailyName() {
-    const panel = document.getElementById('dailyName');
-    panel.hidden = readStorage(STORAGE_KEYS.dailyDismissed) === new Date().toDateString();
-    if (panel.hidden) return;
+$('language').addEventListener('change', event => {
+    state.lang = event.target.value;
+    writeStorage(KEYS.language, state.lang);
+    draw();
+});
+$('theme').addEventListener('click', () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    writeStorage(KEYS.theme, state.theme);
+    drawFrame();
+});
+// following the link would put its own address where the view is named
+$('skip').addEventListener('click', event => {
+    event.preventDefault();
+    main.focus();
+});
+addEventListener('hashchange', follow);
+addEventListener('pagehide', () => history.replaceState({ entry, y: scrollY }, ''));
 
-    const name = namesData[dailyNameIndex()];
-    document.getElementById('dailyArabic').textContent = name.arabic;
-    document.getElementById('dailyTransliteration').textContent = name.transliteration;
-    document.getElementById('dailyMeaning').textContent = name.meaning[appState.currentLang];
-}
+entry = history.state?.entry ?? 0;
+readAddress();
+draw();
+scrollTo({ top: history.state?.y ?? 0, behavior: 'instant' });
+history.replaceState({ entry }, '');
