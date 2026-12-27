@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { books, namesData, whereLabels } from './names.js';
 
 // After a change you mean to make, put the hash the script prints here.
-const SHA256 = '755bae9c984e46741c9d1de0bc08752ea302fa4cc4d2c88bd77763a6ed662b0d';
+const SHA256 = 'cfb92df629a2915f6b251790c59fe502e1c6c8a5d78b69cca88e9d076904de1b';
 
 const LANGUAGES = ['en', 'ar', 'fr'];
 const problems = [];
