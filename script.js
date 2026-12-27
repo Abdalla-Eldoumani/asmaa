@@ -823,6 +823,9 @@ $('skip').addEventListener('click', event => {
 addEventListener('hashchange', follow);
 addEventListener('pagehide', () => history.replaceState({ entry, y: scrollY }, ''));
 
+// the names stay readable without a connection
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 entry = history.state?.entry ?? 0;
 readAddress();
 draw();
