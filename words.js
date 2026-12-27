@@ -5,6 +5,8 @@
 export const words = {
     en: {
         title: 'Asmaa, the 99 names of Allah',
+        pageTitle: '{0}, Asmaa',
+        mark: 'Asmaa',
         skip: 'Skip to content',
         language: 'Language',
         sections: 'Sections',
@@ -160,6 +162,8 @@ export const words = {
 
     ar: {
         title: 'أسماء، أسماء الله الحسنى',
+        pageTitle: '{0}، أسماء',
+        mark: 'أسماء',
         skip: 'انتقل إلى المحتوى',
         language: 'اللغة',
         sections: 'الأقسام',
@@ -320,6 +324,8 @@ export const words = {
 
     fr: {
         title: "Asmaa, les 99 noms d'Allah",
+        pageTitle: '{0}, Asmaa',
+        mark: 'Asmaa',
         skip: 'Aller au contenu',
         language: 'Langue',
         sections: 'Sections',
