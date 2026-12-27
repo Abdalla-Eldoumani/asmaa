@@ -1,6 +1,6 @@
 // Draws the pictures in papers/ from the list in papers.js. It needs a C compiler and ffmpeg.
 //
-//   node tools/make-papers.mjs          the sheets that have no picture yet
+//   node tools/make-papers.mjs          the pictures that aren't there yet
 //   node tools/make-papers.mjs 14 20    the sheets of these names, again
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
@@ -18,18 +18,20 @@ const program = join(temp, 'marble');
 execFileSync('cc', ['-O3', '-march=native', '-ffast-math', '-o', program, here('marble.c'), '-lm'], { stdio: 'inherit' });
 
 // Width and height in centimetres, pixels across, and the quality (lower is better).
-// `wall` hangs on the wall. `page` fills the page of a name, and a phone shows the middle of it.
+// `wall` hangs on the wall. `page` fills the page of a name, and `tall` is the middle of it for a phone.
 const sizes = ({ double }) => ({
     wall: double ? [50.8, 30, 840, 34] : [24, 30, 400, 34],
-    page: [51, 30, 1920, 42]
+    page: [51, 30, 1920, 42],
+    tall: [24, 30, 900, 42]
 });
 
 const rgb = hex => hex.match(/\w\w/g).map(part => parseInt(part, 16));
 const only = process.argv.slice(2).map(Number);
 
-const wanted = sheet => (only.length ? sheet.numbers.some(n => only.includes(n)) : !existsSync(join(out, `${sheet.id}-page.avif`)));
-
-for (const sheet of sheets.filter(wanted)) {
+for (const sheet of sheets) {
+    const pictures = Object.entries(sizes(sheet)).map(([name, size]) => ({ file: `${sheet.id}-${name}`, size }))
+        .filter(({ file }) => (only.length ? sheet.numbers.some(n => only.includes(n)) : !existsSync(join(out, `${file}.avif`))));
+    if (!pictures.length) continue;
     const { steps, dropped, w, h } = marble({ pattern: sheet.group.pattern, seed: sheet.id, sprinkle: sheet.sprinkle });
     const colours = [papers[sheet.paper], ...sheet.mix.map(name => pigments[name]), pigments.lead];
     const input = [
@@ -37,7 +39,6 @@ for (const sheet of sheets.filter(wanted)) {
         ...steps.map(([kind, ...values]) => [kind, values.length, ...values])
     ].map(line => line.join(' ')).join('\n');
 
-    const pictures = Object.entries(sizes(sheet)).map(([name, size]) => ({ file: `${sheet.id}-${name}`, size }));
     execFileSync(program, pictures.flatMap(({ file, size }) => [join(temp, `${file}.ppm`), ...size.slice(0, 3).map(String)]), { input });
     for (const { file, size } of pictures) {
         // the colours stay at full resolution: a red hairline on blue goes grey without that
