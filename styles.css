@@ -47,6 +47,14 @@
     --measure: 38rem;
 }
 
+/* the page that wasn't found has no script, so it follows the device */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --shade: brightness(0.86);
+        --plain: 74%;
+    }
+}
+
 :root[data-theme="light"] {
     color-scheme: light;
 }
@@ -91,6 +99,10 @@ body {
 
 :lang(ar) {
     font-family: var(--arabic);
+}
+
+:root:lang(ar) :is(h1, h2, h3) {
+    line-height: 1.6;
 }
 
 h1,
@@ -883,8 +895,8 @@ mark {
 
 @container (max-width: 40rem) {
     .all {
-        --across: 4;
-        --gap: 0.5rem;
+        --across: 3;
+        --gap: 0.625rem;
         row-gap: 1rem;
     }
 }
@@ -914,7 +926,7 @@ mark {
 }
 
 .kinds li > :first-child {
-    text-align: end;
+    text-align: right;
     font-variant-numeric: lining-nums;
 }
 
@@ -1015,6 +1027,68 @@ mark {
 
     .about .after .columns {
         row-gap: 0.75rem;
+    }
+}
+
+/* ---------- a page that isn't there ---------- */
+
+.lost {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 2rem 3rem;
+}
+
+.lost .sheet {
+    --paper: #dbe0c8;
+    height: clamp(20rem, 100svh - 14rem, 40rem);
+}
+
+.lost p {
+    margin-block-start: 0.75rem;
+}
+
+.lost figure {
+    margin-block-start: 2.5rem;
+}
+
+@container (max-width: 52rem) {
+    .lost {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- paper ---------- */
+
+@media print {
+    .head nav,
+    .settings,
+    .doing,
+    .find,
+    .actions,
+    .making,
+    .skip {
+        display: none;
+    }
+
+    /* a name fits on a page with what is said about it */
+    .one > .sheet {
+        height: 9cm;
+        print-color-adjust: exact;
+    }
+
+    .sheet {
+        print-color-adjust: exact;
+    }
+
+    .wall li,
+    .columns figure,
+    .patterns li {
+        break-inside: avoid;
+    }
+
+    h2,
+    h3 {
+        break-after: avoid;
     }
 }
 
