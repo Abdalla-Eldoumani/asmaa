@@ -11,26 +11,29 @@ import { cleanUp, draw, ffmpeg, file } from './draw.mjs';
 const out = fileURLToPath(new URL('../papers/', import.meta.url));
 mkdirSync(out, { recursive: true });
 
-// Width and height in centimetres, pixels across, and the quality (lower is better).
-// `wall` hangs on the wall. `page` fills the page of a name, and `tall` is the middle of it for a phone.
-const sizes = ({ double }) => ({
-    wall: double ? [50.8, 30, 840, 34] : [24, 30, 400, 34],
-    page: [51, 30, 1920, 42],
-    tall: [24, 30, 900, 42]
+// Width and height in centimetres, pixels across, then the quality and the effort (lower is better for both).
+// With less effort the encoder leaves ripples in the drops.
+// `wall` hangs on the wall, and `wide` is there for a sheet that has a whole row on a phone.
+// `page` fills the page of a name, and `tall` is the middle of it for a phone.
+const sizes = ({ double, wide }) => ({
+    wall: double ? [50.8, 30, 840, 38, 4] : [24, 30, 400, 38, 4],
+    page: [51, 30, 1920, 41, 5],
+    tall: [24, 30, 900, 41, 5],
+    ...(wide && { wide: [50.8, 30, 840, 38, 4] })
 });
 
 const only = process.argv.slice(2).map(Number);
 
 for (const sheet of sheets) {
-    const pictures = Object.entries(sizes(sheet)).map(([kind, [...size]]) => ({ quality: size.pop(), size, name: `${sheet.id}-${kind}` }))
+    const pictures = Object.entries(sizes(sheet)).map(([kind, [across, down, pixels, quality, effort]]) => ({ name: `${sheet.id}-${kind}`, size: [across, down, pixels], quality, effort }))
         .filter(({ name }) => (only.length ? sheet.numbers.some(n => only.includes(n)) : !existsSync(join(out, `${name}.avif`))));
     if (!pictures.length) continue;
     draw(sheet, pictures);
-    for (const { name, quality } of pictures) {
+    for (const { name, quality, effort } of pictures) {
         // the colours stay at full resolution: a red hairline on blue goes grey without that
         ffmpeg(
             '-i', file(`${name}.ppm`), '-vf', 'scale=out_color_matrix=bt709:out_range=full,format=yuv444p',
-            '-c:v', 'libaom-av1', '-still-picture', '1', '-usage', 'allintra', '-crf', String(quality), '-cpu-used', '8', '-aom-params', 'tune=ssim',
+            '-c:v', 'libaom-av1', '-still-picture', '1', '-usage', 'allintra', '-crf', String(quality), '-cpu-used', String(effort), '-aom-params', 'tune=ssim',
             '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-color_range', 'pc',
             file(`${name}.avif`)
         );
