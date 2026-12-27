@@ -1,81 +1,60 @@
-/* Asmaa: a calligraphy copybook. White paper, near-black ink, one emerald accent. */
+/* Asmaa: sheets of marbled paper on a white wall. The papers bring the colour, everything else is ink. */
 
-/* ============================================================
-   tokens
-   ============================================================ */
+@font-face {
+    font-family: Hafs;
+    src: url("fonts/hafs.woff2") format("woff2");
+    /* a name is never drawn in another font while this one loads */
+    font-display: block;
+}
+
+@font-face {
+    font-family: Gentium;
+    src: url("fonts/gentium-book-plus-latin.woff2") format("woff2");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Scheherazade;
+    src: url("fonts/scheherazade-new-arabic.woff2") format("woff2");
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
+}
 
 :root {
-    --paper: #ffffff;
-    --wash: #f2f6f3;
-    --ink: #111513;
-    --ink-2: #3f4743;
-    --ink-3: #566059;
-    --rule: #d3d9d5;
-    --control: #7b857f;
-    --emerald: #0a5c43;
-    --emerald-wash: #e5f1ea;
-    --on-emerald: #ffffff;
+    color-scheme: light dark;
+    --wall: light-dark(#ffffff, #191918);
+    --ink: light-dark(#1b1a18, #e9e6df);
+    --ink-2: light-dark(#5a5853, #a8a49b);
+    --line: light-dark(#d9d7d2, #3d3b37);
 
-    --font-latin: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-    --font-arabic: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+    /* what is written on a sheet stays the same at night */
+    --writing: #1b1a18;
+    --gold: #c79a3c;
+    --night: light-dark(transparent, rgb(25 25 24 / 0.16));
+    --marked: 100%;
 
-    --step-s: 0.9375rem;
-    --step-0: 1.0625rem;
-    --step-1: 1.25rem;
-    --step-2: 1.75rem;
-    --step-3: 2.75rem;
+    --latin: Gentium, Scheherazade, Georgia, serif;
+    --arabic: Scheherazade, Gentium, "Noto Naskh Arabic", serif;
 
-    /* 26vw keeps the longest word on a phone screen when text is set to 200% */
-    --plate-s: min(clamp(3.75rem, 3.2rem + 1.2vw, 4.5rem), 26vw);
-    --plate-m: min(clamp(5.5rem, 3rem + 6vw, 8.5rem), 26vw);
-    --plate-l: min(clamp(6rem, 3rem + 8vw, 10.5rem), 26vw);
+    --small: 0.9375rem;
+    --text: 1.125rem;
+    --large: 1.5rem;
+    --huge: 2.125rem;
 
-    --page: 1240px;
-    --gutter: clamp(1rem, 4vw, 2rem);
-    --hit: 2.75rem;
-    --quick: 120ms;
+    --side: clamp(1rem, 3.4vw, 3rem);
+    --measure: 38rem;
+}
 
+:root[data-theme="light"] {
     color-scheme: light;
 }
 
-/* CSS cannot share one declaration list between an attribute selector and a
-   media query, so the dark tokens are written twice: once for an explicit
-   choice, once for a system preference when no choice has been saved */
 :root[data-theme="dark"] {
-    --paper: #0d100f;
-    --wash: #151a18;
-    --ink: #f3eee0;
-    --ink-2: #cfcabb;
-    --ink-3: #a9aca2;
-    --rule: #2b322f;
-    --control: #7a847e;
-    --emerald: #3fbe8c;
-    --emerald-wash: #12261e;
-    --on-emerald: #0d100f;
-
     color-scheme: dark;
+    --marked: 26%;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-        --paper: #0d100f;
-        --wash: #151a18;
-        --ink: #f3eee0;
-        --ink-2: #cfcabb;
-        --ink-3: #a9aca2;
-        --rule: #2b322f;
-        --control: #7a847e;
-        --emerald: #3fbe8c;
-        --emerald-wash: #12261e;
-        --on-emerald: #0d100f;
-
-        color-scheme: dark;
-    }
-}
-
-/* ============================================================
-   base
-   ============================================================ */
+/* ---------- base ---------- */
 
 *,
 *::before,
@@ -85,51 +64,85 @@
 
 html {
     -webkit-text-size-adjust: 100%;
-    -webkit-tap-highlight-color: transparent;
-    scroll-padding-top: 4rem;
+    text-size-adjust: 100%;
 }
 
 body {
     margin: 0;
-    min-height: 100vh;
-    background: var(--paper);
+    background: var(--wall);
     color: var(--ink);
-    font-family: var(--font-latin);
-    font-size: var(--step-0);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
+    font-family: var(--latin);
+    font-size: var(--text);
+    line-height: 1.5;
 }
 
-/* Amiri sets small, so Arabic interface text is raised a step */
-html:lang(ar) body {
-    font-family: var(--font-arabic);
-    font-size: 1.1875rem;
-    line-height: 1.8;
+/* Scheherazade sets small, so Arabic text is a step larger */
+:root:lang(ar) {
+    --latin: Scheherazade, Gentium, serif;
+    --small: 1.1875rem;
+    --text: 1.375rem;
+    --large: 1.875rem;
+    --huge: 2.5rem;
 }
 
-[hidden] {
-    display: none !important;
+:lang(ar) {
+    font-family: var(--arabic);
 }
 
 h1,
 h2,
+h3,
 p,
-dl,
-dd {
+ul,
+ol,
+figure,
+blockquote,
+fieldset {
     margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+ul,
+ol {
+    list-style: none;
 }
 
 h1,
+h2,
+h3 {
+    font-weight: 400;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: var(--huge);
+}
+
 h2 {
-    font-weight: 600;
-    line-height: 1.2;
+    font-size: var(--large);
+}
+
+h3 {
+    font-size: var(--text);
+}
+
+a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
 }
 
 button,
 input,
 select {
-    font: inherit;
     color: inherit;
+    font: inherit;
 }
 
 button {
@@ -137,979 +150,857 @@ button {
 }
 
 :focus-visible {
-    outline: 2px solid var(--emerald);
-    outline-offset: 2px;
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
 }
 
-/* the skip link lands here; a ring around the whole page would only distract */
-main:focus {
+main:focus,
+h1:focus {
     outline: none;
 }
 
-.arabic-text {
-    font-family: var(--font-arabic);
-    font-weight: 400;
-    line-height: 1.5;
+[hidden] {
+    display: none !important;
 }
 
-.icon-sprite {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-}
-
-.icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    flex: none;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-/* the khatim keeps its sharp points; the other icons stay round */
-.icon-star {
-    stroke-linejoin: miter;
-}
-
-[aria-pressed="true"] > .icon-star {
-    color: var(--emerald);
-    fill: currentColor;
-}
-
-.visually-hidden {
+.hidden {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
     white-space: nowrap;
 }
 
-.skip-link {
+.whole {
+    white-space: nowrap;
+}
+
+.skip {
     position: absolute;
     inset-block-start: 0.75rem;
     inset-inline-start: 0.75rem;
-    z-index: 200;
-    padding: 0.75rem 1rem;
-    background: var(--paper);
-    color: var(--ink);
-    border: 1px solid var(--emerald);
+    z-index: 2;
+    padding: 0.625rem 1rem;
+    background: var(--wall);
+    border: 1px solid;
 }
 
-.skip-link:not(:focus) {
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+.skip:not(:focus) {
+    clip-path: inset(50%);
 }
 
-/* ============================================================
-   controls
-   ============================================================ */
-
-.btn-nav,
-.btn-text,
-.btn-study {
-    min-height: var(--hit);
-    font-weight: 600;
-    line-height: 1.2;
+.small {
+    color: var(--ink-2);
+    font-size: var(--small);
 }
 
-.btn-nav {
-    padding: 0.5rem 1.25rem;
-    background: transparent;
-    border: 1px solid var(--emerald);
+/* a button is ink too */
+.button {
+    min-height: 2.75rem;
+    padding: 0.375rem 1.25rem;
+    background: none;
+    border: 1px solid;
     border-radius: 0;
-    color: var(--emerald);
-    transition: background var(--quick), color var(--quick);
 }
 
-.btn-nav:hover:not(:disabled) {
-    background: var(--emerald);
-    color: var(--on-emerald);
+.button:hover {
+    background: var(--ink);
+    color: var(--wall);
 }
 
-.btn-nav:disabled {
-    border-color: var(--rule);
-    color: var(--ink-3);
-    cursor: default;
-}
-
-.btn-text,
-.btn-study {
-    padding: 0.5rem 1rem;
+.quiet {
+    min-height: 2.75rem;
+    padding: 0;
     background: none;
     border: 0;
-    color: var(--emerald);
     text-decoration: underline;
-    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
 }
 
-.btn-text:hover,
-.btn-study:hover {
+.quiet:hover {
     text-decoration-thickness: 2px;
 }
 
-.language-selector,
-.theme-toggle {
-    min-height: var(--hit);
-    background: var(--paper);
-    border: 1px solid var(--control);
-    border-radius: 0;
-}
+/* ---------- head and foot ---------- */
 
-.language-selector {
-    padding-inline: 0.75rem;
-}
-
-.theme-toggle {
-    display: grid;
-    place-items: center;
-    width: var(--hit);
-    padding: 0;
-}
-
-.theme-toggle:hover {
-    background: var(--wash);
-}
-
-/* ============================================================
-   header and sections nav
-   ============================================================ */
-
-.header-content {
+.head {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    max-width: var(--page);
-    margin-inline: auto;
-    padding: 1rem var(--gutter);
+    align-items: baseline;
+    gap: 0 2.5rem;
+    padding: 1rem var(--side) 1.25rem;
 }
 
-.app-title {
+.mark {
+    font-size: var(--large);
+    text-decoration: none;
+}
+
+.sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+}
+
+.sections a {
+    display: inline-grid;
+    align-content: center;
+    min-height: 2.75rem;
+    text-decoration-color: transparent;
+}
+
+.sections a:hover,
+.sections a[aria-current] {
+    text-decoration-color: currentcolor;
+}
+
+.settings {
     display: flex;
     align-items: baseline;
-    gap: 0.75rem;
-    font-size: 1.625rem;
-    line-height: 1.5;
+    gap: 1.5rem;
+    margin-inline-start: auto;
 }
 
-.arabic-title {
-    color: var(--emerald);
-    font-size: 2.125rem;
-    font-weight: 700;
+.settings .quiet,
+.settings select {
+    text-decoration: none;
 }
 
-.controls {
-    display: flex;
-    gap: 0.5rem;
+.settings .quiet:hover {
+    text-decoration: underline;
 }
 
-.nav-tabs {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 20;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(max-content, 1fr);
-    overflow-x: auto;
-    padding-inline: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter)));
-    background: var(--paper);
-    border-block: 1px solid var(--rule);
-}
-
-.nav-tab {
-    min-width: 2.75rem;
-    min-height: 3rem;
-    padding: 0 0.5rem;
-    background: none;
+.settings select {
+    min-height: 2.75rem;
+    padding: 0;
+    background: var(--wall);
     border: 0;
-    border-block-end: 3px solid transparent;
-    color: var(--ink-2);
-    font-weight: 500;
-}
-
-.nav-tab:hover {
-    color: var(--ink);
-}
-
-.nav-tab[aria-current="page"] {
-    border-block-end-color: var(--emerald);
-    color: var(--ink);
-    font-weight: 600;
-}
-
-@media (min-width: 700px) {
-    .nav-tabs {
-        grid-auto-columns: max-content;
-        column-gap: 1.5rem;
-    }
-
-    .nav-tab {
-        padding-inline: 0.25rem;
-    }
-}
-
-/* ============================================================
-   page
-   ============================================================ */
-
-.container {
-    max-width: var(--page);
-    margin-inline: auto;
-    padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) 5rem;
-}
-
-.view-content {
-    display: none;
-}
-
-.view-content.is-active {
-    display: block;
-}
-
-/* transliterations are Latin script in every interface language */
-.daily-name-transliteration,
-.name-transliteration,
-.study-transliteration,
-.quiz-name-transliteration,
-.star-caption-transliteration {
-    font-family: var(--font-latin);
-    font-style: italic;
-}
-
-/* ============================================================
-   today's name
-   ============================================================ */
-
-.daily-name {
-    margin-block-end: clamp(2rem, 5vw, 3.5rem);
-    padding-block: clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.25rem);
-    border-block-start: 3px solid var(--ink);
-    border-block-end: 1px solid var(--ink);
-    text-align: center;
-}
-
-.daily-name-title {
-    color: var(--emerald);
-    font-size: var(--step-0);
-}
-
-/* the room above grows with the letters, because the vowel marks do */
-.daily-name-arabic {
-    margin-block: 0.4em 0.25rem;
-    font-size: var(--plate-m);
-    line-height: 1.7;
-}
-
-.daily-name-text {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.125rem;
-}
-
-.daily-name-transliteration {
-    font-size: var(--step-2);
-    line-height: 1.2;
-}
-
-.daily-name-meaning {
-    color: var(--ink-2);
-    font-size: var(--step-1);
-}
-
-.daily-name-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 1.25rem;
-    margin-block-start: 1.25rem;
-}
-
-.daily-name-actions .btn-nav {
-    background: var(--emerald);
-    color: var(--on-emerald);
-}
-
-.daily-name-actions .btn-nav:hover {
-    background: transparent;
-    color: var(--emerald);
-}
-
-/* ============================================================
-   search and contents of plates
-   ============================================================ */
-
-.search-container {
-    max-width: 40rem;
-    margin-block-end: 2rem;
-}
-
-.search-bar {
-    width: 100%;
-    min-height: 3.25rem;
-    padding: 0 1rem;
-    background: var(--paper);
-    border: 1px solid var(--control);
-    border-radius: 0;
-}
-
-.search-bar::placeholder {
-    color: var(--ink-3);
-    opacity: 1;
-}
-
-/* a ruled sheet: the grid carries the top and start rules, each plate the other two */
-.names-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    border-block-start: 1px solid var(--rule);
-    border-inline-start: 1px solid var(--rule);
-}
-
-.name-card {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    grid-template-areas:
-        "number mark favorite"
-        "arabic arabic arabic"
-        "latin latin latin"
-        "meaning meaning meaning"
-        "study study study";
-    align-items: center;
-    padding: 0.25rem 0.75rem 0.5rem 1rem;
-    border-block-end: 1px solid var(--rule);
-    border-inline-end: 1px solid var(--rule);
     cursor: pointer;
 }
 
-.name-card:hover {
-    background: var(--wash);
-}
-
-.name-number {
-    grid-area: number;
-    color: var(--ink-3);
-    font-size: var(--step-s);
-    font-variant-numeric: tabular-nums;
-}
-
-.learned-mark {
-    grid-area: mark;
-    display: grid;
-    place-items: center;
-    width: var(--hit);
-    height: var(--hit);
-    color: var(--emerald);
-}
-
-.btn-favorite {
-    grid-area: favorite;
-    display: grid;
-    place-items: center;
-    width: var(--hit);
-    height: var(--hit);
-    padding: 0;
-    background: none;
-    border: 0;
-    color: var(--ink-3);
-}
-
-.btn-favorite:hover {
-    color: var(--ink);
-}
-
-.name-arabic {
-    grid-area: arabic;
-    display: grid;
-    place-items: center;
-    min-height: 5.5rem;
-    padding-block: 0.25rem 0.5rem;
-    font-size: var(--plate-s);
-    text-align: center;
-    text-wrap: balance;
-}
-
-.name-transliteration {
-    grid-area: latin;
-    font-size: var(--step-1);
-    text-align: center;
-}
-
-.name-meaning {
-    grid-area: meaning;
+.foot {
+    margin-block-start: 6rem;
+    padding: 1.5rem var(--side) 3rem;
     color: var(--ink-2);
-    text-align: center;
-    text-wrap: balance;
+    font-size: var(--small);
 }
 
-.btn-study {
-    grid-area: study;
-    justify-self: center;
-    margin-block-start: 0.25rem;
+main {
+    container-type: inline-size;
+    padding-inline: var(--side);
 }
 
-/* on a phone each plate is a row that opens Study when tapped, so the button
-   shows only for a keyboard; with text at 200% there's no room for a row */
-@media (min-width: 20em) and (max-width: 30em) {
-    .name-card {
-        position: relative;
-        grid-template-columns: 1.75rem minmax(0, 1fr) fit-content(9.5rem) var(--hit);
-        grid-template-areas:
-            "number latin arabic favorite"
-            "mark meaning arabic favorite";
-        column-gap: 0.5rem;
-        min-height: 6.5rem;
-        padding: 0.25rem 0 0.25rem 0.75rem;
-    }
+/* ---------- a sheet ---------- */
 
-    html:dir(rtl) .name-card {
-        padding-inline: 0.75rem 0;
-    }
-
-    .name-number,
-    .name-transliteration {
-        align-self: end;
-    }
-
-    .learned-mark,
-    .name-meaning {
-        align-self: start;
-    }
-
-    .learned-mark {
-        width: auto;
-        height: auto;
-        justify-content: start;
-    }
-
-    .name-arabic {
-        min-height: 0;
-        padding-block: 1rem 0;
-        font-size: 3rem;
-        line-height: 1.6;
-    }
-
-    .name-transliteration,
-    .name-meaning {
-        text-align: start;
-    }
-
-    .btn-study:not(:focus-visible) {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        min-height: 0;
-        padding: 0;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-    }
-
-    .btn-study:focus-visible {
-        position: absolute;
-        inset-block-end: 0.25rem;
-        inset-inline-start: 2.5rem;
-        background: var(--paper);
-    }
-}
-
-.no-matches {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.5rem;
-}
-
-/* ============================================================
-   study
-   ============================================================ */
-
-.study-card,
-.quiz-card {
+/* The writing is sized by its sheet: `n` is the size of the name, and the plain panel is measured in it,
+   so a name keeps the same room around it on the wall and on its own page. */
+.sheet {
     position: relative;
-    margin-inline: auto;
-    padding: clamp(3.5rem, 6vw, 4.5rem) clamp(1.25rem, 6vw, 4rem) clamp(1.5rem, 4vw, 2.5rem);
-    border: 1px solid var(--ink);
-    text-align: center;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--paper);
+    container-type: size;
 }
 
-/* the second, finer rule inside the first is the plate mark of a printed sheet */
-.study-card::before,
-.quiz-card::before {
+/* a sheet can be a link, and nothing may ever run through a name */
+a.sheet,
+a .sheet {
+    text-decoration: none;
+}
+
+.sheet > * {
+    grid-area: 1 / 1;
+}
+
+.sheet::after {
     content: "";
     position: absolute;
-    inset: 0.4rem;
-    border: 1px solid var(--rule);
+    inset: 0;
+    background: var(--night);
     pointer-events: none;
 }
 
-.study-card {
-    max-width: 62rem;
-}
-
-.study-bar {
+.paper {
     position: absolute;
-    inset-block-start: 0.75rem;
-    inset-inline: 1.25rem 0.75rem;
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.study-number {
-    color: var(--ink-3);
-    font-size: var(--step-s);
-    font-variant-numeric: tabular-nums;
-}
-
-.study-favorite-btn {
-    display: grid;
-    place-items: center;
-    width: var(--hit);
-    height: var(--hit);
-    padding: 0;
-    background: none;
-    border: 0;
-    color: var(--ink-3);
-}
-
-.study-favorite-btn:hover {
-    color: var(--ink);
-}
-
-.study-arabic {
-    margin-block-end: 0.5rem;
-    font-size: var(--plate-l);
-    line-height: 1.7;
-    text-wrap: balance;
-}
-
-.study-transliteration {
-    font-size: var(--step-3);
-    line-height: 1.15;
-}
-
-.study-meaning {
-    margin-block-start: 0.5rem;
-    color: var(--ink-2);
-    font-size: var(--step-1);
-}
-
-.study-reflection {
-    max-width: 38rem;
-    margin: 2rem auto 0;
-    padding-block-start: 1.75rem;
-    border-block-start: 1px solid var(--rule);
-    color: var(--ink-2);
-    font-size: 1.125rem;
-    text-align: start;
-}
-
-.learned-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: var(--hit);
-    margin-block-start: 1.25rem;
-    cursor: pointer;
-}
-
-.learned-toggle input {
-    width: 1.375rem;
-    height: 1.375rem;
-    margin: 0;
-    accent-color: var(--emerald);
-}
-
-.study-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-block-start: 1.5rem;
-}
-
-/* ============================================================
-   quiz
-   ============================================================ */
-
-.quiz-card {
-    max-width: 48rem;
-}
-
-.progress-bar {
-    height: 4px;
-    margin-block-end: 1.75rem;
-    background: var(--rule);
-}
-
-.progress-fill {
+    inset: 0;
+    width: 100%;
     height: 100%;
-    background: var(--emerald);
+    object-fit: cover;
 }
 
-.question-counter {
-    color: var(--ink-3);
-    font-size: var(--step-s);
-}
-
-.quiz-question {
-    margin-block-start: 0.25rem;
-    color: var(--ink-2);
-}
-
-.quiz-name-arabic {
-    margin-block-start: 0.4em;
-    font-size: var(--plate-m);
-    line-height: 1.7;
-    text-wrap: balance;
-}
-
-.quiz-name-transliteration {
-    font-size: var(--step-2);
-    line-height: 1.2;
-}
-
-.quiz-options {
-    display: grid;
-    gap: 0.75rem;
-    margin-block-start: 1.75rem;
-}
-
-@media (min-width: 640px) {
-    .quiz-options {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
-.quiz-option {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 3.5rem;
-    padding: 0.75rem 1.25rem;
-    background: var(--paper);
-    border: 1px solid var(--control);
-    border-radius: 0;
-    text-align: start;
-    transition: background var(--quick);
-}
-
-.quiz-option:hover:not(:disabled) {
-    background: var(--wash);
-}
-
-.quiz-option:disabled {
-    cursor: default;
-}
-
-/* the answer is marked by shape as well as colour: a solid emerald frame and a
-   tick for the right option, a dashed ink frame and a cross for the wrong pick */
-.quiz-option.correct {
-    background: var(--emerald-wash);
-    border-color: var(--emerald);
-    box-shadow: inset 0 0 0 1px var(--emerald);
-}
-
-.quiz-option.correct .icon {
-    color: var(--emerald);
-}
-
-.quiz-option.incorrect {
-    border: 1px dashed var(--ink);
-}
-
-.quiz-feedback {
-    min-height: 1.6em;
-    margin-block-start: 1.25rem;
-    color: var(--ink-2);
-}
-
-#nextQuestion {
-    margin-block-start: 0.5rem;
-}
-
-.quiz-results-title {
-    font-size: var(--step-2);
-}
-
-.quiz-results-score {
-    margin-block-start: 1rem;
-    color: var(--emerald);
-    font-size: 4.5rem;
-    font-weight: 500;
-    line-height: 1.1;
-}
-
-.quiz-percentage {
-    color: var(--ink-2);
-    font-size: var(--step-1);
-}
-
-.quiz-results-message {
-    margin-block: 0.75rem 1.5rem;
-    color: var(--ink-2);
-}
-
-/* ============================================================
-   progress
-   ============================================================ */
-
-.progress-overview {
-    display: grid;
-    gap: 2.5rem;
-}
-
-.progress-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem 1.25rem;
-}
-
-.progress-stats > div {
-    padding-block-start: 0.75rem;
-    border-block-start: 1px solid var(--ink);
-}
-
-.progress-stats dt {
-    color: var(--ink-3);
-    font-size: var(--step-s);
-}
-
-.progress-stats dd {
-    font-size: var(--step-3);
-    font-variant-numeric: lining-nums;
-    line-height: 1.15;
-}
-
-.progress-stats > div:first-child dd {
-    color: var(--emerald);
-}
-
-/* squared paper: 99 cells, each one a name; the column count keeps every
-   cell at least 44px square */
-.star-grid {
-    --columns: 7;
-    --cell: 3.5rem;
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    max-width: calc(var(--columns) * var(--cell));
-    margin-inline: auto;
-    border-block-start: 1px solid var(--rule);
-    border-inline-start: 1px solid var(--rule);
-}
-
-@media (min-width: 560px) {
-    .star-grid {
-        --columns: 9;
-        --cell: 4rem;
-    }
-}
-
-.star-cell {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    min-height: var(--hit);
-    padding: 0;
-    background: none;
-    border: 0;
-    border-block-end: 1px solid var(--rule);
-    border-inline-end: 1px solid var(--rule);
-    border-radius: 0;
-    color: var(--control);
-}
-
-.star-cell .icon {
-    width: 1.75rem;
-    height: 1.75rem;
-    stroke-width: 1.15;
-}
-
-.star-cell:hover {
-    background: var(--wash);
-    color: var(--ink);
-}
-
-.star-cell.is-learned {
-    color: var(--emerald);
-}
-
-.star-cell.is-learned .icon {
-    fill: currentColor;
-}
-
-.star-caption {
+.panel {
+    position: relative;
     display: flex;
     justify-content: center;
-    align-items: baseline;
-    gap: 0.75rem;
-    min-height: 3.5rem;
-    margin-block-start: 0.75rem;
-    color: var(--ink-2);
-}
-
-.star-caption .arabic-text {
-    color: var(--ink);
-    font-size: var(--step-2);
-}
-
-@media (min-width: 960px) {
-    .progress-overview {
-        grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
-        gap: 4rem;
-        align-items: start;
-    }
-
-    .progress-stats {
-        grid-template-columns: 1fr;
-    }
-
-    .star-grid {
-        --columns: 11;
-        --cell: 4.5rem;
-        margin-inline: 0;
-    }
-
-    .star-cell .icon {
-        width: 2.25rem;
-        height: 2.25rem;
-    }
-
-    .star-caption {
-        justify-content: flex-start;
-    }
-}
-
-.progress-heading {
-    margin-block: clamp(3rem, 7vw, 5rem) 1.25rem;
-    padding-block-start: 0.75rem;
-    border-block-start: 3px solid var(--ink);
-    font-size: var(--step-2);
-}
-
-.progress-empty {
-    color: var(--ink-3);
-}
-
-.clear-progress-btn {
-    display: block;
-    margin-block-start: 3rem;
-    border-color: var(--ink);
-    color: var(--ink);
-}
-
-.clear-progress-btn:hover:not(:disabled) {
-    background: var(--ink);
-    color: var(--paper);
-}
-
-/* a phone with its text at 200% */
-@media (max-width: 19em) {
-    .progress-stats {
-        grid-template-columns: 1fr;
-    }
-
-    .star-grid {
-        --columns: 3;
-    }
-}
-
-/* ============================================================
-   footer
-   ============================================================ */
-
-.footer {
-    max-width: var(--page);
-    margin-inline: auto;
-    padding: 1.5rem var(--gutter) 3rem;
-    border-block-start: 1px solid var(--rule);
-    color: var(--ink-2);
-}
-
-.footer p {
-    max-width: 44rem;
-}
-
-.footer p + p {
-    margin-block-start: 0.75rem;
-}
-
-.footer a {
-    color: var(--emerald);
-    text-underline-offset: 0.25em;
-}
-
-/* ============================================================
-   notification toast
-   ============================================================ */
-
-.notification {
-    position: fixed;
-    inset-block-end: 1.5rem;
-    inset-inline: 1rem;
-    z-index: 300;
-    max-width: 22rem;
-    margin-inline: auto;
-    padding: 0.875rem 1.25rem;
+    align-items: center;
+    gap: 0 0.5em;
+    width: 3.15em;
+    height: 2.49em;
     background: var(--paper);
-    border: 1px solid var(--ink);
-    opacity: 0;
-    transition: opacity var(--quick);
+    font-size: min(28.9cqh, 22.5cqw);
+    direction: rtl;
 }
 
-.notification.show {
+.double .panel {
+    width: 5.9em;
+    font-size: min(28.9cqh, 10.7cqw);
+}
+
+.name {
+    color: var(--writing);
+    font-family: Hafs, serif;
+    line-height: 1.75;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* the two names that are more than one word */
+.name[data-words="2"] {
+    font-size: 0.72em;
+}
+
+.name[data-words="3"] {
+    font-size: 0.66em;
+    line-height: 1.45;
+    white-space: normal;
+}
+
+/* A finished piece of calligraphy gets its frame ruled, so a name you know has one. */
+.known .panel {
+    --thin: max(1px, 0.011em);
+    --gilt: calc(var(--thin) + max(2px, 0.026em));
+    box-shadow: 0 0 0 var(--thin) var(--writing), 0 0 0 var(--gilt) var(--gold), 0 0 0 calc(var(--gilt) + var(--thin)) var(--writing);
+}
+
+@container (max-aspect-ratio: 1 / 1) {
+    .double .panel {
+        flex-direction: column;
+        width: 3.15em;
+        height: 4.1em;
+        font-size: 20cqw;
+    }
+
+    .double .name {
+        line-height: 1.7;
+    }
+}
+
+/* ---------- the wall ---------- */
+
+/* A length, so that the sheets get the width of the wall's columns and don't work it out from their own. */
+@property --col {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+/* Every row fills the wall. Where a double sheet doesn't fit any more, the ones before it get a little wider. */
+.wall {
+    --across: 7;
+    --gap: 1.375rem;
+    --col: calc((100cqw - var(--gap) * (var(--across) - 1)) / var(--across) - 0.1px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.25rem var(--gap);
+}
+
+.wall::after {
+    content: "";
+    flex: 1000 0 0;
+}
+
+.wall li {
+    flex: 1 0 var(--col);
+    min-width: 0;
+}
+
+.wall li.double {
+    flex: 2 0 calc(2 * var(--col) + var(--gap));
+}
+
+.wall a {
+    display: block;
+    text-decoration: none;
+}
+
+.wall .sheet {
+    height: calc(var(--col) * 1.25);
+}
+
+.wall .panel {
+    font-size: calc(var(--col) * 0.225);
+}
+
+.label {
+    display: block;
+    padding-block-start: 0.5rem;
+    font-size: var(--small);
+    line-height: 1.35;
+}
+
+.label > span {
+    display: block;
+    text-wrap: balance;
+}
+
+.label > .means {
+    color: var(--ink-2);
+}
+
+.wall a:hover .label > :first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+@container (max-width: 80rem) {
+    .wall {
+        --across: 6;
+    }
+}
+
+@container (max-width: 64rem) {
+    .wall {
+        --across: 4;
+    }
+}
+
+@container (max-width: 40rem) {
+    .wall {
+        --across: 2;
+        --gap: 0.875rem;
+        row-gap: 1.75rem;
+    }
+}
+
+/* ---------- names ---------- */
+
+.today {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem 3rem;
+    margin-block-end: 4rem;
+}
+
+.today .sheet {
+    grid-row: 1 / 3;
+    height: clamp(20rem, 38cqw, 34rem);
+}
+
+.today a.sheet {
+    color: inherit;
+}
+
+.today .means {
+    margin-block-start: 0.375rem;
+    color: var(--ink-2);
+    font-size: var(--large);
+    line-height: 1.3;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.75rem;
+    margin-block-start: 0.75rem;
+}
+
+.actions a {
+    display: inline-grid;
+    align-content: center;
+    min-height: 2.75rem;
+}
+
+.promise {
+    align-self: end;
+}
+
+.arabic {
+    font-family: var(--arabic);
+    font-size: 1.75rem;
+    line-height: 1.85;
+}
+
+.promise .small {
+    margin-block-start: 0.5rem;
+}
+
+.wall-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.5rem 3rem;
+    margin-block-end: 1.75rem;
+}
+
+.wall-head p {
+    max-width: var(--measure);
+}
+
+.find {
+    display: grid;
+    gap: 0.125rem;
+    width: 17.5rem;
+}
+
+.find input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-block-end: 1px solid;
+    border-radius: 0;
+}
+
+.find input::placeholder {
+    color: var(--ink-2);
     opacity: 1;
 }
 
-/* ============================================================
-   motion and print
-   ============================================================ */
+.find input:focus-visible {
+    outline: none;
+    border-block-end-width: 2px;
+}
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        transition: none !important;
+.nothing {
+    padding-block: 2rem 8rem;
+}
+
+@container (max-width: 52rem) {
+    .today {
+        grid-template-columns: 1fr;
+        margin-block-end: 3rem;
+    }
+
+    .today .sheet {
+        grid-row: auto;
+        height: min(118cqw, 62svh);
+    }
+
+    .wall-head {
+        grid-template-columns: 1fr;
+    }
+
+    .find {
+        width: 100%;
     }
 }
 
-@media print {
-    .header,
-    .nav-tabs,
-    .search-container,
-    .btn-favorite,
-    .btn-study,
-    .learned-mark,
-    .study-favorite-btn,
-    .study-nav,
-    .daily-name,
-    .notification,
-    .clear-progress-btn {
-        display: none !important;
+@media (max-width: 46rem) {
+    .head {
+        padding-block-end: 0.75rem;
     }
 
-    :root {
-        --paper: #ffffff;
-        --ink: #000000;
-        --ink-2: #000000;
-        --ink-3: #333333;
+    .sections {
+        order: 1;
+        flex-basis: 100%;
+        justify-content: space-between;
+        gap: 0 0.75rem;
+    }
+}
+
+/* ---------- one name ---------- */
+
+.one > .sheet {
+    height: clamp(22rem, 100svh - 15.5rem, 60rem);
+    touch-action: pan-y pinch-zoom;
+}
+
+.title {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem 3rem;
+    margin-block: 1.5rem 4rem;
+}
+
+.title .means {
+    display: block;
+    color: var(--ink-2);
+    font-size: var(--large);
+    line-height: 1.3;
+}
+
+.doing {
+    display: grid;
+    align-content: start;
+}
+
+.box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+}
+
+.box input {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: 0;
+    border: 1px solid;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.box input:checked::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.75rem;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    translate: 0 -0.125rem;
+    rotate: 45deg;
+}
+
+.box:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.turn {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.turn a {
+    display: inline-grid;
+    align-content: center;
+    min-height: 2.75rem;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem clamp(2.5rem, 6cqw, 6rem);
+    margin-block-start: 4rem;
+}
+
+.columns section {
+    container-type: inline-size;
+}
+
+.columns h2,
+.about h2 {
+    margin-block-end: 0.75rem;
+}
+
+.columns h3 {
+    margin-block: 1.5rem 0.25rem;
+    font-size: 1.25rem;
+}
+
+.columns p,
+.about p {
+    max-width: var(--measure);
+}
+
+.columns p + p,
+.about p + p {
+    margin-block-start: 0.75rem;
+}
+
+.columns p + .small {
+    margin-block-start: 0.375rem;
+}
+
+.columns section section {
+    margin-block-start: 3rem;
+}
+
+.columns figure {
+    margin-block-start: 2rem;
+}
+
+.columns blockquote {
+    max-width: var(--measure);
+}
+
+.columns blockquote + blockquote {
+    margin-block-start: 0.75rem;
+}
+
+.columns figcaption {
+    margin-block-start: 0.5rem;
+}
+
+.verse {
+    font-family: Hafs, serif;
+    font-size: 1.875rem;
+    line-height: 2.1;
+}
+
+mark {
+    background: color-mix(in srgb, var(--paper) var(--marked), var(--wall));
+    color: inherit;
+}
+
+.columns .wall {
+    --across: 4;
+    --gap: 1rem;
+    margin-block-start: 1.25rem;
+}
+
+@container (max-width: 26rem) {
+    .columns .wall {
+        --across: 2;
+    }
+}
+
+@container (max-width: 56rem) {
+    .title,
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .name-card,
-    .study-card,
-    .quiz-card {
-        break-inside: avoid;
+    .doing {
+        justify-items: start;
+    }
+}
+
+@media (max-width: 46rem) {
+    .one > .sheet {
+        height: clamp(20rem, 100svh - 16rem, 40rem);
+    }
+
+    .title {
+        margin-block-end: 3rem;
+    }
+}
+
+/* ---------- quiz ---------- */
+
+.quiz {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2rem clamp(2rem, 4cqw, 4rem);
+}
+
+.quiz > .sheet {
+    height: clamp(20rem, 100svh - 9rem, 46rem);
+}
+
+.answers {
+    counter-reset: answer;
+    margin-block: 1.25rem;
+    border-block-start: 1px solid var(--line);
+}
+
+.answers li {
+    border-block-end: 1px solid var(--line);
+}
+
+.answers button {
+    display: block;
+    width: 100%;
+    padding: 0.875rem 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font-size: 1.25rem;
+    line-height: 1.35;
+    text-align: start;
+}
+
+/* The right answer gets the frame of a name you know, and a wrong one is struck out. */
+.answers button[aria-disabled] {
+    cursor: default;
+}
+
+.answers button:not([aria-disabled]):hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.answers .correct {
+    position: relative;
+    z-index: 1;
+    padding-inline: 0.875rem;
+    box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--gold), 0 0 0 5px var(--ink);
+}
+
+.answers .missed {
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+}
+
+/* ---------- progress ---------- */
+
+.facts {
+    margin-block: 0.75rem 2.5rem;
+}
+
+.all {
+    --across: 12;
+    --gap: 0.875rem;
+    row-gap: 1.25rem;
+}
+
+.after {
+    margin-block-start: 4rem;
+}
+
+.after > h2 {
+    margin-block-end: 1rem;
+}
+
+@container (max-width: 80rem) {
+    .all {
+        --across: 10;
+    }
+}
+
+@container (max-width: 64rem) {
+    .all {
+        --across: 8;
+    }
+}
+
+@container (max-width: 40rem) {
+    .all {
+        --across: 4;
+        --gap: 0.5rem;
+        row-gap: 1rem;
+    }
+}
+
+/* ---------- about ---------- */
+
+.about .columns {
+    margin-block-start: 1rem;
+}
+
+.about .columns p + p {
+    margin-block-start: 0;
+}
+
+.about .columns section p + p {
+    margin-block-start: 0.75rem;
+}
+
+.kinds {
+    margin-block: 0.75rem;
+}
+
+.kinds li {
+    display: grid;
+    grid-template-columns: 2ch 1fr;
+    gap: 0.75rem;
+}
+
+.kinds li > :first-child {
+    text-align: end;
+    font-variant-numeric: lining-nums;
+}
+
+.making {
+    margin-block: 2.5rem 4rem;
+}
+
+.tray {
+    position: relative;
+}
+
+.tray canvas {
+    display: block;
+    width: 100%;
+    height: min(64svh, 36rem);
+}
+
+.tray::after,
+.strip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--night);
+    pointer-events: none;
+}
+
+.making > p {
+    margin-block-start: 0.75rem;
+}
+
+.choose {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2.5rem;
+    margin-block-start: 0.75rem;
+}
+
+.choose .button {
+    min-width: 9.5rem;
+}
+
+.choose fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+}
+
+.box input[type="radio"] {
+    border-radius: 50%;
+}
+
+.box input[type="radio"]:checked::before {
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--ink);
+    border: 0;
+    border-radius: 50%;
+    translate: none;
+}
+
+.patterns {
+    display: grid;
+    gap: 2rem;
+    margin-block: 2rem 3rem;
+}
+
+.patterns h3 {
+    font-size: var(--large);
+}
+
+.patterns li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1rem 2rem;
+}
+
+.strip {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    height: 11rem;
+    background: var(--paper);
+}
+
+.strip img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@container (max-width: 52rem) {
+    .quiz,
+    .patterns li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .quiz > .sheet {
+        height: clamp(13rem, 36svh, 24rem);
     }
 }
