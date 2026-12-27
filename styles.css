@@ -97,7 +97,8 @@ body {
     --huge: 2.5rem;
 }
 
-:lang(ar) {
+/* only where the language begins: a marked word inside a verse keeps the font of the verse */
+[lang="ar"] {
     font-family: var(--arabic);
 }
 
