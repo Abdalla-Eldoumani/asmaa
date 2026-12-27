@@ -148,8 +148,8 @@ function paper(sheet, size, onPhone) {
 function sheetNode(sheet, { size = 'wall', onPhone = size === 'page' ? 'tall' : size, bare = false, tag = 'span', ...props } = {}) {
     const node = el(tag, { ...props, class: ['sheet', sheet.double && 'double', !bare && isKnown(sheet) && 'known'].filter(Boolean).join(' ') },
         !bare && paper(sheet, size, onPhone),
-        el('span', { class: 'panel' }, writtenOn(sheet).map(name =>
-            el('span', { class: 'name', lang: 'ar', 'data-words': name.arabic.split(' ').length, 'data-drawn': drawn(name) !== name.arabic }, drawn(name)))));
+        el('span', { class: 'panel' }, writtenOn(sheet).map((name, i) => [i > 0 && ' ',
+            el('span', { class: 'name', lang: 'ar', 'data-words': name.arabic.split(' ').length, 'data-drawn': drawn(name) !== name.arabic }, drawn(name))])));
     node.style.setProperty('--paper', papers[sheet.paper]);
     return node;
 }
@@ -197,7 +197,7 @@ function today() {
     if (hiddenToday()) return null;
     const sheet = sheetOf(idOfTheDay());
     const section = el('section', { class: 'today', 'aria-labelledby': 'todayTitle' },
-        sheetNode(sheet, { size: 'page', tag: 'a', href: `#study/${sheet.id}`, 'data-sheet': sheet.id, 'aria-label': called(sheet) }),
+        sheetNode(sheet, { size: 'page', tag: 'a', href: `#study/${sheet.id}`, 'data-sheet': sheet.id }),
         el('div', {},
             el('h1', { id: 'todayTitle' }, plain(say('today', sheet), called(sheet))),
             el('p', {}, meanings(sheet)),
