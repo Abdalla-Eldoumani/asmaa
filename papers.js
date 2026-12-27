@@ -127,4 +127,14 @@ export const sheets = [];
     }
 }
 
+// A phone shows two in a row. Where a double one comes too early for that, the sheet before it has the row to itself.
+{
+    let place = 0;
+    sheets.forEach((sheet, i) => {
+        place += sheet.double ? 2 : 1;
+        sheet.wide = place % 2 === 1 && Boolean(sheets[i + 1]?.double);
+        if (sheet.wide) place++;
+    });
+}
+
 export const sheetOf = number => sheets.find(sheet => sheet.numbers.includes(number));
