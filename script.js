@@ -423,7 +423,10 @@ function nameView() {
                 ]),
                 pair && el('section', {},
                     el('h2', {}, t().together),
-                    pair.number === null && el('p', {}, plain(t().partner, ...[pair, listed[0]].map(name => (state.lang === 'ar' ? name.arabicPronunciation ?? name.arabic : name.transliteration)))),
+                    // the partner that isn't in the list has no spelling for reading
+                    pair.number === null && el('p', {}, state.lang === 'ar'
+                        ? plain(t().partner, pair.arabic, listed[0].arabicPronunciation)
+                        : plain(t().partner, pair.transliteration, listed[0].transliteration.replace(/^A/, 'a'))),
                     el('p', {}, t().togetherText, ' ', cite(uniqueSources(listed.flatMap(name => name.pairedWith.sources))), '.'),
                     listed.filter(name => name.pairedWith.alone).map(name => el('p', {}, plain(t().alone, spoken(name)))))),
             el('section', {}, el('h2', {}, say('found', sheet)), whereFound(listed))),
