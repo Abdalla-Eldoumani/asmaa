@@ -2612,9 +2612,9 @@ export const namesData = [
             text: "إِنَّا مِنَ ٱلْمُجْرِمِينَ مُنتَقِمُونَ",
             url: "https://quran.com/32/22",
             note: {
-                en: "Ibn Taymiyyah says the Qur'an only uses it with a limit, as in 32:22, and that it isn't an established name.",
-                fr: "Ibn Taymiyyah dit que le Coran ne l'emploie qu'avec une restriction, comme en 32:22, et que ce n'est pas un nom établi.",
-                ar: "قال ابن تيمية إنه لم يرد في القرآن إلا مقيدًا (السجدة: 22)، وإنه ليس من الأسماء الثابتة."
+                en: "Ibn Hajar counts it among the names in the Qur'an. Ibn Taymiyyah says the Qur'an only uses it with a limit, as in 32:22, and that it isn't an established name.",
+                fr: "Ibn Hajar le compte parmi les noms du Coran. Ibn Taymiyyah dit que le Coran ne l'emploie qu'avec une restriction, comme en 32:22, et que ce n'est pas un nom établi.",
+                ar: "عدّه ابن حجر من الأسماء التي في القرآن. وقال ابن تيمية إنه لم يرد في القرآن إلا مقيدًا (السجدة: 22)، وإنه ليس من الأسماء الثابتة."
             },
             sources: [
                 { scholar: "Ibn Taymiyyah", work: "Majmu' al-Fatawa", ref: "8/96", url: "https://shamela.ws/book/7289/3811" },
