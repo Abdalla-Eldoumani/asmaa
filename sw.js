@@ -25,10 +25,15 @@ async function keep(request, answer) {
 addEventListener('fetch', event => {
     const { request } = event;
     if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-    // papers and fonts never change under the same name, everything else is asked for first
-    const still = /\.(avif|woff2|png)$/.test(new URL(request.url).pathname);
     const fresh = () => fetch(request).then(answer => keep(request, answer));
-    event.respondWith(still
-        ? caches.match(request).then(kept => kept ?? fresh())
-        : fresh().catch(async () => await caches.match(request) ?? await caches.match('./') ?? Response.error()));
+    // papers and fonts never change under the same name, everything else is asked for first
+    if (/\.(avif|woff2|png)$/.test(new URL(request.url).pathname)) {
+        event.respondWith(caches.match(request).then(kept => kept ?? fresh()));
+        return;
+    }
+    // without a connection a visit to any address gets the page, and a missing file stays missing
+    event.respondWith(fresh().catch(async () => {
+        const kept = await caches.match(request);
+        return kept ?? (request.mode === 'navigate' ? caches.match('./') : Response.error());
+    }));
 });
