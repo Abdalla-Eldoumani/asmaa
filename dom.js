@@ -10,7 +10,7 @@ export function el(tag, props = {}, ...children) {
         else if (value !== false && value != null) node.setAttribute(key, value === true ? '' : value);
     }
     const inside = children.flat(Infinity).filter(child => child != null && child !== false && child !== '');
-    node.append(...(tag === 'p' || tag === 'a' ? inside.flatMap(child => (typeof child === 'string' ? whole(child) : child)) : inside));
+    node.append(...(['p', 'a', 'h1'].includes(tag) ? inside.flatMap(child => (typeof child === 'string' ? whole(child) : child)) : inside));
     return node;
 }
 
