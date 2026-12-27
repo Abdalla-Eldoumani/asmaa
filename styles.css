@@ -840,7 +840,6 @@ mark {
 }
 
 .answers {
-    counter-reset: answer;
     margin-block: 1.25rem;
     border-block-start: 1px solid var(--line);
 }
@@ -850,7 +849,10 @@ mark {
 }
 
 .answers button {
-    display: block;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
     width: 100%;
     padding: 0.875rem 0;
     background: none;
@@ -861,7 +863,8 @@ mark {
     text-align: start;
 }
 
-/* The right answer gets the frame of a name you know, and a wrong one is struck out. */
+/* The right answer gets the frame of a name you know. The other one only says that it was picked:
+   it's the meaning of another name of Allah, so it isn't struck out or coloured. */
 .answers button[aria-disabled] {
     cursor: default;
 }
@@ -879,9 +882,12 @@ mark {
     box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--gold), 0 0 0 5px var(--ink);
 }
 
-.answers .missed {
-    text-decoration: line-through;
-    text-decoration-thickness: 1px;
+.answers .picked {
+    flex: none;
+}
+
+.verdict {
+    margin-block-end: 1rem;
 }
 
 /* ---------- progress ---------- */
