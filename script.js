@@ -3,13 +3,13 @@ import { el, fill, link, plain } from './dom.js';
 import { making } from './making.js';
 import { groups, papers, sheetOf, sheets } from './papers.js';
 import { hadiths, surahs, verses } from './texts.js';
+import { HIDDEN, PHONE, hiddenToday, idOfTheDay } from './today.js';
 import { words } from './words.js';
 
 const KEYS = Object.freeze({
     theme: 'asmaaTheme',
     language: 'asmaaLanguage',
-    progress: 'asmaaProgress',
-    hidden: 'asmaaDailyDismissed'
+    progress: 'asmaaProgress'
 });
 
 const EMPTY = Object.freeze({
@@ -121,24 +121,33 @@ const spoken = name => (state.lang === 'ar' ? name.arabicPronunciation : name.tr
 const together = (texts, joined = t().and) => (texts.length > 1 ? plain(joined, ...texts) : texts[0]);
 const called = sheet => together(writtenOn(sheet).map(spoken));
 
+const latin = sheet => el('p', { class: 'small' }, el('bdi', { lang: 'en' }, together(writtenOn(sheet).map(name => name.transliteration), state.lang === 'ar' ? words.en.and : t().and)));
+
 const meanings = sheet => writtenOn(sheet).map(name => el('span', { class: 'means' }, name.meaning[state.lang]));
 
 // The Hafs font draws U+0652 as the circle over letters that aren't said, so a sukoon is U+06E1 here.
 // It only concerns al-Mu'tî, whose Arabic is from al-Bukhari. That's also why it can't be copied from a sheet.
 const drawn = name => name.arabic.replaceAll('\u0652', '\u06e1');
 
-function sheetNode(sheet, { size = 'wall', lazy = true, bare = false, tag = 'span', ...props } = {}) {
+// The picture for the wall, or a large one, which is another one on a phone. Without it a sheet is plain dyed paper.
+function paper(sheet, size, onPhone) {
+    const large = size !== 'wall';
+    const picture = el('img', {
+        class: 'paper',
+        src: `papers/${sheet.id}-${size}.avif`,
+        alt: '',
+        decoding: 'async',
+        loading: !large && 'lazy',
+        fetchpriority: large && 'high',
+        draggable: 'false',
+        error: event => event.target.remove()
+    });
+    return size === onPhone ? picture : el('picture', {}, el('source', { media: PHONE, srcset: `papers/${sheet.id}-${onPhone}.avif` }), picture);
+}
+
+function sheetNode(sheet, { size = 'wall', onPhone = size === 'page' ? 'tall' : size, bare = false, tag = 'span', ...props } = {}) {
     const node = el(tag, { ...props, class: ['sheet', sheet.double && 'double', !bare && isKnown(sheet) && 'known'].filter(Boolean).join(' ') },
-        !bare && el('img', {
-            class: 'paper',
-            src: `papers/${sheet.id}-${size}.avif`,
-            alt: '',
-            decoding: 'async',
-            loading: lazy && 'lazy',
-            draggable: 'false',
-            // without its picture a sheet is plain dyed paper
-            error: event => event.target.remove()
-        }),
+        !bare && paper(sheet, size, onPhone),
         el('span', { class: 'panel' }, writtenOn(sheet).map(name =>
             el('span', { class: 'name', lang: 'ar', 'data-words': name.arabic.split(' ').length, 'data-drawn': drawn(name) !== name.arabic }, drawn(name)))));
     node.style.setProperty('--paper', papers[sheet.paper]);
@@ -160,16 +169,9 @@ const wideOnPhone = new Set();
 
 function wall(list, { whole = false } = {}) {
     return el('ul', { class: 'wall' }, list.map(sheet => {
-        const node = sheetNode(sheet);
-        const picture = node.querySelector('img');
-        if (whole && wideOnPhone.has(sheet.id)) {
-            const wrap = el('picture', {}, el('source', { media: '(max-width: 42rem)', srcset: `papers/${sheet.id}-page.avif` }));
-            picture.replaceWith(wrap);
-            wrap.append(picture);
-        }
         return el('li', { class: sheet.double && 'double' },
             el('a', { href: `#study/${sheet.id}`, 'data-sheet': sheet.id },
-                node,
+                sheetNode(sheet, { onPhone: whole && wideOnPhone.has(sheet.id) ? 'page' : 'wall' }),
                 el('span', { class: 'label' },
                     el('span', {}, called(sheet)),
                     meanings(sheet),
@@ -180,12 +182,6 @@ function wall(list, { whole = false } = {}) {
 /* ============================================================
    the names
    ============================================================ */
-
-// Counts calendar days from a fixed date, so a new year or a clock change never repeats or skips a sheet.
-function sheetOfTheDay(date = new Date()) {
-    const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
-    return sheets[day % sheets.length];
-}
 
 // "Sahih Muslim 179a" in the reader's language
 function hadithName(ref) {
@@ -198,10 +194,10 @@ const HADITH = 'Sahih al-Bukhari 7392';
 const saying = text => text.match(/["\u201c]([^"\u201d]+)["\u201d]/)[1].replace(/^[\s\u200f]+|[\s\u200f]+$/g, '');
 
 function today() {
-    if (readStorage(KEYS.hidden) === new Date().toDateString()) return null;
-    const sheet = sheetOfTheDay();
+    if (hiddenToday()) return null;
+    const sheet = sheetOf(idOfTheDay());
     const section = el('section', { class: 'today', 'aria-labelledby': 'todayTitle' },
-        sheetNode(sheet, { size: 'page', lazy: false, tag: 'a', href: `#study/${sheet.id}`, 'data-sheet': sheet.id, 'aria-label': called(sheet) }),
+        sheetNode(sheet, { size: 'page', tag: 'a', href: `#study/${sheet.id}`, 'data-sheet': sheet.id, 'aria-label': called(sheet) }),
         el('div', {},
             el('h1', { id: 'todayTitle' }, plain(say('today', sheet), called(sheet))),
             el('p', {}, meanings(sheet)),
@@ -211,7 +207,7 @@ function today() {
                     class: 'quiet',
                     type: 'button',
                     click: () => {
-                        writeStorage(KEYS.hidden, new Date().toDateString());
+                        writeStorage(HIDDEN, new Date().toDateString());
                         section.remove();
                         $('find').focus();
                     }
@@ -389,17 +385,17 @@ function box(label, checked, change) {
 
 function nameView() {
     const { sheet } = state;
-    const names = writtenOn(sheet);
     const listed = sheet.numbers.map(nameOf);
     const pair = listed[0].pairedWith;
     const at = sheets.indexOf(sheet);
-    const big = sheetNode(sheet, { size: 'page', lazy: false, tag: 'div' });
+    const big = sheetNode(sheet, { size: 'page', tag: 'div' });
     const [, page, leaf] = sheet.group.names.find(([number]) => number === sheet.id);
     const about = link('#about', t().aboutPage);
     const paperText = fill(t().paperText, t().patterns[sheet.group.pattern], t().papers[sheet.paper], list(sheet.mix.map(ink => t().inks[ink])));
 
     // the neighbours are ready when somebody goes on
-    for (const near of [sheets[at + 1], sheets[at - 1]]) if (near) new Image().src = `papers/${near.id}-page.avif`;
+    const size = matchMedia(PHONE).matches ? 'tall' : 'page';
+    for (const near of [sheets[at + 1], sheets[at - 1]]) if (near) new Image().src = `papers/${near.id}-${size}.avif`;
     letSwipe(big);
 
     const turn = (step, key) => sheets[at + step] && el('a', {
@@ -418,7 +414,7 @@ function nameView() {
         el('div', { class: 'title' },
             el('div', {},
                 el('h1', { tabindex: '-1' }, called(sheet)),
-                state.lang === 'ar' && el('p', { class: 'small', lang: 'en', dir: 'ltr' }, together(names.map(name => name.transliteration), words.en.and)),
+                state.lang === 'ar' && latin(sheet),
                 el('p', {}, meanings(sheet))),
             el('div', { class: 'doing' },
                 box(say('know', sheet), isKnown(sheet), on => {
@@ -442,7 +438,7 @@ function nameView() {
                 pair && el('section', {},
                     el('h2', {}, t().together),
                     pair.number === null && el('p', {}, plain(t().partner, ...[pair, listed[0]].map(name => (state.lang === 'ar' ? name.arabicPronunciation ?? name.arabic : name.transliteration)))),
-                    el('p', {}, t().togetherText, ' ', cite(uniqueSources(listed.flatMap(name => name.pairedWith.sources)))),
+                    el('p', {}, t().togetherText, ' ', cite(uniqueSources(listed.flatMap(name => name.pairedWith.sources))), '.'),
                     listed.filter(name => name.pairedWith.alone).map(name => el('p', {}, plain(t().alone, spoken(name)))))),
             el('section', {}, el('h2', {}, say('found', sheet)), whereFound(listed))),
         el('div', { class: 'columns' },
@@ -536,11 +532,11 @@ function quizView() {
     if (quiz.at === quiz.questions.length) return quizResult(quiz);
     const { sheet, options, picked } = quiz.questions[quiz.at];
     return el('article', { class: 'quiz' },
-        sheetNode(sheet, { size: 'page', lazy: false, tag: 'div' }),
+        sheetNode(sheet, { size: 'page', tag: 'div' }),
         el('div', {},
             el('p', { class: 'small' }, plain(t().position10, quiz.at + 1, quiz.questions.length)),
             el('h1', { tabindex: '-1' }, say('question', sheet)),
-            el('p', { class: 'small', lang: state.lang === 'ar' && 'en', dir: 'ltr' }, together(writtenOn(sheet).map(name => name.transliteration), state.lang === 'ar' ? words.en.and : t().and)),
+            latin(sheet),
             el('ol', { class: 'answers', 'aria-label': t().answers }, options.map(option =>
                 el('li', {}, el('button', {
                     type: 'button',
@@ -689,6 +685,7 @@ function drawFrame() {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.dataset.theme = theme;
     $('skip').textContent = t().skip;
+    $('mark').textContent = t().mark;
     $('languageLabel').textContent = t().language;
     $('language').value = lang;
     $('theme').textContent = theme === 'light' ? t().dark : t().light;
@@ -716,7 +713,7 @@ function draw() {
     drawFrame();
     main.replaceChildren(...[VIEWS[state.view]()].flat().filter(Boolean));
     const place = state.view === 'study' ? called(state.sheet) : state.view === 'names' ? '' : t()[state.view];
-    document.title = place ? `${place}, Asmaa` : t().title;
+    document.title = place ? plain(t().pageTitle, place) : t().title;
 }
 
 /* The part of the address after # says which view is open: #study/14 is the sheet of name 14.
@@ -736,17 +733,16 @@ function readAddress() {
     if (number !== String(state.sheet.id)) history.replaceState(history.state, '', `#study/${state.sheet.id}`);
 }
 
-// The paper and the name on it grow out of the wall, and go back to it.
+// The sheet and the name on it grow out of the wall, and go back to it. `hold` gives them names for that.
 function hold(sheet) {
-    const node = [...main.querySelectorAll('[data-sheet] .sheet, a.sheet, .one > .sheet')]
+    const node = [...main.querySelectorAll('.one > .sheet, a.sheet, [data-sheet] .sheet')]
         .filter(found => found.matches('.one > .sheet') || found.closest('[data-sheet]').dataset.sheet === String(sheet.id))
         .find(found => {
             const { top, bottom } = found.getBoundingClientRect();
             return bottom > 0 && top < innerHeight;
         });
-    node?.querySelector('.paper')?.style.setProperty('view-transition-name', 'paper');
+    node?.style.setProperty('view-transition-name', 'sheet');
     node?.querySelector('.panel').style.setProperty('view-transition-name', 'panel');
-    return node;
 }
 const letGo = () => main.querySelectorAll('[style*="view-transition-name"]').forEach(node => node.style.removeProperty('view-transition-name'));
 
@@ -776,8 +772,10 @@ function follow() {
 
     const opened = state.view === 'study' && from !== 'study';
     const closed = from === 'study' && state.view !== 'study';
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || !(opened || closed)) return show();
     const sheet = opened ? state.sheet : left;
+    // on a phone two names stand beside each other on the wall and one above the other on their page, so they can't grow
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (sheet?.double && matchMedia(PHONE).matches);
+    if (!document.startViewTransition || still || !(opened || closed)) return show();
     hold(sheet);
     document.startViewTransition(() => {
         show();
