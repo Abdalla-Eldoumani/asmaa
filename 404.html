@@ -2,109 +2,38 @@
 <html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0d100f" media="(prefers-color-scheme: dark)">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>This page doesn't exist, Asmaa</title>
+    <meta name="robots" content="noindex">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-    <title>Page Not Found - Asmaa</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%230e7a57' stroke-width='2'%3E%3Crect x='8' y='8' width='16' height='16'/%3E%3Crect x='8' y='8' width='16' height='16' transform='rotate(45 16 16)'/%3E%3C/g%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=5">
-    <style>
-        body {
-            display: grid;
-            place-items: center;
-            padding: var(--gutter);
-        }
-
-        .frame {
-            position: relative;
-            width: min(100%, 40rem);
-            padding: clamp(2.5rem, 8vw, 4rem) clamp(1.25rem, 6vw, 3rem);
-            border: 1px solid var(--ink);
-            text-align: center;
-        }
-
-        .frame::before {
-            content: "";
-            position: absolute;
-            inset: 0.4rem;
-            border: 1px solid var(--rule);
-            pointer-events: none;
-        }
-
-        .arabic-name {
-            font-size: var(--plate-m);
-            line-height: 1.7;
-        }
-
-        .transliteration {
-            font-size: var(--step-2);
-            font-style: italic;
-            line-height: 1.2;
-        }
-
-        .meaning {
-            color: var(--ink-2);
-            font-size: var(--step-1);
-        }
-
-        .error-code {
-            margin-block: 2rem 0.5rem;
-            color: var(--emerald);
-            font-size: 4.5rem;
-            font-weight: 500;
-            line-height: 1;
-        }
-
-        .error-message {
-            font-size: var(--step-2);
-        }
-
-        .error-detail {
-            margin-block: 0.5rem 1.75rem;
-            color: var(--ink-2);
-        }
-
-        .home-link {
-            display: inline-flex;
-            align-items: center;
-            text-decoration: none;
-        }
-
-        .verse {
-            margin: 2.5rem 0 0;
-            padding-block-start: 1.5rem;
-            border-block-start: 1px solid var(--rule);
-            color: var(--ink-2);
-        }
-
-        .verse cite {
-            display: block;
-            margin-block-start: 0.5rem;
-            color: var(--ink-3);
-            font-size: var(--step-s);
-            font-style: normal;
-        }
-    </style>
+    <meta name="theme-color" content="#191918" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+    <link rel="preload" href="/fonts/hafs.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/styles.css?v=6">
 </head>
 <body>
-    <main class="frame">
-        <div class="arabic-name arabic-text" lang="ar" dir="rtl" aria-hidden="true">الهادي</div>
-        <div class="transliteration">Al-Hâdî</div>
-        <div class="meaning">The Guide</div>
-
-        <p class="error-code" aria-hidden="true">404</p>
-        <h1 class="error-message">This page does not exist.</h1>
-        <p class="error-detail">Check the address, or return to the list of names.</p>
-
-        <a href="/" class="btn-nav home-link">Return home</a>
-
-        <blockquote class="verse">
-            "And Allāh invites to the Home of Peace [i.e., Paradise] and guides whom He wills to a straight path."
-            <cite>Quran 10:25, Saheeh International</cite>
-        </blockquote>
+    <header class="head">
+        <a class="mark" href="/">Asmaa</a>
+    </header>
+    <main>
+        <div class="lost">
+            <a class="sheet" href="/#study/94" aria-label="Al-Hâdî">
+                <picture>
+                    <source media="(max-width: 42rem)" srcset="/papers/94-tall.avif">
+                    <img class="paper" src="/papers/94-page.avif" alt="">
+                </picture>
+                <span class="panel"><span class="name" lang="ar">ٱلۡهَادِي</span></span>
+            </a>
+            <div>
+                <h1>This page doesn't exist</h1>
+                <p>Check the address, or <a href="/">go to the names</a>.</p>
+                <p>The name on this sheet is <a href="/#study/94">Al-Hâdî</a>, the Guide.</p>
+                <figure>
+                    <blockquote>And Allāh invites to the Home of Peace [i.e., Paradise] and guides whom He wills to a straight path.</blockquote>
+                    <figcaption class="small"><a href="https://quran.com/10/25">Yunus 10:25</a>, Saheeh International</figcaption>
+                </figure>
+            </div>
+        </div>
     </main>
 </body>
 </html>
