@@ -119,9 +119,9 @@ const COLOURS = {
     ]
 };
 
-export function marble({ pattern, seed, sprinkle = 0, width = 51, height = 30 }) {
+// `margin` is how far the ink goes beyond the paper, because the strokes bring it in from there.
+export function marble({ pattern, seed, sprinkle = 0, width = 51, height = 30, margin = { battal: 2, bulbul: 3 }[pattern] ?? 4.5 }) {
     const { roll, between, bell } = dice(seed * 7919);
-    const margin = { battal: 2, bulbul: 3 }[pattern] ?? 4.5;
     const w = width / 2 + margin;
     const h = height / 2 + margin;
 
