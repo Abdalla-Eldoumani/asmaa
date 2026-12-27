@@ -417,7 +417,7 @@ function nameView() {
                     big.classList.toggle('ruling', on);
                 }),
                 box(t().favourite, has('favorites', sheet), on => mark('favorites', sheet, on)),
-                el('nav', { class: 'turn', 'aria-label': plain(t().position, list(sheet.numbers.map(String))) },
+                el('nav', { class: 'turn', 'aria-label': `${t().previous}, ${t().next}` },
                     turn(-1, 'previous'),
                     el('span', { class: 'small' }, plain(t().position, list(sheet.numbers.map(String)))),
                     turn(1, 'next')))),
