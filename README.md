@@ -45,7 +45,7 @@ Calligraphers mount a line of writing on plain paper and put marbled paper aroun
 
 The papers here are worked out with the same steps. `marbling.js` decides where every drop falls and how the needle pulls it, with [Aubrey Jaffer's mathematics](https://people.csail.mit.edu/jaffer/Marbling/Mathematics), and the number of the name is the seed. So a name always has the same paper. `tools/marble.c` follows the edge of every drop and draws the sheet. On the About page you can watch one being made.
 
-There are five patterns, because al-Halimi sorts the names under five beliefs and al-Bayhaqi has chapters for each of them (al-Asma' was-Sifat 1/35). `papers.js` has the groups with the page of every name. Al-Mâjid isn't in those chapters, so it follows al-Majîd, which has the same root.
+There are five patterns, because al-Halimi sorts the names under five beliefs and al-Bayhaqi has chapters for each of them (al-Asma' was-Sifat 1/35). `papers.js` has the groups with the page of every name. Al-Mâjid isn't in those chapters, so it follows al-Majîd, which has the same root. Al-Bâtin is in another chapter than az-Zâhir, but the two share a sheet, and it has the pattern of the first one.
 
 This draws the paper of name 14 again:
 
