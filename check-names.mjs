@@ -1,9 +1,14 @@
 // Checks names.js: 99 names in order, every field there in three languages, a source
 // for every meaning and a place for every name, and a file nobody has changed by
-// accident. Run it with `node check-names.mjs`.
+// accident. Then it checks what is made from it: a sheet with its papers for every name,
+// two names that are said together on one, and every verse and hadith in full.
+// Run it with `node check-names.mjs`.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { books, namesData, whereLabels } from './names.js';
+import { groupOf, sheetOf, sheets } from './papers.js';
+import { hadiths, surahs, verses } from './texts.js';
+import { ids } from './today.js';
 
 // After a change you mean to make, put the hash the script prints here.
 const SHA256 = 'cfb92df629a2915f6b251790c59fe502e1c6c8a5d78b69cca88e9d076904de1b';
@@ -68,6 +73,42 @@ namesData.forEach((name, index) => {
     }
 });
 
+// A pair is never shown without the other name, so it has to be on one sheet.
+for (const { number, pairedWith } of namesData) {
+    const here = `name ${number}`;
+    if (sheets.filter(sheet => sheet.numbers.includes(number)).length !== 1) problems.push(`${here} is not on one sheet`);
+    if (!groupOf(number)) problems.push(`${here} has no pattern`);
+    const sheet = sheetOf(number);
+    if (Boolean(pairedWith) !== Boolean(sheet?.double)) problems.push(`${here} is ${pairedWith ? '' : 'not '}said with another, and its sheet doesn't show that`);
+    if (pairedWith?.number && !sheet?.numbers.includes(pairedWith.number)) problems.push(`${here} is not on the sheet of ${pairedWith.number}`);
+}
+if (sheets.map(({ id }) => id).join() !== ids.join()) problems.push('today.js has other sheets than papers.js');
+for (const { id } of sheets) {
+    for (const size of ['wall', 'page', 'tall']) {
+        if (!existsSync(new URL(`papers/${id}-${size}.avif`, import.meta.url))) problems.push(`papers/${id}-${size}.avif is missing`);
+    }
+}
+
+// Every text a name points to is there in full, with the words that are quoted.
+for (const { number, where } of namesData) {
+    for (const { ref, text } of [where, where?.near].filter(place => place?.text)) {
+        const here = `name ${number}, ${ref}`;
+        if (ref in hadiths) {
+            if (!hadiths[ref].ar.includes(text)) problems.push(`${here} doesn't have the words that are quoted`);
+            continue;
+        }
+        const verse = verses[ref];
+        const [first, last] = verse?.about[number] ?? [];
+        if (!verse || !['ar', 'en', 'fr'].every(lang => filled(verse[lang]))) problems.push(`${here} is missing or has an empty field`);
+        else if (!(first <= last && last < verse.ar.split(/\s+/).length)) problems.push(`${here} doesn't say where the name stands`);
+        if (!surahs[ref.split(':')[0]]?.every(filled)) problems.push(`${here} has no name for its surah`);
+    }
+}
+
+// The page that says an address doesn't exist has a name on it too.
+const lost = readFileSync(new URL('404.html', import.meta.url), 'utf8').match(/class="name" lang="ar">([^<]+)</)?.[1];
+if (lost !== namesData[93].arabic) problems.push('404.html spells name 94 in another way');
+
 // Two names with the same words for a meaning would teach that they mean the same.
 for (const lang of LANGUAGES) {
     const seen = new Map();
@@ -84,5 +125,6 @@ const hash = createHash('sha256').update(text).digest('hex');
 if (hash !== SHA256) problems.push(`names.js has changed, its hash is now ${hash}`);
 
 for (const problem of problems) console.error(problem);
-console.log(problems.length ? 'names.js needs a look' : '99 names, every field, source and place filled, file unchanged');
+console.log(problems.length ? 'something needs a look' : `99 names, every field, source and place filled, file unchanged
+${sheets.length} sheets with their papers, every verse and hadith in full`);
 process.exitCode = problems.length ? 1 : 0;
