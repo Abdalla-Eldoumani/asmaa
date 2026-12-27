@@ -16,13 +16,15 @@ mkdirSync(out, { recursive: true });
 // `wall` hangs on the wall, and `wide` is there for a sheet that has a whole row on a phone.
 // `page` fills the page of a name, and `tall` is the middle of it for a phone.
 const sizes = ({ double, wide, group }) => {
-    // the combed patterns are so dense that a loss doesn't show, and they need more room than the drops
-    const loss = group.pattern === 'battal' ? 0 : 4;
+    // the combed patterns are so dense that a loss doesn't show, and they take the encoder three times as long
+    const drops = group.pattern === 'battal';
+    const small = drops ? [38, 4] : [42, 5];
+    const large = drops ? [41, 5] : [45, 6];
     return {
-        wall: double ? [50.8, 30, 840, 38 + loss, 4] : [24, 30, 400, 38 + loss, 4],
-        page: [51, 30, 1920, 41 + loss, 5],
-        tall: [24, 30, 900, 41 + loss, 5],
-        ...(wide && { wide: [50.8, 30, 840, 38 + loss, 4] })
+        wall: double ? [50.8, 30, 840, ...small] : [24, 30, 400, ...small],
+        page: [51, 30, 1920, ...large],
+        tall: [24, 30, 900, ...large],
+        ...(wide && { wide: [50.8, 30, 840, ...small] })
     };
 };
 
