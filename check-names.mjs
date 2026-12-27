@@ -83,8 +83,8 @@ for (const { number, pairedWith } of namesData) {
     if (pairedWith?.number && !sheet?.numbers.includes(pairedWith.number)) problems.push(`${here} is not on the sheet of ${pairedWith.number}`);
 }
 if (sheets.map(({ id }) => id).join() !== ids.join()) problems.push('today.js has other sheets than papers.js');
-for (const { id } of sheets) {
-    for (const size of ['wall', 'page', 'tall']) {
+for (const { id, wide } of sheets) {
+    for (const size of ['wall', 'page', 'tall', ...(wide ? ['wide'] : [])]) {
         if (!existsSync(new URL(`papers/${id}-${size}.avif`, import.meta.url))) problems.push(`papers/${id}-${size}.avif is missing`);
     }
 }
