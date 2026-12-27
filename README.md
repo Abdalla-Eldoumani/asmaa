@@ -93,6 +93,7 @@ It's plain HTML, CSS and JavaScript:
 - `script.js` keeps the state and draws the pages, and `styles.css` has the look in both themes and both directions
 - `words.js` has everything the site says itself, in the three languages
 - `papers.js` says which sheet a name has
+- `today.js` picks today's sheet and asks for its picture before anything else
 - `making.js` and `tray.js` are the tray on the About page
 - `sw.js` keeps the site for when there is no connection
 - `vercel.json` sets the security headers
